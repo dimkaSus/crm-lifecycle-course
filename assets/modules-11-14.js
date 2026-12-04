@@ -230,7 +230,7 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 <p>Триангулируйте: аналитика показывает <i>где</i>, качественные методы — <i>почему</i>, эксперимент — <i>что изменится</i>.</p>
 
 <h2 id="prioritize">Приоритизация CRO</h2>
-<p>ICE (Impact, Confidence, Effort) или PXL полезны, если вы честно оцениваете confidence. Ошибка — ставить высокий impact гипотезам, которые не меняют ограничение.</p>
+<p>ICE (Impact, Confidence, Effort) полезен, если вы честно оцениваете confidence. Ошибка — ставить высокий impact гипотезам, которые не меняют ограничение.</p>
 <div class="formula"><span class="fl">ICE</span>ICE = Impact &times; Confidence / Effort<br><span class="cm">Impact — на целевую метрику, не на «вовлечённость».</span></div>
 <p>Разделяйте <b>big bets</b> (новый оффер, pricing, onboarding) и <b>quick wins</b> (ясность, proof, форма). Big bets требуют мощности и времени; quick wins можно проверить быстрее, но они редко спасают плохой оффер.</p>
 
