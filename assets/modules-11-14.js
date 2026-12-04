@@ -33,6 +33,15 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 <tr><td><b>EAST</b></td><td>Easy, Attractive, Social, Timely</td><td>Быстрый чек-лист для коммуникации и формы</td><td>Может превратиться в поверхностные «улучшения»</td></tr>
 </tbody></table></div>
 <p>Начинайте с барьера, а не с приёма. «Добавим social proof» — не гипотеза, пока не понятно, что именно останавливает: недоверие, непонимание цены, страх ошибки или банальное отсутствие времени.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Симптом</th><th>Вероятный барьер</th><th>Что проверить</th><th>Вмешательство</th></tr></thead>
+<tbody>
+<tr><td>Соглашается, но не покупает</td><td>Ability или Prompt</td><td>Сколько шагов, когда напоминание</td><td>Упростить путь, дать триггер в момент решения</td></tr>
+<tr><td>Открывает, но не кликает</td><td>Clarity или Trust</td><td>Понятен ли следующий шаг, есть ли proof</td><td>Message match, доказательство рядом с CTA</td></tr>
+<tr><td>Начинает форму и бросает</td><td>Friction</td><td>Поля, ошибки, скорость, мобильный ввод</td><td>Сократить, предзаполнить, починить ошибки</td></tr>
+<tr><td>Продлевает, но не пользуется</td><td>Value / Habit</td><td>Дошёл ли до первого результата</td><td>Onboarding, привычка, напоминание о ценности</td></tr>
+<tr><td>Отменяет в конце периода</td><td>Price / Value / Alternative</td><td>Причина, альтернатива, usage</td><td>Pause, downgrade, human assist, а не только скидка</td></tr>
+</tbody></table></div>
 
 <h2 id="biases">Биасы как рычаги — с этической границей</h2>
 <div class="table-wrap"><table>
@@ -58,6 +67,15 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 <li><b>Смена канала:</b> не заставляйте звонить, если можно решить в два клика.</li>
 </ul>
 
+<h3>Friction × Pressure: где вы находитесь</h3>
+<p>По горизонтали — сколько усилий требует путь; по вертикали — сколько давления вы добавляете. Хороший дизайн стремится в левый нижний угол: легко, прозрачно, без давления.</p>
+<div class="matrix2">
+  <div class="m2q q1"><div class="k">Низкий friction · низкое давление</div><b>Помощь</b><p>Понятно, легко, без принуждения. Клиент принимает решение, о котором не пожалеет.</p><span class="tag em">Цель</span></div>
+  <div class="m2q q2"><div class="k">Низкий friction · высокое давление</div><b>Манипуляция</b><p>Легко нажать, но выбор навязан: предвыбранные опции, скрытые условия, ложная срочность.</p><span class="tag coral">Риск</span></div>
+  <div class="m2q q3"><div class="k">Высокий friction · низкое давление</div><b>Сложно</b><p>Благие намерения, плохой UX: длинная форма, непонятная цена, сложная отмена.</p><span class="tag">Потеря</span></div>
+  <div class="m2q q4"><div class="k">Высокий friction · высокое давление</div><b>Тёмный паттерн</b><p>Клиента удерживают против его интересов. Краткосрочный рост, долгосрочный ущерб.</p><span class="tag coral">Стоп</span></div>
+</div>
+
 <h2 id="choice">Choice architecture без тёмных паттернов</h2>
 <p>Хорошая архитектура выбора помогает клиенту принять решение, о котором он не пожалеет. Плохая — подталкивает к решению, выгодному только бизнесу.</p>
 <div class="table-wrap"><table>
@@ -78,6 +96,21 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 <li><b>Prompt</b>: находится ли напоминание в момент, когда действие возможно?</li>
 </ol>
 <p>Для каждой стадии — onboarding, habit, renewal, at-risk, win-back, cancel — зафиксируйте барьер, intervention, метрику и этический риск. Не начинайте с креатива, пока барьер не назван.</p>
+<div class="flow">
+  <div class="flow-step"><div class="n">01</div><b>Observe</b><small>funnel / replay / tickets</small></div><div class="flow-arrow">→</div>
+  <div class="flow-step"><div class="n">02</div><b>Diagnose</b><small>B=MAP / COM-B</small></div><div class="flow-arrow">→</div>
+  <div class="flow-step"><div class="n">03</div><b>Design</b><small>intervention + ethics</small></div><div class="flow-arrow">→</div>
+  <div class="flow-step"><div class="n">04</div><b>Test</b><small>holdout / MDE</small></div><div class="flow-arrow">→</div>
+  <div class="flow-step gate"><div class="n">05</div><b>Guardrail</b><small>complaint / refund / churn</small></div>
+</div>
+<div class="table-wrap"><table>
+<thead><tr><th>Гипотеза</th><th>Intervention</th><th>Primary</th><th>Guardrail</th></tr></thead>
+<tbody>
+<tr><td>Клиент не понимает, что получит</td><td>Один outcome + пример результата</td><td>Activation</td><td>Support load</td></tr>
+<tr><td>Боится списания</td><td>Прозрачные условия + отмена в два клика</td><td>Trial → paid</td><td>Refund</td></tr>
+<tr><td>Откладывает продление</td><td>Напоминание за 14 дней + план</td><td>Renewal</td><td>Unsubscribe</td></tr>
+<tr><td>Не видит смысла возвращаться</td><td>Персональный прогресс + новый результат</td><td>D30 retention</td><td>Complaint</td></tr>
+</tbody></table></div>
 
 <div data-lab="behavioral-audit"></div>
 
@@ -89,6 +122,15 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 <li><b>В его интересах?</b> Вы бы согласились на такое же решение для себя?</li>
 </ul>
 <div class="callout practice"><div class="cl">Практика</div><p>Добавьте в эксперимент guardrails: complaint rate, refund, unsubscribe, support contacts, 60-day churn. Если рост конверсии достигнут за счёт этих метрик — это не успех, а перенос проблемы в будущее.</p></div>
+
+<h2 id="segments">Сегменты и культура: один приём не работает для всех</h2>
+<p>Behavioral science чувствительна к контексту. То, что снижает трение у молодой B2C-аудитории, может восприниматься как давление в B2B или регулируемом рынке. Проверяйте три различия:</p>
+<div class="grid-3">
+  <div class="panel"><div class="k">B2C, низкий чек</div><h4>Скорость и простота</h4><p>Мало шагов, понятная цена, мгновенная выгода. Social proof и default работают, но ложная срочность быстро вызывает жалобы.</p></div>
+  <div class="panel"><div class="k">B2B / high-ticket</div><h4>Доверие и риск</h4><p>Proof, кейсы, безопасность, human contact. Default и давление неуместны: решение принимает комитет, цена ошибки высока.</p></div>
+  <div class="panel"><div class="k">Регулируемый рынок</div><h4>Прозрачность</h4><p>Consent, условия, отмена, доступность. Любой «рост» через скрытые условия — юридический и репутационный риск.</p></div>
+</div>
+<p>Культурные различия тоже важны: прямая срочность, юмор, обращение к статусу и социальное доказательство по-разному считываются в разных странах. Локализуйте не только текст, но и силу приёма; тестируйте на локальной аудитории, а не переносите результат из другого рынка.</p>
 
 <h2 id="case">Разбор: «сложная отмена снизила churn»</h2>
 <p>Команда добавила три экрана и звонок в поддержку при отмене. Churn в моменте упал, но выросли жалобы, chargebacks и нагрузка на поддержку; часть клиентов ушла с негативом и не вернулась. Это не удержание, а отсрочка. Правильнее — понять причину, предложить pause/downgrade, сделать отмену простой и сохранить доверие.</p>
@@ -180,6 +222,14 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 <li><b>Friction</b>: шаги, поля, ожидание, ошибки, неопределённость.</li>
 </ul>
 <p>Если падает click-to-purchase, причина может быть в motivation (не тот сегмент), clarity (непонятно, что покупаю), trust (боюсь списания) или friction (не проходит оплата). Это четыре разных проекта, а не один A/B.</p>
+<div class="funnel-mini">
+  <div class="funnel-row"><span>Impression</span><div class="funnel-track"><i style="width:100%"></i></div><span><b>100%</b> · охват</span></div>
+  <div class="funnel-row"><span>Click</span><div class="funnel-track"><i style="width:2.4%;background:var(--em-2)"></i></div><span><b>2,4%</b> · message</span></div>
+  <div class="funnel-row"><span>Landing</span><div class="funnel-track"><i style="width:1.7%;background:var(--amber)"></i></div><span><b>70%</b> от click</span></div>
+  <div class="funnel-row"><span>Add to cart</span><div class="funnel-track"><i style="width:0.3%;background:var(--blue);min-width:3px"></i></div><span><b>18%</b> · offer</span></div>
+  <div class="funnel-row"><span>Purchase</span><div class="funnel-track"><i style="width:0.13%;background:var(--coral);min-width:3px"></i></div><span><b>40%</b> · trust</span></div>
+</div>
+<p class="small" style="margin-top:-4px">Иллюстративная воронка: на каждом шаге своя гипотеза. Падение на click — message/angle; на landing — match и proof; на purchase — trust, цена, платёж.</p>
 
 <h2 id="idea">Одна идея на ассет</h2>
 <p>Сильное сообщение строится по иерархии:</p>
@@ -190,6 +240,13 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 <li><b>Proof</b> — почему можно верить.</li>
 <li><b>CTA</b> — что сделать сейчас.</li>
 </ol>
+<div class="flow">
+  <div class="flow-step"><div class="n">01</div><b>Insight</b><small>барьер / мотив</small></div><div class="flow-arrow">→</div>
+  <div class="flow-step"><div class="n">02</div><b>Promise</b><small>результат</small></div><div class="flow-arrow">→</div>
+  <div class="flow-step"><div class="n">03</div><b>Mechanism</b><small>почему сработает</small></div><div class="flow-arrow">→</div>
+  <div class="flow-step"><div class="n">04</div><b>Proof</b><small>почему верить</small></div><div class="flow-arrow">→</div>
+  <div class="flow-step"><div class="n">05</div><b>CTA</b><small>один шаг</small></div>
+</div>
 <p>Если в письме три равноправные идеи, клиент не запомнит ни одну. Один ассет — одна задача: активировать, продлить, вернуть, апгрейдить.</p>
 
 <h2 id="angles">Hook/angle matrix</h2>
@@ -203,6 +260,19 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 <tr><td>Боится списания</td><td>Прозрачность и контроль</td><td>Условия, отмена в два клика</td><td>Попробовать безопасно</td></tr>
 </tbody></table></div>
 <p>Angle — это не headline. Это причина, по которой клиент должен пересмотреть решение. Headline — одна из её формулировок.</p>
+<h3>Creative brief: восемь полей</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Поле</th><th>Вопрос</th><th>Пример</th></tr></thead>
+<tbody>
+<tr><td><b>Audience</b></td><td>Кто и на какой стадии?</td><td>Новый клиент, 3-й день trial</td></tr>
+<tr><td><b>Barrier</b></td><td>Что мешает действию?</td><td>Не понимает, что входит в план</td></tr>
+<tr><td><b>Insight</b></td><td>Что мы знаем о причине?</td><td>Боится скрытых списаний</td></tr>
+<tr><td><b>Promise</b></td><td>Какой результат?</td><td>Понятная цена и отмена в два клика</td></tr>
+<tr><td><b>Proof</b></td><td>Почему верить?</td><td>Условия, отзыв, пример</td></tr>
+<tr><td><b>CTA</b></td><td>Один шаг?</td><td>Посмотреть план</td></tr>
+<tr><td><b>Guardrail</b></td><td>Что не должно ухудшиться?</td><td>Refund, complaint</td></tr>
+<tr><td><b>Measurement</b></td><td>Как поймём, что сработало?</td><td>Revenue per eligible, holdout</td></tr>
+</tbody></table></div>
 
 <h2 id="landing">Landing: продолжение обещания</h2>
 <p>Landing не начинается с нуля. Он продолжает то, что клиент уже прочитал.</p>
@@ -215,6 +285,23 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 <li><b>One CTA</b>: без конкурирующих действий.</li>
 <li><b>Form</b>: только необходимые поля; ошибки понятные; мобильный платёж работает.</li>
 </ul>
+<div class="wireframe">
+  <div class="wf-canvas">
+    <div class="wf-block"><b>1. Header</b>логотип, навигация, вход</div>
+    <div class="wf-block hero"><b>2. Hero</b>один outcome + для кого + CTA<br><span style="color:var(--em)">«Сдайте экзамен с первого раза»</span></div>
+    <div class="wf-block proof"><b>3. Proof</b>цифра / отзыв / логотипы</div>
+    <div class="wf-block"><b>4. Objections</b>цена, условия, безопасность, «а если не подойдёт»</div>
+    <div class="wf-block cta">5. Primary CTA · один шаг</div>
+    <div class="wf-block"><b>6. Risk reversal</b>гарантия, trial, пауза, отмена</div>
+    <div class="wf-block"><b>7. Footer</b>legal, consent, контакты</div>
+  </div>
+  <div class="wf-notes">
+    <div class="wf-note"><b>1–2.</b> Проверьте message match: заголовок продолжает обещание, а не меняет тему.</div>
+    <div class="wf-note"><b>3–4.</b> Proof и objections должны стоять рядом с точкой сомнения, а не в футере.</div>
+    <div class="wf-note"><b>5.</b> Один CTA. Вторичные действия не должны конкурировать с основным.</div>
+    <div class="wf-note"><b>6–7.</b> Снятие риска и юридическая прозрачность — часть конверсии, а не «формальность».</div>
+  </div>
+</div>
 
 <h2 id="research">Research stack</h2>
 <div class="table-wrap"><table>
@@ -228,6 +315,17 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 <tr><td>Support tickets</td><td>Реальные трения</td><td>Только те, кто дошёл до поддержки</td></tr>
 </tbody></table></div>
 <p>Триангулируйте: аналитика показывает <i>где</i>, качественные методы — <i>почему</i>, эксперимент — <i>что изменится</i>.</p>
+
+<h3>B2C и B2B: разные ограничения</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Аспект</th><th>B2C / low-ticket</th><th>B2B / high-ticket</th></tr></thead>
+<tbody>
+<tr><td>Решение</td><td>Быстрое, эмоциональное, индивидуальное</td><td>Комитет, риск, бюджет, интеграция</td></tr>
+<tr><td>Главный барьер</td><td>Ясность и трение</td><td>Доверие, security, ROI, внутренние согласования</td></tr>
+<tr><td>Proof</td><td>Отзывы, цифры, простота</td><td>Кейсы, пилоты, SLA, безопасность, референсы</td></tr>
+<tr><td>CTA</td><td>Купить / попробовать</td><td>Demo / pilot / расчёт ROI</td></tr>
+<tr><td>Цикл теста</td><td>Дни</td><td>Недели–месяцы</td></tr>
+</tbody></table></div>
 
 <h2 id="prioritize">Приоритизация CRO</h2>
 <p>ICE (Impact, Confidence, Effort) полезен, если вы честно оцениваете confidence. Ошибка — ставить высокий impact гипотезам, которые не меняют ограничение.</p>
@@ -354,6 +452,21 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 <li><b>Usage / seats / limits</b> — цена растёт вместе с ценностью; нужен понятный порог.</li>
 <li><b>Feature gating</b> — premium-функции, которые действительно нужны сегменту, а не случайный набор.</li>
 </ul>
+<div class="pricing">
+  <div class="plan"><div class="k">Starter</div><h4>Базовый результат</h4><div class="price">$19<small>/мес</small></div><ul><li>1 проект</li><li>Базовая аналитика</li><li>Email-поддержка</li></ul></div>
+  <div class="plan featured"><span class="badge">часто выбирают</span><div class="k">Growth</div><h4>Для растущей команды</h4><div class="price">$49<small>/мес</small></div><ul><li>5 проектов</li><li>Сегменты и автоматизация</li><li>Приоритетная поддержка</li></ul></div>
+  <div class="plan"><div class="k">Scale</div><h4>Для нескольких команд</h4><div class="price">$99<small>/мес</small></div><ul><li>Безлимит проектов</li><li>SSO и роли</li><li>Выделенный менеджер</li></ul></div>
+</div>
+<p class="small" style="margin-top:-4px">Иллюстративная упаковка: цена растёт вместе с ценностью, а средний план — anchor. Проверяйте не «нравится ли», а выбор и удержание на реальных когортах.</p>
+<h3>Willingness to pay: что можно и нельзя узнать</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Метод</th><th>Что даёт</th><th>Ограничение</th></tr></thead>
+<tbody>
+<tr><td>Van Westendorp</td><td>Диапазон приемлемой цены</td><td>Гипотетический выбор, не покупка</td></tr>
+<tr><td>Интервью</td><td>Язык ценности и барьеры</td><td>Маленькая выборка, self-report</td></tr>
+<tr><td>Pricing A/B</td><td>Реакция на цену в реальном потоке</td><td>Долго, риск каннибализации</td></tr>
+<tr><td>Когортный анализ</td><td>Как цена связана с retention</td><td>Корреляция, не причина</td></tr>
+</tbody></table></div>
 <p>Van Westendorp и прямые вопросы о цене полезны как гипотезы, но не как доказательство: клиенты плохо предсказывают покупку. Проверяйте на реальных когортах и экспериментах.</p>
 <div class="callout note"><div class="cl">Принцип</div><p>Если клиент не понимает, за что платит, он будет сравнивать только цену. Ясная упаковка снижает ценовое давление.</p></div>
 
@@ -367,6 +480,13 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 <tr><td><b>Paid pilot</b></td><td>Проверяет готовность платить</td><td>Дольше и дороже</td><td>B2B / high-ticket</td></tr>
 </tbody></table></div>
 <p>Главный вопрос trial — не «сколько дней», а «успевает ли клиент дойти до aha-момента». 7 дней с сильным onboarding могут дать больше, чем 30 дней без него.</p>
+<div class="funnel-mini">
+  <div class="funnel-row"><span>Trial starts</span><div class="funnel-track"><i style="width:100%"></i></div><span><b>100%</b></span></div>
+  <div class="funnel-row"><span>Activated</span><div class="funnel-track"><i style="width:55%;background:var(--em-2)"></i></div><span><b>55%</b></span></div>
+  <div class="funnel-row"><span>Paid</span><div class="funnel-track"><i style="width:30%;background:var(--amber)"></i></div><span><b>30%</b></span></div>
+  <div class="funnel-row"><span>Retained M3</span><div class="funnel-track"><i style="width:20%;background:var(--blue)"></i></div><span><b>20%</b></span></div>
+</div>
+<p class="small" style="margin-top:-4px">Иллюстративная воронка trial: главный разрыв часто между «начал» и «дошёл до ценности», а не между «trial» и «paid».</p>
 
 <h2 id="annual">Monthly vs annual</h2>
 <p>Annual plan даёт бизнесу cash upfront и снижает churn, клиенту — скидку и предсказуемость. Но скидка уменьшает выручку, а обязательство может ухудшить опыт, если продукт не подошёл.</p>
@@ -383,6 +503,12 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 <li><b>Почему</b>: причина (win-back, annual prepay, bundle), а не «акция».</li>
 </ul>
 <div class="formula"><span class="fl">Break-even скидки</span>Требуемый рост конверсии = Margin / (Margin &minus; Discount) &minus; 1</div>
+<div class="matrix2">
+  <div class="m2q q1"><div class="k">Низкая глубина · короткий срок</div><b>Тест</b><p>Безопасный эксперимент на сегменте. Хорошо для проверки гипотезы, но не для удержания.</p></div>
+  <div class="m2q q2"><div class="k">Низкая глубина · долгий срок</div><b>Новая цена</b><p>Клиенты привыкают; возврат к полной цене воспринимается как повышение.</p></div>
+  <div class="m2q q3"><div class="k">Высокая глубина · короткий срок</div><b>Стимул</b><p>Сильный импульс, но риск каннибализации и обучения ждать промо.</p></div>
+  <div class="m2q q4"><div class="k">Высокая глубина · долгий срок</div><b>Разрушение</b><p>Маржа и ценность бренда падают; вы конкурируете только ценой.</p></div>
+</div>
 
 <h2 id="expansion">Expansion и contraction</h2>
 <p>NRR раскладывается на мост:</p>
@@ -393,6 +519,24 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 = Ending MRR
 NRR = Ending / Starting</code></pre>
 <p>Expansion не должен быть случайным. Проектируйте пути: когда клиент упирается в лимит, видит новую задачу, добавляет команду. Но не продавайте апгрейд до подтверждённой ценности — это ускоряет churn.</p>
+<div class="bridge">
+  <div class="bridge-row"><span>Starting MRR</span><div class="bridge-track"><i style="width:90.9%"></i></div><b>1 000 000</b></div>
+  <div class="bridge-row lime"><span>+ Expansion</span><div class="bridge-track"><i style="width:10.9%"></i></div><b>+120 000</b></div>
+  <div class="bridge-row neg"><span>− Contraction</span><div class="bridge-track"><i style="width:3.6%"></i></div><b>−40 000</b></div>
+  <div class="bridge-row neg"><span>− Churn</span><div class="bridge-track"><i style="width:8.2%"></i></div><b>−90 000</b></div>
+  <div class="bridge-row total"><span>= Ending MRR</span><div class="bridge-track"><i style="width:90%"></i></div><b>990 000</b></div>
+</div>
+<p class="small" style="margin-top:-4px">NRR = 99%. Мост показывает, что expansion почти компенсировал churn, но не удержал выручку. Для роста нужен либо больший expansion, либо меньший churn.</p>
+<h3>Expansion triggers</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Триггер</th><th>Оффер</th><th>Метрика</th><th>Guardrail</th></tr></thead>
+<tbody>
+<tr><td>Упёрся в лимит</td><td>Следующий план / add-on</td><td>Upgrade rate</td><td>Downgrade, refund</td></tr>
+<tr><td>Добавил команду</td><td>Seats / роли</td><td>Seat expansion</td><td>Admin friction</td></tr>
+<tr><td>Новая задача</td><td>Bundle / cross-sell</td><td>Attach rate</td><td>Support load</td></tr>
+<tr><td>Годовой цикл</td><td>Annual / multi-year</td><td>Annual mix</td><td>Margin, cash</td></tr>
+<tr><td>Доказанная ценность</td><td>Premium tier</td><td>ARPU</td><td>30-day churn</td></tr>
+</tbody></table></div>
 
 <h2 id="price">Price increases</h2>
 <p>Повышение цены — это коммуникационная и продуктовая операция, а не строчка в биллинге. Продумайте:</p>
@@ -403,6 +547,14 @@ NRR = Ending / Starting</code></pre>
 <li>каналы и FAQ;</li>
 <li>guardrails: churn, downgrade, support load, refund.</li>
 </ul>
+<div class="table-wrap"><table>
+<thead><tr><th>Фаза</th><th>Действие</th><th>Метрика</th></tr></thead>
+<tbody>
+<tr><td>За 60 дней</td><td>Когорты, контракты, сегменты, сценарии коммуникации</td><td>Затронутая база, revenue at risk</td></tr>
+<tr><td>За 30 дней</td><td>FAQ, письма, in-app, поддержка, sales brief</td><td>Open/read, tickets</td></tr>
+<tr><td>День X</td><td>Новая цена, grandfathering, понятное объяснение</td><td>Conversion, downgrade</td></tr>
+<tr><td>+30 дней</td><td>Разбор, save-сценарии, guardrails</td><td>Churn, refund, NPS</td></tr>
+</tbody></table></div>
 
 <h2 id="portfolio">Offer portfolio по lifecycle</h2>
 <div class="table-wrap"><table>
@@ -508,6 +660,14 @@ NRR = Ending / Starting</code></pre>
 <tr><td>Нанимает исполнителей</td><td>Строит skills matrix и карьерные треки</td></tr>
 </tbody></table></div>
 <p>Мандат должен быть явным: за что вы отвечаете — retention, revenue, contribution margin, NRR? Без этого любая приоритизация превращается в политику.</p>
+<div class="goal-map">
+  <div class="gm-top"><div class="k">Owned outcome</div><b>Contribution margin базы</b><span>не «количество кампаний» и не open rate</span></div>
+  <div class="gm-branches">
+    <div class="gm-branch"><div class="gm-node"><b>Revenue</b><small>base × ARPU</small></div><div class="gm-leaves"><span>New</span><span>Retained</span><span>Expansion</span><span>Returned</span></div></div>
+    <div class="gm-branch"><div class="gm-node"><b>Cost-to-serve</b><small>support / channels / tools</small></div><div class="gm-leaves"><span>Contacts</span><span>Vendors</span><span>Incentives</span></div></div>
+    <div class="gm-branch"><div class="gm-node"><b>Risk &amp; trust</b><small>refund / complaint / churn</small></div><div class="gm-leaves"><span>Consent</span><span>Frequency</span><span>Brand</span></div></div>
+  </div>
+</div>
 
 <h2 id="operating">Operating model</h2>
 <div class="grid-3">
@@ -526,6 +686,11 @@ NRR = Ending / Starting</code></pre>
 </ul>
 <div class="formula"><span class="fl">Приоритет портфеля</span>Priority = Incremental value &times; Confidence / (Cost + Risk)<br><span class="cm">с ограничениями по capacity, данным и политике</span></div>
 <p>Не запускайте больше, чем команда способна качественно измерить. 10 кампаний без holdout хуже 3 программ с причинным эффектом.</p>
+<div class="op-model">
+  <div class="op-card"><div class="k">H1 · Run</div><h4>~70% capacity</h4><div class="bridge-track" style="height:8px;margin:7px 0"><i style="width:70%"></i></div><p>Текущие программы, частота, QA, быстрые улучшения. Низкий риск, короткий цикл.</p></div>
+  <div class="op-card"><div class="k">H2 · Build</div><h4>~20% capacity</h4><div class="bridge-track" style="height:8px;margin:7px 0"><i style="width:20%;background:var(--em-2)"></i></div><p>Новые сценарии, каналы, сегменты. Нужны мощность и защита от текучки.</p></div>
+  <div class="op-card"><div class="k">H3 · Transform</div><h4>~10% capacity</h4><div class="bridge-track" style="height:8px;margin:7px 0"><i style="width:10%;background:var(--amber)"></i></div><p>Identity, data contracts, uplift, AI, operating model. Долгий payback, высокий leverage.</p></div>
+</div>
 
 <h2 id="team">Команда и ритмы</h2>
 <p>Skills matrix: стратегия, данные, tech, creative, experimentation, AI, leadership. Не каждый должен быть экспертом во всём, но команда не должна иметь слепых зон.</p>
@@ -536,6 +701,16 @@ NRR = Ending / Starting</code></pre>
 <li><b>Постмортем</b> — без поиска виноватых, с фиксацией systemic fix.</li>
 </ul>
 <p>Карьерный трек: analyst → senior analyst → lead; CRM manager → lifecycle strategist → lead; architect; experimentation lead. Люди растут через ownership, а не через количество задач.</p>
+<h3>Hiring plan</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Роль</th><th>Когда нанимать</th><th>Сигнал</th><th>Риск</th></tr></thead>
+<tbody>
+<tr><td>CRM analyst</td><td>Когда отчёты ручные</td><td>Метрики расходятся, нет доверия</td><td>Аналитик без влияния на решения</td></tr>
+<tr><td>Lifecycle strategist</td><td>Когда кампании есть, системы нет</td><td>Много тактики, нет сценариев</td><td>Дубли с product marketing</td></tr>
+<tr><td>Experimentation lead</td><td>Когда тесты стали регулярными</td><td>SRM, ложные победы</td><td>Бюрократия тестов</td></tr>
+<tr><td>MarTech architect</td><td>Когда стек фрагментирован</td><td>Identity, latency, cost</td><td>Архитектор без мандата</td></tr>
+<tr><td>AI Ops</td><td>Когда есть агенты/LLM</td><td>Инциденты, нет eval</td><td>Автоматизация без guardrails</td></tr>
+</tbody></table></div>
 
 <h2 id="stakeholders">Стейкхолдеры и бизнес-кейс</h2>
 <p>Вам нужны союзники в продукте, финансах, данных, поддержке и юридическом. Говорите на их языке:</p>
@@ -547,9 +722,24 @@ NRR = Ending / Starting</code></pre>
 <li><b>Юридические</b> — consent, dark patterns, retention, AI.</li>
 </ul>
 <p>Бизнес-кейс — не «нам нужен инструмент», а «какой исход, какая альтернатива, сколько стоит, как измерим, что будет, если не делать».</p>
+<div class="matrix2">
+  <div class="m2q q1"><div class="k">Высокое влияние · высокий интерес</div><b>Партнёры</b><p>Продукт, финансы, data. Вовлекайте в решения рано, согласуйте метрики и decision rights.</p></div>
+  <div class="m2q q2"><div class="k">Высокое влияние · низкий интерес</div><b>Держать удовлетворёнными</b><p>Legal, security, exec. Короткие апдейты, отсутствие сюрпризов, ранние риски.</p></div>
+  <div class="m2q q3"><div class="k">Низкое влияние · высокий интерес</div><b>Информировать</b><p>Support, sales, локальные команды. Им нужны FAQ, календарь и понятные правила.</p></div>
+  <div class="m2q q4"><div class="k">Низкое влияние · низкий интерес</div><b>Мониторить</b><p>Соседние команды и вендоры. Не тратить политический капитал без необходимости.</p></div>
+</div>
 
 <h2 id="budget">Бюджет и вендоры</h2>
-<p>Build vs buy решается по TCO: лицензии, интеграция, люди, поддержка,lock-in, скорость изменений. Дешёвый инструмент с дорогой интеграцией может быть дороже. Контракт должен включать data processing, SLA, export, termination, roadmap.</p>
+<p>Build vs buy решается по TCO: лицензии, интеграция, люди, поддержка, lock-in, скорость изменений. Дешёвый инструмент с дорогой интеграцией может быть дороже. Контракт должен включать data processing, SLA, export, termination, roadmap.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Статья TCO</th><th>Buy / SaaS</th><th>Build / composable</th></tr></thead>
+<tbody>
+<tr><td>Лицензия</td><td>Подписка, overage, seats</td><td>Инфраструктура, storage, compute</td></tr>
+<tr><td>Интеграция</td><td>Коннекторы, ограниченная кастомизация</td><td>Engineering, API, поддержка</td></tr>
+<tr><td>Люди</td><td>Администрирование, обучение</td><td>Data/ML/platform команда</td></tr>
+<tr><td>Риск</td><td>Vendor lock-in, SLA, privacy</td><td>Свой техдолг, bus factor</td></tr>
+<tr><td>Выход</td><td>Экспорт, termination, миграция</td><td>Контроль данных, но стоимость перехода</td></tr>
+</tbody></table></div>
 
 <h2 id="governance">Governance</h2>
 <ul>
@@ -573,6 +763,17 @@ NRR = Ending / Starting</code></pre>
 <li><b>План исполнения</b>: 30/60/90, роли, риски, решение о масштабе.</li>
 </ol>
 <div class="callout practice"><div class="cl">Рубрика</div><p>Оценивайте по 7 критериям: проблема, сегмент, механика, экономика, измерение, этика, исполнение. Сильный capstone выдерживает вопрос «что вы сделаете, если эффект не подтвердится?».</p><p style="margin-top:8px">Соберите черновик программы в <a href="#/practice" data-link>Практикуме</a> и проверьте его по этой рубрике.</p></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Критерий</th><th>Вес</th><th>Сильное доказательство</th><th>Красный флаг</th></tr></thead>
+<tbody>
+<tr><td>Проблема и контекст</td><td>10%</td><td>Размер потерь, метрики, ограничения</td><td>«Нужно больше кампаний»</td></tr>
+<tr><td>Сегмент и барьер</td><td>15%</td><td>Addressable base, причина, данные</td><td>Сегмент = вся база</td></tr>
+<tr><td>Механика и оффер</td><td>15%</td><td>Stage-offer fit, альтернативы</td><td>Скидка как единственный рычаг</td></tr>
+<tr><td>Экономика</td><td>20%</td><td>Incremental value, margin, payback</td><td>Только revenue без cost</td></tr>
+<tr><td>Измерение</td><td>20%</td><td>Primary, guardrails, holdout, MDE</td><td>«Сравним с прошлым месяцем»</td></tr>
+<tr><td>Этика и governance</td><td>10%</td><td>Consent, frequency, dark patterns, AI</td><td>Давление любой ценой</td></tr>
+<tr><td>Исполнение</td><td>10%</td><td>30/60/90, роли, риски, stop rules</td><td>План без owner</td></tr>
+</tbody></table></div>
 
 <div data-lab="leadership"></div>
 
@@ -580,6 +781,11 @@ NRR = Ending / Starting</code></pre>
 <p>Лиду дали «отвечать за retention», но не дали бюджета, доступа к данным и права менять продукт. Команда запускала кампании, но не могла влиять на причину ухода. Лечение — пересогласовать мандат: какие метрики, какие ресурсы, какие decision rights, что вне scope. Без этого лидерство превращается в ответственность без власти.</p>
 
 <h2 id="plan90">90-дневный план</h2>
+<div class="timeline" style="grid-template-columns:repeat(3,1fr)">
+  <div class="tl-step"><div class="k">0–30</div><b>Audit</b><p>Метрики, данные, каналы, top-5 потерь, stakeholder map, quick win с holdout.</p></div>
+  <div class="tl-step"><div class="k">31–60</div><b>System</b><p>Портфель, experiment policy, dashboard, RACI, hiring/skills gap.</p></div>
+  <div class="tl-step"><div class="k">61–90</div><b>Scale</b><p>Масштаб подтверждённого, governance, budget, capstone/playbook.</p></div>
+</div>
 <ol>
 <li><b>0–30</b>: аудит метрик, данных, каналов, top-5 потерь; карта стейкхолдеров; один quick win с holdout.</li>
 <li><b>31–60</b>: портфель из 3 инициатив; experiment policy; dashboard; RACI; hiring/skills gap.</li>

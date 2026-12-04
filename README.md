@@ -68,9 +68,9 @@ python3 -m http.server 8000
 
 ## Схемы и визуализации
 
-- **Module 2:** goal map (P&L → lifecycle → programs), base bridge (new / churn / returned), lifecycle flow, operating-model diagram, impact/effort matrix.
-- **Module 3:** layered architecture map, event lifecycle, data-contract table, identity graph, build-vs-buy matrix, batch/real-time decision table, deliverability loop, consent gate, release pipeline, observability dashboard, incident runbook.
-- **Interactive:** priority matrix, stack explorer, experiments, cohorts, RFM, channel mix, email anatomy, offer scorecard, NBA/NBO, behavioral audit, CRO prioritization, subscription monetization, leadership rubric.
+- **Track I (02–03):** goal map, base bridge, lifecycle flow, operating-model diagram, impact/effort matrix; layered architecture map, event lifecycle, identity graph, build-vs-buy, batch/real-time, deliverability loop, consent gate, release pipeline, observability dashboard, incident runbook.
+- **Track II (07–11):** behavioral friction/pressure matrix, behavioral experiment flow; CRO funnel, message hierarchy, landing wireframe, B2B/B2C table; device frames, contrast matrix, design-system flow; discount break-even chart, offer timeline, offer teardown; pricing plans, trial funnel, discount matrix, NRR bridge.
+- **Track III (12–14):** churn timeline, uplift matrix, Qini curve, decisioning stack, AI portfolio; AI impact matrix, scenarios, role evolution, 90-day timeline; P&L tree, portfolio horizons, stakeholder matrix, TCO table, capstone rubric.
 
 ## Практика
 

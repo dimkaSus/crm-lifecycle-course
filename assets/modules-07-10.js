@@ -56,6 +56,12 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 <tr><td>Шрифты</td><td>System fallback, не полагаться на веб-шрифт</td><td>Размеры и переносы</td></tr>
 <tr><td>Ссылки</td><td>UTM, deep link, fallback на веб</td><td>Все линки, redirects</td></tr>
 </tbody></table></div>
+<div class="devices">
+  <div class="device"><div class="screen"><i></i><i class="short"></i><i style="height:22px"></i><i></i><i class="cta"></i></div><div class="device-label">320–390 px · mobile</div></div>
+  <div class="device"><div class="screen"><i></i><i></i><i class="short"></i><i style="height:36px"></i><i></i><i class="cta"></i><i class="short"></i></div><div class="device-label">600 px · tablet / desktop email</div></div>
+  <div class="device"><div class="screen"><i></i><i class="short"></i><i style="height:28px"></i><i></i><i></i><i class="cta"></i></div><div class="device-label">Outlook · desktop client</div></div>
+</div>
+<p class="small" style="margin-top:-6px">Один контент — три контекста. Проверяйте не «макет», а то, как смысл и CTA выживают в каждом из них.</p>
 <div class="callout trap"><div class="cl">Ловушка</div><p>«Красиво на макете» не значит «работает в Outlook». Самая частая причина плохого релиза — не дизайн, а отсутствие QA на реальных клиентах.</p></div>
 
 <h2 id="hierarchy">Иерархия и копирайт</h2>
@@ -66,6 +72,15 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 <li><b>Почему верить</b> — доказательство: цифра, отзыв, гарантия, прозрачные условия.</li>
 </ul>
 <p>Избегайте: пассивных конструкций, «мы рады сообщить», нескольких равноправных кнопок, скрытых условий, ложной срочности. Хороший CRM-текст — короткий, конкретный, уважительный.</p>
+<h3>Один смысл — разные форматы</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Формат</th><th>Главный вопрос</th><th>Ограничение</th><th>Что проверять</th></tr></thead>
+<tbody>
+<tr><td><b>Email</b></td><td>Зачем открыл и что сделать?</td><td>Клиенты, dark mode, images-off</td><td>Тема, preheader, CTA, вес</td></tr>
+<tr><td><b>Push</b></td><td>Почему сейчас?</td><td>2 строки, permission, deep link</td><td>Ясность, время, opt-out</td></tr>
+<tr><td><b>In-app</b></td><td>Не мешает ли основному действию?</td><td>Контекст экрана, частота</td><td>Dismiss, completion, session impact</td></tr>
+<tr><td><b>Landing</b></td><td>Продолжает ли обещание?</td><td>Mobile, payment, proof</td><td>Message match, friction, conversion</td></tr>
+</tbody></table></div>
 
 <h2 id="system">Дизайн-система</h2>
 <p>Дизайн-система для CRM — это не UI-kit ради красоты, а способ производить много кампаний без роста ошибок.</p>
@@ -76,10 +91,42 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 <li><b>Governance</b>: кто меняет, как тестируется, как деприкейтится.</li>
 <li><b>Локализация</b>: длина строк, RTL, валюта, даты, юридические требования.</li>
 </ul>
+<div class="flow">
+  <div class="flow-step"><div class="n">01</div><b>Tokens</b><small>color / type / spacing</small></div><div class="flow-arrow">→</div>
+  <div class="flow-step"><div class="n">02</div><b>Components</b><small>header / CTA / proof</small></div><div class="flow-arrow">→</div>
+  <div class="flow-step"><div class="n">03</div><b>Templates</b><small>welcome / offer / win-back</small></div><div class="flow-arrow">→</div>
+  <div class="flow-step"><div class="n">04</div><b>Governance</b><small>version / QA / deprecation</small></div>
+</div>
+
+<h2 id="typography">Типографика и цвет: системные решения</h2>
+<p>В CRM типографика решает не «красоту», а считываемость за 3 секунды. Используйте ограниченную шкалу: 1–2 размера заголовка, 1–2 размера текста, один акцентный цвет и нейтральную базу. Чем больше вариаций, тем выше риск, что в dark mode или на маленьком экране что-то сломается.</p>
+<div class="grid-2">
+  <div class="panel"><div class="k">Типографика</div><h4>Шкала и ритм</h4><p>Заголовок 24–32 px, подзаголовок 16–18, текст 14–16, line-height 1.4–1.6. Не используйте больше двух гарнитур; fallback-шрифты обязательны.</p></div>
+  <div class="panel"><div class="k">Цвет</div><h4>Один акцент</h4><p>Accent — для CTA и ключевого смысла, не для декора. Проверьте контраст на светлом, тёмном и цветном фоне; не кодируйте смысл только цветом.</p></div>
+</div>
 
 <h2 id="a11y">Dark mode, accessibility, images-off</h2>
 <p><b>Контраст</b>: минимум 4.5:1 для обычного текста и 3:1 для крупного. <b>Alt</b>: описывает смысл, а не «image1.png». <b>Семантика</b>: заголовки по порядку, списки, кнопки — не div. <b>Клавиатура</b>: все интерактивные элементы доступны с Tab. <b>Reduced motion</b>: без автопрокрутки и агрессивных анимаций.</p>
 <p>В dark mode проверяйте: логотип на тёмном фоне, белые фоны карточек, цвет кнопки, серый текст, прозрачные PNG. В images-off: остаётся ли смысл, виден ли CTA, не разваливается ли сетка.</p>
+<div class="contrast-grid">
+  <div class="contrast-cell" style="background:#10201B;color:#F2EFE7"><b>#10201B / #F2EFE7</b><span>AAA · основной текст</span></div>
+  <div class="contrast-cell" style="background:#0B6B53;color:#FFFFFF"><b>#0B6B53 / #FFFFFF</b><span>AA · CTA</span></div>
+  <div class="contrast-cell" style="background:#D9F26B;color:#10201B"><b>#D9F26B / #10201B</b><span>AAA · accent</span></div>
+  <div class="contrast-cell" style="background:#F2EFE7;color:#9AA198"><b>#F2EFE7 / #9AA198</b><span style="color:#7A3B2E">fail · только декор</span></div>
+</div>
+<p class="small" style="margin-top:-6px">Контраст проверяется для конкретной пары цветов, а не «на глаз». Для обычного текста — минимум 4.5:1, для крупного — 3:1.</p>
+
+<h2 id="localization">Локализация, RTL и длина строк</h2>
+<p>Локализация ломает дизайн чаще, чем кажется: немецкий текст длиннее английского на 30–40%, арабский требует RTL, а азиатские языки — других переносов. Проектируйте компоненты с запасом и проверяйте реальные строки, а не lorem ipsum.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Риск</th><th>Что проверить</th><th>Решение</th></tr></thead>
+<tbody>
+<tr><td>Длинный заголовок</td><td>Перенос, обрезка, CTA</td><td>Гибкая высота, max 2 строки, fallback</td></tr>
+<tr><td>RTL</td><td>Иконки, выравнивание, стрелки</td><td>Логические свойства, mirroring, QA</td></tr>
+<tr><td>Валюта и даты</td><td>Формат, разделители, локаль</td><td>Локализованные форматы, не хардкод</td></tr>
+<tr><td>Юридический текст</td><td>Длина, ссылки, версия</td><td>Отдельный блок, версионирование</td></tr>
+</tbody></table></div>
+<p><b>Performance budget</b> тоже часть дизайна: тяжёлые изображения и видео увеличивают время загрузки, а в email — риск обрезки. Ограничьте вес, используйте сжатие и текстовые версии смысла.</p>
 
 <h2 id="qa">QA-матрица</h2>
 <div class="table-wrap"><table>
@@ -91,6 +138,18 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 <tr><td>Ссылки</td><td>Все кликабельны, UTM корректны, deep link ведёт в нужный экран</td></tr>
 <tr><td>Данные</td><td>campaign_id, variant, exposure, тестовые аккаунты исключены</td></tr>
 <tr><td>Доставка</td><td>Seed-листы, spam score, размер, throttling</td></tr>
+</tbody></table></div>
+<h3>QA-scorecard: что считать «готово»</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Критерий</th><th>0 — блокер</th><th>1 — допустимо</th><th>2 — готово</th></tr></thead>
+<tbody>
+<tr><td>Смысл без картинок</td><td>Пустой блок</td><td>Частично читается</td><td>Полностью понятен</td></tr>
+<tr><td>Один CTA</td><td>3+ равных</td><td>2 конкурируют</td><td>Один primary</td></tr>
+<tr><td>Dark mode</td><td>Логотип исчез</td><td>Есть контрастные артефакты</td><td>Всё читается</td></tr>
+<tr><td>Мобильный</td><td>Горизонтальный скролл</td><td>Мелкий текст</td><td>14–16 px, tap 44</td></tr>
+<tr><td>Динамика</td><td>Пустой merge field</td><td>Fallback без смысла</td><td>Понятный fallback</td></tr>
+<tr><td>Ссылки / UTM</td><td>Битые</td><td>Работают, но без campaign_id</td><td>Все + exposure</td></tr>
+<tr><td>Доступность</td><td>Нет alt / контраста</td><td>Частично</td><td>Alt, семантика, контраст</td></tr>
 </tbody></table></div>
 
 <h2 id="case">Разбор: «красивый email с одной картинкой»</h2>
@@ -199,6 +258,28 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 <tr><td><b>Friction</b></td><td>Сколько усилий?</td><td>Один шаг, предзаполнение, без звонка</td></tr>
 </tbody></table></div>
 
+<h3>Pricing psychology без обмана</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Приём</th><th>Как работает</th><th>Этичное применение</th></tr></thead>
+<tbody>
+<tr><td><b>Anchoring</b></td><td>Первое число задаёт шкалу</td><td>Показать premium рядом с целевым планом, не скрывая цену</td></tr>
+<tr><td><b>Framing</b></td><td>Та же цена в другом масштабе</td><td>«$1 в день» вместо $30 в месяц, если это правда</td></tr>
+<tr><td><b>Decoy</b></td><td>Сравнение с менее выгодной опцией</td><td>Помочь выбрать, а не запутать</td></tr>
+<tr><td><b>Charm pricing</b></td><td>$29 воспринимается ниже $30</td><td>Не использовать для скрытых сборов</td></tr>
+<tr><td><b>Payment framing</b></td><td>Annual = месячный эквивалент</td><td>Показать полную сумму и условия</td></tr>
+</tbody></table></div>
+<h3>Offer teardown: шесть вопросов</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Вопрос</th><th>Если ответ «нет»</th></tr></thead>
+<tbody>
+<tr><td>Понятен ли результат за 5 секунд?</td><td>Упростить обещание, убрать украшения</td></tr>
+<tr><td>Видна ли цена и условия до CTA?</td><td>Добавить прозрачный блок условий</td></tr>
+<tr><td>Есть ли доказательство рядом с сомнением?</td><td>Добавить proof, кейс, гарантию</td></tr>
+<tr><td>Снят ли риск ошибки?</td><td>Добавить trial, возврат, паузу</td></tr>
+<tr><td>Один ли CTA?</td><td>Убрать конкурирующие действия</td></tr>
+<tr><td>Есть ли stop rule и guardrails?</td><td>Добавить до запуска, не после</td></tr>
+</tbody></table></div>
+
 <h2 id="fit">Stage-offer fit</h2>
 <div class="table-wrap"><table>
 <thead><tr><th>Стадия</th><th>Задача</th><th>Оффер</th><th>Плохой выбор</th></tr></thead>
@@ -214,6 +295,14 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 <p>Скидка уменьшает contribution margin. Чтобы остаться в плюсе, конверсия должна вырасти настолько, чтобы компенсировать потерю маржи.</p>
 <div class="formula"><span class="fl">Точка безубыточности скидки</span>Требуемый рост конверсии = Margin<sub>before</sub> / (Margin<sub>before</sub> &minus; Discount) &minus; 1<br><span class="cm">Пример: маржа 70%, скидка 10% → 0,70 / 0,60 − 1 = 16,7%</span></div>
 <p>Если скидка 10% при марже 70%, конверсия должна вырасти минимум на 16,7%, чтобы не потерять contribution. Если реальный lift 5%, кампания «успешна» по conversion, но убыточна по марже.</p>
+<div class="mini-chart">
+  <div class="bar" style="height:4%"><span>0%</span></div>
+  <div class="bar" style="height:17%"><span>10%</span></div>
+  <div class="bar" style="height:40%"><span>20%</span></div>
+  <div class="bar hot" style="height:75%"><span>30%</span></div>
+  <div class="bar bad" style="height:100%"><span>40%+</span></div>
+</div>
+<p class="small" style="margin-top:-4px">Иллюстрация при марже 70%: чем глубже скидка, тем непропорциональнее требуемый рост конверсии. При 40% скидке маржа падает до 30%, а требуемый рост конверсии — 133%; поэтому бар обрезан.</p>
 <div class="callout trap"><div class="cl">Ловушка</div><p>Скидка обучает базу ждать промо. Через несколько циклов клиенты перестают покупать по полной цене, и вы получаете рост return rate при падении LTV. Считайте не только текущую конверсию, но и 90/180-дневный эффект.</p></div>
 
 <h2 id="sequence">Последовательность офферов</h2>
@@ -226,6 +315,13 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 <li><b>Stop</b> — прекращение касаний; клиент не обязан конвертироваться.</li>
 </ol>
 <p>Каждый шаг должен иметь <b>stop rule</b>: покупка, отписка, тикет в поддержку, смена стадии. Без stop rule вы догоняете клиента, который уже решил.</p>
+<div class="timeline" style="grid-template-columns:repeat(5,1fr)">
+  <div class="tl-step"><div class="k">01 · value</div><b>Nudge</b><p>Напомнить о ценности, без стимула.</p></div>
+  <div class="tl-step"><div class="k">02 · trust</div><b>Proof</b><p>Кейс или результат, снять сомнение.</p></div>
+  <div class="tl-step"><div class="k">03 · incentive</div><b>Offer</b><p>Стимул, если экономика выдерживает.</p></div>
+  <div class="tl-step"><div class="k">04 · urgency</div><b>Last chance</b><p>Реальный дедлайн, без давления.</p></div>
+  <div class="tl-step"><div class="k">05 · respect</div><b>Stop</b><p>Прекратить касания; клиент не обязан.</p></div>
+</div>
 
 <h2 id="continuity">Landing и continuity</h2>
 <p>Конверсия падает не в письме, а после клика. Проверяйте:</p>
@@ -248,6 +344,26 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 <tr><td>Срочность</td><td>Реальный дедлайн</td><td>Conversion before deadline</td><td>Complaint, trust</td></tr>
 </tbody></table></div>
 <p>Тестируйте один элемент за раз, если эффекты не взаимодействуют. Если взаимодействуют — factorial design, но следите за мощностью и множественными сравнениями.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Тип теста</th><th>Что проверяет</th><th>Метрика</th><th>Риск</th></tr></thead>
+<tbody>
+<tr><td>Concept</td><td>Идея/angle оффера</td><td>Click → purchase</td><td>Мало мощности на маленькой базе</td></tr>
+<tr><td>Offer economics</td><td>Глубина/формат стимула</td><td>Contribution per eligible</td><td>Каннибализация, margin</td></tr>
+<tr><td>Landing</td><td>Match, proof, friction</td><td>Conversion</td><td>Novelty, трафик</td></tr>
+<tr><td>Sequence</td><td>Количество и порядок касаний</td><td>Incremental conversion</td><td>Fatigue, unsubscribe</td></tr>
+</tbody></table></div>
+
+<h3>B2B-оффер: другие правила</h3>
+<p>В B2B решение принимает не один человек, а комитет. Оффер должен отвечать на вопросы закупки, безопасности, интеграции и ROI, а не только на «нравится / не нравится».</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Элемент</th><th>B2C</th><th>B2B</th></tr></thead>
+<tbody>
+<tr><td>Единица решения</td><td>Индивид</td><td>Комитет: champion, budget owner, security, legal</td></tr>
+<tr><td>Доказательство</td><td>Отзыв, цифра</td><td>Кейс, пилот, SLA, security review</td></tr>
+<tr><td>Стимул</td><td>Скидка, бонус</td><td>Пилот, extended terms, onboarding support</td></tr>
+<tr><td>CTA</td><td>Купить / попробовать</td><td>Demo / pilot / ROI-расчёт</td></tr>
+<tr><td>Цикл</td><td>Минуты–дни</td><td>Недели–месяцы</td></tr>
+</tbody></table></div>
 
 <div data-lab="offer"></div>
 
@@ -366,6 +482,11 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 <li><b>Time-based validation</b>: случайный split по клиентам может утечь будущее; валидируйте по времени.</li>
 <li><b>Leakage</b>: признаки, которые становятся известны после события, нельзя использовать.</li>
 </ul>
+<div class="timeline" style="grid-template-columns:repeat(3,1fr)">
+  <div class="tl-step"><div class="k">−90…0 дней</div><b>Observation window</b><p>Собираем признаки: usage, recency, support, plan, payment.</p></div>
+  <div class="tl-step"><div class="k">0…+30 дней</div><b>Outcome window</b><p>Фиксируем churn/renewal. Горизонт должен совпадать с действием.</p></div>
+  <div class="tl-step"><div class="k">+30…+90</div><b>Censoring / validation</b><p>Клиенты без полного окна не считаются «оставшимися» без поправки.</p></div>
+</div>
 <div class="callout trap"><div class="cl">Ловушка</div><p>AUC 0,9 на churn часто означает утечку: модель видит будущую отмену, тикет или возврат. Проверьте, что каждый признак доступен в момент скоринга.</p></div>
 
 <h2 id="uplift">Propensity vs uplift</h2>
@@ -378,7 +499,29 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 <tr><td><b>Lost causes</b></td><td>Нет</td><td>Нет</td><td>Не контактировать или минимальный nurture</td></tr>
 <tr><td><b>Sleeping dogs</b></td><td>Низкая</td><td>Отрицательный</td><td>Избегать контакта; кампания может навредить</td></tr>
 </tbody></table></div>
+<div class="matrix2">
+  <div class="m2q q1"><div class="k">Высокая propensity · высокий uplift</div><b>Persuadables</b><p>Основной фокус: контакт меняет исход. Здесь инцентив и персонализация окупаются.</p><span class="tag em">Target</span></div>
+  <div class="m2q q2"><div class="k">Высокая propensity · низкий uplift</div><b>Sure things</b><p>Купят и без вас. Максимум — напоминание; инцентив съедает маржу.</p><span class="tag">Не тратить</span></div>
+  <div class="m2q q3"><div class="k">Низкая propensity · высокий uplift</div><b>Hidden persuadables</b><p>Их легко пропустить: модель по propensity их недооценивает, но контакт работает.</p><span class="tag em">Искать</span></div>
+  <div class="m2q q4"><div class="k">Низкая propensity · отрицательный uplift</div><b>Sleeping dogs</b><p>Контакт снижает вероятность действия. Лучшее действие — не беспокоить.</p><span class="tag coral">Suppress</span></div>
+</div>
 <p>Uplift-модели (T-learner, S-learner, causal forest) оценивают гетерогенный эффект. Qini-кривая показывает, насколько хорошо модель ранжирует по incremental effect, а не по исходной вероятности. Для принятия решения сравнивайте <b>policy value</b>: сколько incremental margin даст таргетинг по модели против альтернатив.</p>
+<div class="qini">
+  <svg viewBox="0 0 520 190" role="img" aria-label="Иллюстративная Qini-кривая">
+    <line x1="42" y1="158" x2="500" y2="158" stroke="#D9D3C5" stroke-width="1"></line>
+    <line x1="42" y1="158" x2="42" y2="18" stroke="#D9D3C5" stroke-width="1"></line>
+    <line x1="42" y1="158" x2="500" y2="30" stroke="#9AA198" stroke-width="1" stroke-dasharray="4 4"></line>
+    <path d="M42 158 C110 96 170 62 240 50 C330 36 420 30 500 24" fill="none" stroke="#0B6B53" stroke-width="2.6"></path>
+    <line x1="210" y1="18" x2="210" y2="158" stroke="#C34F3B" stroke-width="1" stroke-dasharray="3 3"></line>
+    <text x="42" y="178" fill="#78827B" font-size="9">0%</text>
+    <text x="460" y="178" fill="#78827B" font-size="9">100%</text>
+    <text x="214" y="28" fill="#C34F3B" font-size="9">target 30%</text>
+    <text x="350" y="48" fill="#0B6B53" font-size="9">model</text>
+    <text x="405" y="70" fill="#9AA198" font-size="9">random</text>
+    <text x="12" y="92" fill="#78827B" font-size="9" transform="rotate(-90 12 92)">incremental gain</text>
+  </svg>
+  <p class="small" style="margin-top:2px">Иллюстративная Qini-кривая: модель выше диагонали на выбранном проценте базы. Смотрите не только площадь, но и <b>policy value</b> выбранного порога: иногда 30% базы дают большую часть эффекта, а остальные — шум и fatigue.</p>
+</div>
 
 <h2 id="recs">Рекомендации и bandits</h2>
 <p>Рекомендательные системы отвечают «что предложить», а не «стоит ли беспокоить». Основные подходы:</p>
@@ -389,6 +532,30 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 <li><b>Contextual bandits</b> — баланс exploration/exploitation; полезны для креативов, офферов, send-time, но требуют guardrails и non-stationarity-контроля.</li>
 </ul>
 <p>Не оптимизируйте CTR в вакууме: рекомендация может увеличить клики и снизить margin/retention. Вознаграждение должно включать ценность, а не только клик.</p>
+
+<h2 id="features">Признаки: где модель чаще всего ошибается</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Группа</th><th>Примеры</th><th>Риск</th></tr></thead>
+<tbody>
+<tr><td><b>Recency / frequency</b></td><td>Дни с последнего события, число сессий</td><td>Шум, боты, shared device</td></tr>
+<tr><td><b>Monetary</b></td><td>ARPU, скидка, refund, payment method</td><td>Смешивание gross/net/refund</td></tr>
+<tr><td><b>Usage</b></td><td>Активация, глубина, ключевые действия</td><td>Событие не отправлено / изменилось</td></tr>
+<tr><td><b>Support</b></td><td>Тикеты, тон, причина обращения</td><td>PII, selection bias</td></tr>
+<tr><td><b>Lifecycle</b></td><td>Стадия, tenure, план, renewal date</td><td>Устаревшая стадия</td></tr>
+<tr><td><b>Context</b></td><td>Канал, устройство, время, гео</td><td>Proxy для чувствительных признаков</td></tr>
+</tbody></table></div>
+<p>Проверяйте <b>feature availability at scoring time</b>: если признак появляется только после решения, это leakage. Для каждого признака фиксируйте источник, freshness и владельца.</p>
+
+<h2 id="llm">LLM в CRM: где помогает и где опасен</h2>
+<p>LLM полезны для summarization, intent classification, drafting, search и agent assist. Они не заменяют causal measurement и не должны сами решать, кому отправлять чувствительное сообщение.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Сценарий</th><th>Польза</th><th>Контроль</th></tr></thead>
+<tbody>
+<tr><td>Суммаризация тикетов</td><td>Быстрее триаж и причины ухода</td><td>PII, hallucination, human review</td></tr>
+<tr><td>Черновики креатива</td><td>Больше вариантов, быстрее тесты</td><td>Brand, claims, legal, evals</td></tr>
+<tr><td>Классификация интента</td><td>Сегменты и маршрутизация</td><td>Label quality, drift</td></tr>
+<tr><td>Агент в поддержке</td><td>Скорость ответа</td><td>Human-in-the-loop, escalation</td></tr>
+</tbody></table></div>
 
 <h2 id="nba">NBA vs NBO: два слоя решения</h2>
 <p><b>Next Best Action (NBA)</b> — какое действие предпринять: обучить, напомнить, удержать, апгрейдить, вернуть, не беспокоить. <b>Next Best Offer (NBO)</b> — какой оффер/план/креатив предложить <i>внутри</i> выбранного действия. Это не синонимы.</p>
@@ -422,6 +589,13 @@ Creative layer:       variant | proof | CTA | format</code></pre>
 <li><b>Experiment assignment</b>: holdout, variant, exposure.</li>
 <li><b>Audit log</b>: почему выбрано действие, какие признаки, версия модели.</li>
 </ol>
+<div class="arch-map">
+  <div class="arch-band"><div class="arch-label">Features</div><div class="arch-boxes"><div class="arch-box"><b>Event / profile</b><span>usage, tenure, plan</span></div><div class="arch-arrow">→</div><div class="arch-box"><b>Aggregates</b><span>RFM, support, value</span></div><div class="arch-arrow">→</div><div class="arch-box"><b>Feature store</b><span>freshness / version</span></div></div></div>
+  <div class="arch-band"><div class="arch-label">Scoring</div><div class="arch-boxes"><div class="arch-box decision"><b>Churn</b><span>risk</span></div><div class="arch-arrow">→</div><div class="arch-box decision"><b>Uplift</b><span>incremental effect</span></div><div class="arch-arrow">→</div><div class="arch-box decision"><b>Value</b><span>margin / LTV</span></div></div></div>
+  <div class="arch-band"><div class="arch-label">Rules</div><div class="arch-boxes"><div class="arch-box"><b>Consent</b><span>channel / purpose</span></div><div class="arch-arrow">→</div><div class="arch-box"><b>Frequency</b><span>pressure budget</span></div><div class="arch-arrow">→</div><div class="arch-box"><b>Eligibility</b><span>suppression / policy</span></div></div></div>
+  <div class="arch-band"><div class="arch-label">Action</div><div class="arch-boxes"><div class="arch-box activation"><b>NBA</b><span>act / wait / suppress</span></div><div class="arch-arrow">→</div><div class="arch-box activation"><b>NBO</b><span>offer / creative</span></div><div class="arch-arrow">→</div><div class="arch-box activation"><b>Channel</b><span>send / call / in-app</span></div></div></div>
+  <div class="arch-cross"><b>Feedback:</b> exposure → outcome → holdout → retraining · <b>audit:</b> why this action, which features, which model version</div>
+</div>
 <p>Правила должны иметь приоритет над моделью. Модель не может «разрешить» отправить сообщение без consent или превысить frequency cap.</p>
 
 <h2 id="ops">Model ops и мониторинг</h2>
@@ -530,6 +704,12 @@ Creative layer:       variant | proof | CTA | format</code></pre>
 <tr><td><b>Каналы</b></td><td>Запуск нового канала</td><td>Consent, deliverability, фрагментация внимания</td></tr>
 </tbody></table></div>
 <p>Парадокс: чем легче запускать кампании, тем выше риск перенасыщения и тем ценнее <b>тормоз</b> — frequency cap, приоритизация, «не беспокоить». AI-оркестратор без governance быстро превращается в генератор спама.</p>
+<div class="matrix2">
+  <div class="m2q q1"><div class="k">Низкое суждение · высокий объём</div><b>Автоматизировать</b><p>Черновики, варианты, суммаризация, QA-проверки, рутинная отчётность. Человек проверяет выборочно.</p><span class="tag em">Delegate</span></div>
+  <div class="m2q q2"><div class="k">Высокое суждение · высокий объём</div><b>Усиливать</b><p>Стратегия, приоритизация, дизайн экспериментов. AI ускоряет, но решение и ответственность — на человеке.</p><span class="tag">Augment</span></div>
+  <div class="m2q q3"><div class="k">Низкое суждение · низкий объём</div><b>Убрать / отдать</b><p>Лишние отчёты, дубли, ручные сверки. Если это не влияет на решение — не делать.</p><span class="tag">Eliminate</span></div>
+  <div class="m2q q4"><div class="k">Высокое суждение · низкий объём</div><b>Оставить себе</b><p>Доверие, этика, ключевые ставки, отношения со стейкхолдерами. Это не делегируется модели.</p><span class="tag coral">Own</span></div>
+</div>
 
 <h2 id="unchanged">Что не меняется</h2>
 <ul>
@@ -539,6 +719,39 @@ Creative layer:       variant | proof | CTA | format</code></pre>
 <li><b>Причинность</b>: без holdout вы измеряете корреляцию и приписываете себе чужой результат.</li>
 <li><b>Вкус</b>: релевантность, ясность, уважение к вниманию.</li>
 </ul>
+
+<h2 id="governance">AI governance: шесть контролей</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Контроль</th><th>Вопрос</th><th>Артефакт</th></tr></thead>
+<tbody>
+<tr><td><b>Scope</b></td><td>Какие решения агент может принимать сам?</td><td>Policy, allowlist, human-in-the-loop</td></tr>
+<tr><td><b>Data</b></td><td>Какие данные видит модель и где хранятся?</td><td>Retention, PII mapping, DPA</td></tr>
+<tr><td><b>Evals</b></td><td>Как измеряем качество и вред?</td><td>Eval set, red team, regression</td></tr>
+<tr><td><b>Audit</b></td><td>Можем ли объяснить решение?</td><td>Decision log, model/version, prompt</td></tr>
+<tr><td><b>Escalation</b></td><td>Когда человек обязателен?</td><td>Rules, SLA, incident runbook</td></tr>
+<tr><td><b>Brand</b></td><td>Не нарушает ли тон, claims, legal?</td><td>Brand guide, approval, spot checks</td></tr>
+</tbody></table></div>
+<h3>Портфель AI-инициатив</h3>
+<div class="table-wrap"><table>
+<thead><tr><th>Use case</th><th>Ценность</th><th>Риск</th><th>Готовность</th><th>Следующий шаг</th></tr></thead>
+<tbody>
+<tr><td>Суммаризация тикетов</td><td>Скорость triage</td><td>PII, hallucination</td><td>Высокая</td><td>Пилот + eval set</td></tr>
+<tr><td>Черновики креатива</td><td>Больше вариантов</td><td>Brand, claims</td><td>Высокая</td><td>Brand guardrails + spot check</td></tr>
+<tr><td>Классификация интента</td><td>Маршрутизация</td><td>Drift, label quality</td><td>Средняя</td><td>Label audit</td></tr>
+<tr><td>Агент в поддержке</td><td>Скорость ответа</td><td>Ответственность</td><td>Средняя</td><td>Human-in-the-loop + SLA</td></tr>
+<tr><td>Автономный decisioning</td><td>Масштаб</td><td>Model risk, brand</td><td>Низкая</td><td>Policy engine + shadow mode</td></tr>
+</tbody></table></div>
+
+<h2 id="scenarios">Сценарии 2027–2030: что планировать</h2>
+<p>Не пытайтесь предсказать одну траекторию. Стройте сценарии и проверяйте, какие решения устойчивы в каждом.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Сценарий</th><th>Что меняется</th><th>Что делать уже сейчас</th></tr></thead>
+<tbody>
+<tr><td><b>Agent-assisted</b></td><td>Агенты собирают черновики и рутину, человек утверждает</td><td>Evale, guardrails, audit log, skills в промптинге</td></tr>
+<tr><td><b>Composable real-time</b></td><td>CDP + warehouse + decisioning в реальном времени</td><td>Identity, event contracts, latency budget, cost</td></tr>
+<tr><td><b>Privacy-first</b></td><td>Меньше third-party данных, выше цена consent</td><td>Zero-party, preference center, clean rooms, measurement</td></tr>
+<tr><td><b>Autonomous lifecycle</b></td><td>Система сама выбирает действие в рамках policy</td><td>Policy engine, human-in-the-loop, model risk, brand</td></tr>
+</tbody></table></div>
 
 <h2 id="roles">Профессии и роли</h2>
 <div class="table-wrap"><table>
@@ -553,6 +766,12 @@ Creative layer:       variant | proof | CTA | format</code></pre>
 <tr><td><b>Conversation Designer</b></td><td>Диалоги и сценарии в мессенджерах</td><td>UX writing, policy, branching, tone</td><td>Resolution rate, CSAT, opt-out</td></tr>
 </tbody></table></div>
 <p>Границы ролей размываются, но растёт цена <b>T-shaped</b> специалиста: глубокая экспертиза в одном + достаточная грамотность в данных, продукте и AI, чтобы не делегировать суждение.</p>
+<div class="flow">
+  <div class="flow-step"><div class="n">2020</div><b>Оператор</b><small>кампании, рассылки</small></div><div class="flow-arrow">→</div>
+  <div class="flow-step"><div class="n">2023</div><b>Аналитик</b><small>сегменты, атрибуция</small></div><div class="flow-arrow">→</div>
+  <div class="flow-step"><div class="n">2026</div><b>Стратег</b><small>lifecycle, экономика</small></div><div class="flow-arrow">→</div>
+  <div class="flow-step"><div class="n">2027+</div><b>Systems owner</b><small>agents, governance, P&amp;L</small></div>
+</div>
 
 <h2 id="skills">Карта навыков</h2>
 <div class="grid-3">
@@ -563,8 +782,22 @@ Creative layer:       variant | proof | CTA | format</code></pre>
 <div class="panel"><div class="k">AI</div><h4>Агенты и evals</h4><p>Prompting, RAG, guardrails, evaluation, human-in-the-loop.</p></div>
 <div class="panel"><div class="k">Лидерство</div><h4>Люди и система</h4><p>RACI, operating model, stakeholders, инциденты, развитие.</p></div>
 </div>
+<div class="table-wrap"><table>
+<thead><tr><th>Навык</th><th>Базовый уровень</th><th>Преимущество 2027+</th><th>Как доказать</th></tr></thead>
+<tbody>
+<tr><td>Причинное измерение</td><td>Читает A/B</td><td>Проектирует holdout и uplift</td><td>Кейс с incremental effect и CI</td></tr>
+<tr><td>Data contracts</td><td>Пишет SQL</td><td>Владеет качеством и lineage</td><td>Снижение unmatched / lag</td></tr>
+<tr><td>AI evals</td><td>Промптит</td><td>Строит eval-набор и guardrails</td><td>Скорость + отсутствие инцидентов</td></tr>
+<tr><td>Экономика</td><td>Считает ARPU</td><td>Связывает действие с P&amp;L</td><td>Retained contribution</td></tr>
+<tr><td>Лидерство</td><td>Ведёт кампании</td><td>Строит operating model</td><td>RACI, найм, roadmap</td></tr>
+</tbody></table></div>
 
 <h2 id="plan">90-дневный план развития</h2>
+<div class="timeline" style="grid-template-columns:repeat(3,1fr)">
+  <div class="tl-step"><div class="k">01–30</div><b>Аудит</b><p>Метрики, контракты, top-5 потерь, один quick win с holdout.</p></div>
+  <div class="tl-step"><div class="k">31–60</div><b>Система</b><p>Эксперимент, exposure, guardrails, dashboard, decision log.</p></div>
+  <div class="tl-step"><div class="k">61–90</div><b>Масштаб</b><p>Playbook, обучение, автоматизация, кейс для портфолио.</p></div>
+</div>
 <ol>
 <li><b>Дни 1–30: аудит.</b> Соберите метрики, контракты, карту каналов, top-5 потерь и 3 гипотезы с оценкой EV. Найдите один quick win с holdout.</li>
 <li><b>Дни 31–60: система.</b> Запустите эксперимент, настройте exposure/guardrails, соберите dashboard, опишите decision log. Покажите incremental, а не CTR.</li>
@@ -579,6 +812,12 @@ Creative layer:       variant | proof | CTA | format</code></pre>
 <li><b>AI-автоматизация</b>: что делегировано, какие guardrails, какие evals, какой эффект.</li>
 <li><b>Провал</b>: что не сработало и почему — это доказательство зрелости.</li>
 </ul>
+<h3>Три нарратива для позиционирования</h3>
+<div class="grid-3">
+  <div class="panel"><div class="k">Экономика</div><h4>«Я отвечаю за retained contribution»</h4><p>P&amp;L базы, holdout, unit economics. Подходит для lead/head ролей и консалтинга.</p></div>
+  <div class="panel"><div class="k">Система</div><h4>«Я строю lifecycle-систему»</h4><p>Данные, decisioning, operating model, governance. Подходит для MarTech/CRM architect и lead.</p></div>
+  <div class="panel"><div class="k">AI</div><h4>«Я масштабирую решения с контролем»</h4><p>Evale, guardrails, agents, human-in-the-loop. Подходит для AI Ops и продуктовых ролей.</p></div>
+</div>
 
 <div data-lab="career"></div>
 
