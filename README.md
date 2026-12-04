@@ -16,9 +16,9 @@ python3 -m http.server 8000
 
 ## Что это
 
-Курс для senior/lead-уровня: не основы CRM, а контракты метрик, причинность, поведение, креатив, монетизация, ML и управление. **14 модулей, 3 трека, 15 интерактивных лабораторий, 28-вопросный экзамен, 80 терминов и шаблоны.**
+Курс для senior/lead-уровня: не основы CRM, а контракты метрик, причинность, поведение, креатив, монетизация, ML и управление. **14 модулей, 3 трека, 16 интерактивных лабораторий, 28-вопросный экзамен, 80 терминов и шаблоны.**
 
-**Объём:** ~13 часов с практикой. **Язык:** русский, термины — международные. **Данные:** все числовые примеры синтетические и предназначены для обучения; это не кейсы компаний.
+**Объём:** ~14 часов с практикой. **Язык:** русский, термины — международные. **Данные:** все числовые примеры синтетические и предназначены для обучения; это не кейсы компаний.
 
 ## Три трека
 
@@ -64,6 +64,13 @@ python3 -m http.server 8000
 13. **CRO prioritization** — ICE-рейтинг гипотез, quick wins и big bets.
 14. **Subscription monetization** — monthly vs annual, cash, break-even скидки, retention.
 15. **Leadership & capstone** — operating model, роли, 90 дней, rubric readiness.
+16. **Priority matrix** — impact/effort, quick wins, big bets, fill-ins, money pit.
+
+## Схемы и визуализации
+
+- **Module 2:** goal map (P&L → lifecycle → programs), base bridge (new / churn / returned), lifecycle flow, operating-model diagram, impact/effort matrix.
+- **Module 3:** layered architecture map, event lifecycle, data-contract table, identity graph, build-vs-buy matrix, batch/real-time decision table, deliverability loop, consent gate, release pipeline, observability dashboard, incident runbook.
+- **Interactive:** priority matrix, stack explorer, experiments, cohorts, RFM, channel mix, email anatomy, offer scorecard, NBA/NBO, behavioral audit, CRO prioritization, subscription monetization, leadership rubric.
 
 ## Практика
 
@@ -87,7 +94,7 @@ crm-lifecycle-course/
     ├── modules-11-14.js   # Behavioral, Creative & CRO, Monetization, Leadership
     ├── extras.js          # глоссарий, экзамен, шаблоны
     ├── charts.js          # SVG-графики без зависимостей
-    ├── labs.js            # 15 интерактивных лабораторий
+    ├── labs.js            # 16 интерактивных лабораторий
     └── app.js             # роутер, треки, квизы, прогресс, экзамен
 ```
 
@@ -110,8 +117,8 @@ crm-lifecycle-course/
 
 Протестировано в Chromium (Playwright) на ширинах 1440 и 390 px:
 
-- все 14 модулей и 15 лабораторий монтируются без JS-ошибок;
-- квизы, экзамен (28/28 по правильным ответам), RFM, cohorts, email dark mode/images-off, offer scorecard, NBA/NBO, behavioral audit, CRO prioritization, monetization, leadership, практикум и скачивание Markdown;
+- все 14 модулей и 16 лабораторий монтируются без JS-ошибок;
+- квизы, экзамен (28/28 по правильным ответам), RFM, cohorts, email dark mode/images-off, offer scorecard, NBA/NBO, behavioral audit, CRO prioritization, monetization, leadership, priority matrix, практикум и скачивание Markdown;
 - прогресс сохраняется в `localStorage` (ключ `crm_lifecycle_course_v3`);
 - горизонтального скролла страницы нет; широкие таблицы скроллятся внутри контейнера;
 - печать/PDF скрывает навигацию и интерактивные элементы управления.

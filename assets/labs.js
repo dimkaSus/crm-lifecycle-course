@@ -1451,6 +1451,54 @@
     render();
   }
 
+
+  /* =========================================================
+     16. PRIORITY MATRIX
+     ========================================================= */
+  function priorityMatrix(host) {
+    var items = [
+      { code: "OB", title: "Onboarding redesign", i: 5, e: 3, why: "Активация — ранний рычаг retention: чем быстрее первый результат, тем выше D30.", next: "Один first-value шаг + holdout 10%; primary — activation, guardrail — support load.", risk: "Длинный онбординг может снизить завершение." },
+      { code: "AS", title: "At-risk human assist", i: 5, e: 2, why: "Высокая ценность на клиента, низкое усилие: точечный контакт вместо массовой скидки.", next: "Триггер за 14 дней до конца периода + call/WhatsApp для high-value.", risk: "Ёмкость команды и качество скрипта." },
+      { code: "WB", title: "Win-back со скидкой 30%", i: 2, e: 2, why: "Быстро запускается, но легко каннибализирует маржу и обучает ждать промо.", next: "Сначала причина ухода; скидку тестировать против pause/downgrade.", risk: "Contribution margin и repeat churn." },
+      { code: "WA", title: "WhatsApp pilot", i: 3, e: 4, why: "Высокий отклик в отдельных сценариях, но требует opt-in, шаблонов и policy.", next: "Пилот на сервисных сценариях, не на массовом промо.", risk: "Quality rating, блокировки, стоимость." },
+      { code: "DQ", title: "Data cleanup / identity", i: 5, e: 5, why: "Без единого профиля и событий остальные программы измеряются неправильно.", next: "Event contract, merge/unmerge, match rate, 30 дней.", risk: "Долгий payback, нужен спонсор." },
+      { code: "RF", title: "Referral program", i: 3, e: 3, why: "Может дать дешёвый acquisition, но эффект зависит от продукта и мотивации.", next: "Тест на лояльном сегменте, учёт fraud и CAC.", risk: "Каннибализация и качество лидов." },
+      { code: "AA", title: "Annual plan anchor", i: 4, e: 2, why: "Меняет выбор на pricing page, улучшает cash и retention без нового продукта.", next: "A/B на pricing: annual рядом с monthly, прозрачная экономия.", risk: "Скидка съедает margin; нужен break-even." }
+    ];
+    shell(host, "P", "Лаборатория · приоритеты", "Расставьте инициативы по impact и effort",
+      "Кликните по bubbles: quicks wins, big bets, fill-ins и money pit. Это фильтр для портфеля, а не замена расчёту EV.",
+      '<div class="pm-wrap">' +
+        '<div>' +
+          '<div class="pm-legend"><span><i style="background:rgba(217,242,107,.9)"></i>Quick wins</span><span><i style="background:rgba(46,158,126,.55)"></i>Big bets</span><span><i style="background:rgba(16,32,27,.25)"></i>Fill-ins</span><span><i style="background:rgba(195,79,59,.4)"></i>Money pit</span></div>' +
+          '<div class="pm-matrix" id="pm-matrix">' +
+            items.map(function (d, idx) {
+            var left = 8 + ((d.e - 1) / 4) * 84;
+            var top = 8 + ((5 - d.i) / 4) * 84;
+            return '<button class="pm-bubble' + (idx === 0 ? " on" : "") + '" data-pm="' + idx + '" style="left:' + left + '%;top:' + top + '%" title="' + esc(d.title) + '">' + d.code + '</button>';
+          }).join("") +
+          '</div>' +
+          '<div class="pm-axis-caption"><span>Impact ↑</span><span>Effort →</span></div>' +
+        '</div>' +
+        '<div class="pm-detail" id="pm-detail"></div>' +
+      '</div>');
+
+    function show(idx) {
+      var d = items[idx];
+      qsa(".pm-bubble", host).forEach(function (b) { b.classList.toggle("on", +b.dataset.pm === idx); });
+      var q = d.i >= 3 && d.e <= 3 ? "Quick win" : d.i >= 3 && d.e > 3 ? "Big bet" : d.i < 3 && d.e <= 3 ? "Fill-in" : "Money pit";
+      qs("#pm-detail", host).innerHTML =
+        '<div class="k">' + q + '</div><h4>' + d.title + '</h4>' +
+        '<p><b>Почему:</b> ' + d.why + '</p>' +
+        '<p><b>Следующий шаг:</b> ' + d.next + '</p>' +
+        '<p style="color:var(--coral)"><b>Риск:</b> ' + d.risk + '</p>' +
+        '<div class="pm-meta"><span class="tag em">Impact ' + d.i + '/5</span><span class="tag">Effort ' + d.e + '/5</span></div>';
+    }
+    qsa(".pm-bubble", host).forEach(function (b) {
+      b.addEventListener("click", function () { show(+b.dataset.pm); });
+    });
+    show(0);
+  }
+
   /* =========================================================
      DISPATCH
      ========================================================= */
@@ -1467,6 +1515,7 @@
     "nba": nba,
     "career": career,
     "behavioral-audit": behavioralAudit,
+    "priority-matrix": priorityMatrix,
     "cro-prioritization": croPrioritization,
     "monetization": monetizationLab,
     "leadership": leadershipLab
