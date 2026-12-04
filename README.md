@@ -1,0 +1,146 @@
+# CRM & Lifecycle Marketing — продвинутый интерактивный курс
+
+**Открыть:** `index.html` (двойной клик). Всё работает офлайн: стили, данные и графики встроены, внешних зависимостей нет.
+
+Если браузер ограничивает локальные скрипты:
+
+```bash
+python3 -m http.server 8000
+```
+
+и открыть `http://127.0.0.1:8000/`.
+
+---
+
+## Что это
+
+Курс для senior/lead-уровня: не основы CRM, а контракты метрик, причинность, поведение, креатив, монетизация, ML и управление. **14 модулей, 3 трека, 15 интерактивных лабораторий, 28-вопросный экзамен, 80 терминов и шаблоны.**
+
+**Объём:** ~13 часов с практикой. **Язык:** русский, термины — международные. **Данные:** все числовые примеры синтетические и предназначены для обучения; это не кейсы компаний.
+
+## Три трека
+
+| Трек | Модули | Логика |
+|---|---|---|
+| **I. Экономика и система** | 01–06 | Метрики, цели, технологии, аналитика, база, каналы — фундамент решений |
+| **II. Поведение и конверсия** | 07–11 | Behavioral Science, Creative & CRO, дизайн, офферы, монетизация — слой контакта |
+| **III. Масштаб и лидерство** | 12–14 | ML/NBA-NBO, будущее, operating model и capstone — масштаб и защита стратегии |
+
+## Программа
+
+| № | Модуль | Что внутри |
+|---|---|---|
+| 01 | Метрики и экономика удержания | Контракт метрики, retention, NCR (net churn vs net retention), return rate, ARPU, funnel, LTV, guardrails |
+| 02 | Цели и задачи CRM | Три мандата, lifecycle-стадии, OKR-декомпозиция, приоритизация, operating model, анти-паттерны |
+| 03 | Технические аспекты | Архитектура, event taxonomy, identity, data model, интеграции, deliverability, consent, QA, observability |
+| 04 | Аналитика и эксперименты | A/B-дизайн, power, CUPED, SRM, глобальный и локальный контроль, когорты, attribution vs incrementality |
+| 05 | База и сегментация | Addressable base, качество данных, RFM, lifecycle, predictive segments, governance, pressure budget |
+| 06 | Каналы | Email, push, WhatsApp, SMS, in-app, pop-up: ограничения, метрики, политика, оркестрация |
+| 07 | Behavioral Science | B=MAP, COM-B, биасы, friction, choice architecture, этика и dark patterns |
+| 08 | Creative & CRO | Диагностика конверсии, message hierarchy, hook/angle, landing, research stack, приоритизация, тесты |
+| 09 | Дизайн | Анатомия email, dark mode, images-off, accessibility, дизайн-система, QA-матрица |
+| 10 | Офферы и конверсия | Value equation, stage-offer fit, экономика скидки, последовательности, landing, тесты, этика |
+| 11 | Offer Strategy & Subscription Monetization | Packaging, trial, annual, discount policy, expansion, NRR bridge, price increases |
+| 12 | ML · NBA/NBO | Постановка задачи, churn, propensity vs uplift, рекомендации, bandits, decisioning, model ops |
+| 13 | Будущее и профессии | AI-сдвиги, новые роли, карта навыков, 90-дневный план, портфолио |
+| 14 | CRM Leadership & Capstone | P&L, operating model, команда, стейкхолдеры, governance, capstone-рубрика, 90-дневный план |
+
+## Интерактивные лаборатории
+
+1. **Unit economics** — когорта, удержание, ARPU, CAC, LTV, payback, графики.
+2. **Lifecycle canvas** — стадии, триггеры, офферы, метрики, ограничения.
+3. **Stack explorer** — девять слоёв архитектуры, отказы и диагностика.
+4. **Experiments** — размер выборки, чтение A/B-результата, симуляция holdout.
+5. **Cohorts** — треугольник когорт, retention/revenue, цензурирование.
+6. **RFM** — 25 клеток, 9 сегментов, размер/выручка/действие/риск.
+7. **Channel mix** — веса критериев и рейтинг каналов.
+8. **Email anatomy** — hotspots, dark mode, images-off.
+9. **Offer scorecard** — 7 критериев, радиар, break-even скидки.
+10. **NBA/NBO** — профиль клиента, кандидаты действий, expected value, ограничения.
+11. **Career** — роль, навыки, 90-дневный план, доказательство работы.
+12. **Behavioral audit** — friction, pressure, trust risk, рекомендации по стадии.
+13. **CRO prioritization** — ICE-рейтинг гипотез, quick wins и big bets.
+14. **Subscription monetization** — monthly vs annual, cash, break-even скидки, retention.
+15. **Leadership & capstone** — operating model, роли, 90 дней, rubric readiness.
+
+## Практика
+
+- **Практикум** — выбор бизнес-модели, цели и ограничения → черновик lifecycle-программы с сегментами, сценарием, каналами, метриками, holdout и рисками; можно скачать в Markdown.
+- **Экзамен** — 28 вопросов, разбор, сохранение лучшего результата.
+- **Шаблоны** — контракт метрики, бриф эксперимента, QA-чек-лист, model card, аудит deliverability, бриф программы.
+- **Глоссарий** — 80 терминов с поиском и категориями.
+
+## Структура файлов
+
+```
+crm-lifecycle-course/
+├── index.html
+├── favicon.ico
+├── README.md
+└── assets/
+    ├── styles.css
+    ├── modules-01-03.js
+    ├── modules-04-06.js
+    ├── modules-07-10.js
+    ├── modules-11-14.js   # Behavioral, Creative & CRO, Monetization, Leadership
+    ├── extras.js          # глоссарий, экзамен, шаблоны
+    ├── charts.js          # SVG-графики без зависимостей
+    ├── labs.js            # 15 интерактивных лабораторий
+    └── app.js             # роутер, треки, квизы, прогресс, экзамен
+```
+
+## Методические допущения
+
+- **NCR** — омоним. В курсе явно разведены **net churn rate** `(churn − returned) / base` и **net customer retention** `(base − churn + returned) / base`. В контексте Novakid используется первый вариант; это указано в модуле.
+- **Return rate** — тоже омоним: реактивация, refund и товарный возврат считаются по-разному.
+- **ARPU** — всегда требует определения выручки, базы, валюты и исключений; ARPU и ARPPU не смешиваются.
+- **LTV** — дисконтированная contribution margin, а не выручка. Формула `ARPU / churn` — только грубая прикидка.
+- **A/B** — p-value не является вероятностью гипотезы; решение принимается по эффекту, CI и экономике.
+- **Holdout** — глобальный и локальный контроль отвечают на разные вопросы; они не взаимозаменяемы.
+- **Behavioral science** — не набор «триггеров». Биас применяется прозрачно и обратимо; сложная отмена и ложная срочность — dark patterns, а не рост.
+- **CRO** — диагностика ограничения (motivation, clarity, trust, friction), а не бесконечные тесты кнопок. ICE требует честной confidence.
+- **Monetization** — annual plan оценивается по cash, retention и margin одновременно; скидка имеет сегмент, срок и sunset.
+- **ML** — NBA и NBO разделены; `P(success)` в формуле EV должна быть инкрементальной, а не просто propensity.
+- **Лидерство** — мандат, operating model и decision rights важнее инструментов; capstone защищается по рубрике, а не по красоте презентации.
+- **Платформенные правила** (Gmail/Yahoo, Apple MPP, WhatsApp, SMS) меняются. Перед запуском сверяйтесь с актуальными официальными документами провайдеров; курс даёт рамку, а не юридическую консультацию.
+
+## Проверка
+
+Протестировано в Chromium (Playwright) на ширинах 1440 и 390 px:
+
+- все 14 модулей и 15 лабораторий монтируются без JS-ошибок;
+- квизы, экзамен (28/28 по правильным ответам), RFM, cohorts, email dark mode/images-off, offer scorecard, NBA/NBO, behavioral audit, CRO prioritization, monetization, leadership, практикум и скачивание Markdown;
+- прогресс сохраняется в `localStorage` (ключ `crm_lifecycle_course_v3`);
+- горизонтального скролла страницы нет; широкие таблицы скроллятся внутри контейнера;
+- печать/PDF скрывает навигацию и интерактивные элементы управления.
+
+## Как менять
+
+- Контент модулей: `assets/modules-*.js`; каждый модуль — объект с `content` (HTML) и `quiz`.
+- Порядок и треки: `TRACKS` в `assets/app.js`; номера модулей рассчитываются автоматически.
+- Глоссарий/экзамен/шаблоны: `assets/extras.js`.
+- Лаборатории: `assets/labs.js`; графики: `assets/charts.js`.
+- После правок CSS/JS поднимите `?v=` у подключаемых файлов в `index.html`, чтобы браузер не показывал кэш.
+
+## Ограничения
+
+- Все числа и графики — синтетические. Не использовать как бенчмарки.
+- Курс vendor-neutral: названия платформ приведены как примеры, не как рекомендация.
+- Нет серверной части и аналитики; прогресс хранится только в браузере.
+- Материал не заменяет юридическую проверку consent/privacy и актуальные правила каналов.
+
+**Версия:** 2.0 · декабрь 2026.
+
+## Опорные источники для проверки
+
+- [Google Email Sender Guidelines](https://support.google.com/a/answer/81126)
+- [Yahoo Sender Best Practices](https://help.yahoo.com/kb/SLN27791.html)
+- [Apple Mail Privacy Protection](https://support.apple.com/guide/mail/mail-privacy-protection-mlhlp1205/mac)
+- [WhatsApp Business Policy](https://business.whatsapp.com/policy)
+- [GDPR](https://gdpr-info.eu/)
+- [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+- Kohavi, Tang, Xu. *Trustworthy Online Controlled Experiments* — базовая книга по A/B-дизайну.
+- [CausalML](https://causalml.readthedocs.io/) и [EconML](https://econml.azurewebsites.net/) — документация по uplift/causal-моделям.
+- Чалдини, *Influence*; Канеман, *Thinking, Fast and Slow* — базовые работы по поведенческим механизмам (не заменяют локальные тесты).
+
+Ссылки даны для проверки актуальных правил и методов; курс не пересказывает их полностью и не заменяет юридическую проверку.

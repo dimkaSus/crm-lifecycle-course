@@ -1,0 +1,742 @@
+/* CRM & Lifecycle course — router, views, quizzes, progress */
+(function () {
+  "use strict";
+
+  var MODULES = window.COURSE_MODULES || [];
+  var GLOSSARY = window.COURSE_GLOSSARY || [];
+  var EXAM = window.COURSE_EXAM || [];
+  var TEMPLATES = window.COURSE_TEMPLATES || [];
+  var STORE = "crm_lifecycle_course_v3";
+  var byId = {};
+
+  var TRACKS = [
+    {
+      id: "foundation",
+      roman: "I",
+      title: "Экономика и система",
+      subtitle: "Метрики, цели, данные, аналитика, база и каналы — фундамент решений.",
+      ids: ["metrics", "goals", "stack", "analytics", "segments", "channels"]
+    },
+    {
+      id: "conversion",
+      roman: "II",
+      title: "Поведение и конверсия",
+      subtitle: "Поведение, креатив, CRO, дизайн, офферы и монетизация — слой контакта.",
+      ids: ["behavioral", "creative", "design", "offers", "monetization"]
+    },
+    {
+      id: "leadership",
+      roman: "III",
+      title: "Масштаб и лидерство",
+      subtitle: "ML, будущее, operating model и capstone — масштаб и защита стратегии.",
+      ids: ["ml", "future", "leadership"]
+    }
+  ];
+  var MODULE_ORDER = [];
+  TRACKS.forEach(function (t) { t.ids.forEach(function (id) { MODULE_ORDER.push(id); }); });
+  MODULES.sort(function (a, b) {
+    var ia = MODULE_ORDER.indexOf(a.id);
+    var ib = MODULE_ORDER.indexOf(b.id);
+    if (ia < 0) ia = 999;
+    if (ib < 0) ib = 999;
+    return ia - ib;
+  });
+  MODULES.forEach(function (m, i) {
+    m.num = ("0" + (i + 1)).slice(-2);
+    m.track = TRACKS.filter(function (t) { return t.ids.indexOf(m.id) >= 0; })[0] || TRACKS[0];
+    byId[m.id] = m;
+  });
+  var TOTAL_MINUTES = MODULES.reduce(function (n, m) { return n + (m.duration || 0); }, 0);
+  var TOTAL_HOURS = Math.round(TOTAL_MINUTES / 60);
+  var LAB_COUNT = MODULES.reduce(function (n, m) {
+    return n + ((m.content.match(/data-lab=/g) || []).length);
+  }, 0);
+
+  function hashStr(s) {
+    var h = 2166136261;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function seededShuffle(arr, seed) {
+    var a = arr.slice(), s = seed >>> 0;
+    function rnd() {
+      s |= 0; s = s + 0x6D2B79F5 | 0;
+      var t = Math.imul(s ^ s >>> 15, 1 | s);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    }
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(rnd() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+  function prepareQuestion(q, seed) {
+    var order = seededShuffle(q.options.map(function (_, i) { return i; }), hashStr(seed));
+    return Object.assign({}, q, {
+      options: order.map(function (i) { return q.options[i]; }),
+      answer: order.indexOf(q.answer)
+    });
+  }
+  MODULES.forEach(function (m) {
+    byId[m.id] = m;
+    m.quiz = m.quiz.map(function (q, i) { return prepareQuestion(q, m.id + "-" + i); });
+  });
+  EXAM = EXAM.map(function (q, i) { return prepareQuestion(q, "exam-" + i); });
+
+  var state = load();
+  var exam = { active: false, index: 0, answers: {}, submitted: false, score: 0 };
+
+  function load() {
+    var base = { completed: {}, quiz: {}, examBest: 0 };
+    try {
+      var raw = localStorage.getItem(STORE);
+      if (!raw) return base;
+      var parsed = JSON.parse(raw);
+      return Object.assign(base, parsed);
+    } catch (e) { return base; }
+  }
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* file:// / private mode */ }
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+  function qs(sel, root) { return (root || document).querySelector(sel); }
+  function qsa(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function toast(msg) {
+    var t = qs("#toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("on");
+    clearTimeout(t._timer);
+    t._timer = setTimeout(function () { t.classList.remove("on"); }, 2200);
+  }
+  function completeCount() {
+    return MODULES.filter(function (m) { return !!state.completed[m.id]; }).length;
+  }
+  function pct() {
+    return Math.round((completeCount() / MODULES.length) * 100);
+  }
+  function nextModule() {
+    return MODULES.filter(function (m) { return !state.completed[m.id]; })[0] || MODULES[0];
+  }
+
+  /* ---------------- Chrome / navigation ---------------- */
+  function updateChrome(route) {
+    var p = pct();
+    var navCount = qs("#navModuleCount");
+    if (navCount) navCount.textContent = MODULES.length + " модулей";
+    var examCount = qs("#examNavCount");
+    if (examCount) examCount.textContent = "· " + EXAM.length;
+    qs("#sidePct").textContent = p + "%";
+    qs("#sideBar").style.width = p + "%";
+    qs("#sideProgressNote").textContent = completeCount() + " из " + MODULES.length + " модулей · " + (p === 100 ? "курс пройден" : "продолжайте");
+    qs("#topBar").style.width = p + "%";
+    qs("#topProgressText").textContent = completeCount() + "/" + MODULES.length;
+
+    var crumb = "Курс <b>/ Обзор</b>";
+    if (route.name === "module") {
+      var m = byId[route.id];
+      crumb = "Курс <b>/ " + m.num + " · " + m.short + "</b>";
+      document.title = m.num + " " + m.title + " — CRM & Lifecycle";
+    } else if (route.name === "practice") {
+      crumb = "Практика <b>/ Практикум</b>"; document.title = "Практикум — CRM & Lifecycle";
+    } else if (route.name === "exam") {
+      crumb = "Практика <b>/ Экзамен</b>"; document.title = "Экзамен — CRM & Lifecycle";
+    } else if (route.name === "glossary") {
+      crumb = "Ресурсы <b>/ Глоссарий</b>"; document.title = "Глоссарий — CRM & Lifecycle";
+    } else if (route.name === "templates") {
+      crumb = "Ресурсы <b>/ Шаблоны</b>"; document.title = "Шаблоны — CRM & Lifecycle";
+    } else {
+      document.title = "CRM & Lifecycle Marketing — продвинутый курс";
+    }
+    qs("#crumb").innerHTML = crumb;
+
+    qsa("#moduleNav .nav-link").forEach(function (a) {
+      var id = a.getAttribute("data-id");
+      var active = route.name === "module" && route.id === id;
+      a.classList.toggle("active", active);
+      a.classList.toggle("done", !!state.completed[id]);
+    });
+    qsa(".nav-link[href]").forEach(function (a) {
+      var href = a.getAttribute("href");
+      var active = (href === "#/practice" && route.name === "practice") ||
+        (href === "#/exam" && route.name === "exam") ||
+        (href === "#/glossary" && route.name === "glossary") ||
+        (href === "#/templates" && route.name === "templates") ||
+        (href === "#/overview" && route.name === "overview");
+      if (!a.closest("#moduleNav")) a.classList.toggle("active", active);
+    });
+  }
+
+  function buildNav() {
+    var nav = qs("#moduleNav");
+    nav.innerHTML = TRACKS.map(function (t) {
+      var items = t.ids.map(function (id) {
+        var m = byId[id];
+        if (!m) return "";
+        return '<a class="nav-link" href="#/module/' + m.id + '" data-link data-id="' + m.id + '" data-track="' + t.id + '">' +
+          '<span class="n">' + m.num + '</span><span class="t">' + esc(m.short) + '</span><span class="dot"></span>' +
+        '</a>';
+      }).join("");
+      return '<div class="nav-track" data-track="' + t.id + '">' +
+        '<div class="nav-track-label"><span>' + t.roman + '</span>' + esc(t.title) + '<b>' + t.ids.length + '</b></div>' +
+        items + '</div>';
+    }).join("");
+  }
+
+  function updateProgressUI() {
+    var p = pct();
+    qs("#sidePct").textContent = p + "%";
+    qs("#sideBar").style.width = p + "%";
+    qs("#sideProgressNote").textContent = completeCount() + " из " + MODULES.length + " модулей · " + (p === 100 ? "курс пройден" : "продолжайте");
+    qs("#topBar").style.width = p + "%";
+    qs("#topProgressText").textContent = completeCount() + "/" + MODULES.length;
+    qsa("#moduleNav .nav-link").forEach(function (a) {
+      a.classList.toggle("done", !!state.completed[a.getAttribute("data-id")]);
+    });
+  }
+
+  /* ---------------- Router ---------------- */
+  function parseRoute() {
+    var h = (location.hash || "").replace(/^#\/?/, "");
+    var parts = h.split("/").filter(Boolean);
+    if (parts[0] === "module" && parts[1] && byId[parts[1]]) return { name: "module", id: parts[1] };
+    if (parts[0] === "practice") return { name: "practice" };
+    if (parts[0] === "exam") return { name: "exam" };
+    if (parts[0] === "glossary") return { name: "glossary" };
+    if (parts[0] === "templates") return { name: "templates" };
+    return { name: "overview" };
+  }
+
+  function render() {
+    var route = parseRoute();
+    var view = qs("#view");
+    view.innerHTML = "";
+    if (route.name === "module") renderModule(view, byId[route.id]);
+    else if (route.name === "practice") renderPractice(view);
+    else if (route.name === "exam") renderExam(view);
+    else if (route.name === "glossary") renderGlossary(view);
+    else if (route.name === "templates") renderTemplates(view);
+    else renderOverview(view);
+    updateChrome(route);
+    qsa("[data-lab]", view).forEach(function (host) {
+      if (!host.dataset.mounted) {
+        host.dataset.mounted = "1";
+        window.Labs.mount(host);
+      }
+    });
+    window.scrollTo(0, 0);
+    document.getElementById("app").classList.remove("nav-open");
+    qs("#menuBtn").setAttribute("aria-expanded", "false");
+  }
+
+  /* ---------------- Overview ---------------- */
+  function renderOverview(view) {
+    var done = completeCount();
+    var p = pct();
+    var next = nextModule();
+    var started = done > 0;
+    view.innerHTML =
+      '<section class="hero">' +
+        '<div class="hero-top"><span>Advanced · 2026</span><span><b>' + MODULES.length + ' модулей</b> · ' + LAB_COUNT + ' лабораторий · 3 трека</span></div>' +
+        '<h1>CRM &amp; Lifecycle:<br>система, а не <em>рассылки</em></h1>' +
+        '<p class="hero-dek">Курс для тех, кто управляет экономикой базы: <b>метрики, данные, эксперименты, поведение, креатив, монетизация, ML и лидерство</b>. Без базовых определений — сразу к контрактам, ограничениям и решениям.</p>' +
+        '<div class="hero-actions">' +
+          '<a class="btn btn-primary" href="#/module/' + next.id + '" data-link>' + (started ? "Продолжить: " + esc(next.short) : "Начать курс") + ' →</a>' +
+          '<a class="btn btn-ghost" href="#/practice" data-link>Собрать программу</a>' +
+          '<a class="btn btn-ghost" href="#/exam" data-link>Проверить себя</a>' +
+        '</div>' +
+        '<div class="hero-stats">' +
+          '<div class="hero-stat"><div class="l">Прогресс</div><div class="v">' + p + '%</div><div class="m">' + done + ' из ' + MODULES.length + ' модулей</div></div>' +
+          '<div class="hero-stat"><div class="l">Лаборатории</div><div class="v">' + LAB_COUNT + '</div><div class="m">калькуляторы и симуляторы</div></div>' +
+          '<div class="hero-stat"><div class="l">Экзамен</div><div class="v">' + EXAM.length + '</div><div class="m">вопросов с разбором</div></div>' +
+          '<div class="hero-stat"><div class="l">Время</div><div class="v">~' + TOTAL_HOURS + ' ч</div><div class="m">включая практику</div></div>' +
+        '</div>' +
+      '</section>' +
+
+      '<div class="section-head"><div><div class="eyebrow">Маршрут</div><h2>Три трека, один контур</h2></div><p>Последовательно — от экономики к поведению, затем к масштабу и защите стратегии. Можно открыть любой модуль.</p></div>' +
+      '<div class="tracks">' + TRACKS.map(function (t) {
+        var tdone = t.ids.filter(function (id) { return state.completed[id]; }).length;
+        var first = byId[t.ids[0]], last = byId[t.ids[t.ids.length - 1]];
+        return '<section class="track">' +
+          '<div class="track-head">' +
+            '<div class="track-roman">' + t.roman + '</div>' +
+            '<div class="track-title"><div class="k">Track ' + t.roman + '</div><h3>' + esc(t.title) + '</h3><p>' + esc(t.subtitle) + '</p></div>' +
+            '<div class="track-meta"><b>' + tdone + '/' + t.ids.length + '</b><span>' + first.num + '–' + last.num + '</span></div>' +
+          '</div>' +
+          '<div class="track-mods">' + t.ids.map(function (id) {
+            var m = byId[id];
+            if (!m) return "";
+            var cls = state.completed[m.id] ? " done" : (next.id === m.id ? " active" : "");
+            return '<a class="track-mod' + cls + '" href="#/module/' + m.id + '" data-link>' +
+              '<span class="tm-num">' + m.num + '</span>' +
+              '<span class="tm-body"><b>' + esc(m.short) + '</b><em>' + esc(m.title) + '</em></span>' +
+              '<span class="tm-dot"></span>' +
+            '</a>';
+          }).join("") + '</div>' +
+        '</section>';
+      }).join("") + '</div>' +
+
+      '<div class="bento" style="margin-top:28px">' +
+        '<div class="b b span-4"><div class="k">Трек I</div><h3>Экономика и система</h3><p>Метрики, цели, данные, аналитика, база и каналы. Здесь вы учитесь считать и проверять, а не верить дашборду.</p><ul><li><b>6 модулей</b> · 55–70 мин каждый</li><li>Контракты метрик, holdout, identity, RFM</li><li>Каналы как системы ограничений</li></ul></div>' +
+        '<div class="b b span-4"><div class="k">Трек II</div><h3>Поведение и конверсия</h3><p>Behavioral science, creative, CRO, дизайн, офферы и монетизация. Слой, где стратегия встречается с клиентом.</p><ul><li><b>5 модулей</b> · 50–60 мин каждый</li><li>Friction, bias, message hierarchy</li><li>Pricing, trial, annual, NRR</li></ul></div>' +
+        '<div class="b b span-4"><div class="k">Трек III</div><h3>Масштаб и лидерство</h3><p>ML/NBA-NBO, будущее, operating model и capstone. Как масштабировать решения без катастроф и защитить план.</p><ul><li><b>3 модуля</b> · 65–75 мин каждый</li><li>Uplift, decisioning, model ops</li><li>P&amp;L, команда, governance, capstone</li></ul></div>' +
+        '<div class="b b span-12 dark">' +
+          '<div class="k">Проверка уровня</div>' +
+          '<h3>Это не курс для новичка</h3>' +
+          '<p>Мы предполагаем, что вы знаете, что такое CRM, сегмент и email-кампания. Вместо основ — знаменатели, причинность, ограничения и цена ошибки.</p>' +
+          '<ul style="display:grid;grid-template-columns:1fr 1fr;gap:0 22px">' +
+            '<li><b>Формат</b> — текст + интерактив + квиз</li>' +
+            '<li><b>Уровень</b> — senior / lead</li>' +
+            '<li><b>Язык</b> — русский, термины — международные</li>' +
+            '<li><b>Данные</b> — синтетические примеры, не кейсы компаний</li>' +
+          '</ul>' +
+        '</div>' +
+      '</div>' +
+
+      '<div class="foot"><span>Версия 2.0 · декабрь 2026 · все числовые примеры синтетические и предназначены для обучения.</span><span><a href="#/glossary" data-link>Глоссарий</a> · <a href="#/templates" data-link>Шаблоны</a> · <a href="#/exam" data-link>Экзамен</a></span></div>';
+  }
+
+  /* ---------------- Module ---------------- */
+  function renderModule(view, m) {
+    var idx = MODULES.indexOf(m);
+    var prev = MODULES[idx - 1];
+    var next = MODULES[idx + 1];
+    view.innerHTML =
+      '<section class="mod-hero">' +
+        '<div class="ghost">' + m.num + '</div>' +
+        '<div class="eyebrow">Модуль ' + m.num + ' · ' + esc(m.level) + '</div>' +
+        '<h1>' + esc(m.title) + '</h1>' +
+        '<p class="mod-lead">' + esc(m.lead) + '</p>' +
+        '<div class="mod-meta">' +
+          '<span class="chip">' + m.duration + ' мин</span>' +
+          '<span class="chip">' + m.track.roman + ' · ' + esc(m.track.title) + '</span>' +
+          '<span class="chip">' + m.tags.map(esc).join(" · ") + '</span>' +
+          '<span class="chip ' + (state.completed[m.id] ? "em" : "") + '" id="modStatusChip">' + (state.completed[m.id] ? "Пройдено ✓" : "В процессе") + '</span>' +
+        '</div>' +
+      '</section>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:-10px 0 26px">' +
+        '<button class="btn btn-dark btn-sm" data-complete="' + m.id + '">' + (state.completed[m.id] ? "Снять отметку" : "Отметить пройденным") + '</button>' +
+        '<button class="btn btn-line btn-sm" data-print>Печать / PDF</button>' +
+      '</div>' +
+      '<div class="takeaways"><div class="k">Главное в модуле</div><ol>' +
+        m.takeaways.map(function (t) { return '<li>' + t + '</li>'; }).join("") +
+      '</ol></div>' +
+      '<div class="prose" id="moduleProse">' + m.content + '</div>' +
+      '<div class="quiz" data-quiz="' + m.id + '"></div>' +
+      '<div class="modnav">' +
+        (prev ? '<a href="#/module/' + prev.id + '" data-link><div class="dir">← Предыдущий</div><div class="tt">' + prev.num + ' · ' + esc(prev.short) + '</div></a>' : '<a href="#/overview" data-link><div class="dir">← Назад</div><div class="tt">Обзор курса</div></a>') +
+        (next ? '<a class="next" href="#/module/' + next.id + '" data-link><div class="dir">Следующий →</div><div class="tt">' + next.num + ' · ' + esc(next.short) + '</div></a>' : '<a class="next" href="#/exam" data-link><div class="dir">Финал →</div><div class="tt">Экзамен · ' + EXAM.length + ' вопросов</div></a>') +
+      '</div>';
+
+    qsa("[data-complete]", view).forEach(function (b) {
+      b.addEventListener("click", function () {
+        toggleComplete(m.id);
+      });
+    });
+    qsa("[data-print]", view).forEach(function (b) {
+      b.addEventListener("click", function () { window.print(); });
+    });
+    renderQuiz(qs('[data-quiz="' + m.id + '"]', view), m);
+
+    // anchor links inside content work with scroll-margin CSS
+  }
+
+  function toggleComplete(id) {
+    state.completed[id] = !state.completed[id];
+    save();
+    updateProgressUI();
+    var chip = qs("#modStatusChip");
+    if (chip) {
+      chip.textContent = state.completed[id] ? "Пройдено ✓" : "В процессе";
+      chip.classList.toggle("em", !!state.completed[id]);
+    }
+    var btn = qs('[data-complete="' + id + '"]');
+    if (btn) btn.textContent = state.completed[id] ? "Снять отметку" : "Отметить пройденным";
+    toast(state.completed[id] ? "Модуль отмечен как пройденный" : "Отметка снята");
+  }
+
+  /* ---------------- Quiz ---------------- */
+  function renderQuiz(host, m) {
+    if (!host) return;
+    var saved = state.quiz[m.id];
+    var checked = !!(saved && saved.checked);
+    var answers = saved && saved.answers ? saved.answers.slice() : new Array(m.quiz.length).fill(-1);
+    var score = saved && typeof saved.score === "number" ? saved.score : 0;
+
+    host.innerHTML =
+      '<div class="quiz-head">' +
+        '<div><div class="k">Самопроверка</div><h3>' + m.quiz.length + ' вопроса по модулю</h3></div>' +
+        '<div class="quiz-score" id="quizScore"><b>' + (checked ? score + "/" + m.quiz.length : "—") + '</b>' + (checked ? "верно" : "результат") + '</div>' +
+      '</div>' +
+      '<div id="quizQuestions">' + m.quiz.map(function (q, qi) {
+        var chosen = answers[qi];
+        return '<div class="q" data-q="' + qi + '">' +
+          '<div class="qt"><span>' + ("0" + (qi + 1)).slice(-2) + '</span>' + q.q + '</div>' +
+          '<div class="opts">' + q.options.map(function (o, oi) {
+            var cls = "opt";
+            if (checked) {
+              if (oi === q.answer) cls += " correct";
+              else if (oi === chosen) cls += " wrong";
+            } else if (oi === chosen) cls += " sel";
+            return '<button class="' + cls + '" data-q="' + qi + '" data-o="' + oi + '"' + (checked ? " disabled" : "") + '><span class="ol">' + "ABCD"[oi] + '</span><span>' + esc(o) + '</span></button>';
+          }).join("") + '</div>' +
+          '<div class="qexpl ' + (checked ? "show" : "") + '">' + esc(q.explanation) + '</div>' +
+        '</div>';
+      }).join("") + '</div>' +
+      '<div class="quiz-actions">' +
+        '<button class="btn btn-dark btn-sm" data-check' + (checked ? " disabled" : "") + '>Проверить</button>' +
+        '<button class="btn btn-line btn-sm" data-reset>Сбросить</button>' +
+        '<div class="quiz-result" id="quizResult">' + (checked ? '<b>' + Math.round((score / m.quiz.length) * 100) + '%</b>' + (score >= Math.ceil(m.quiz.length * 0.7) ? "модуль засчитан" : "попробуйте ещё раз") : '<b>—</b>ответьте на все вопросы') + '</div>' +
+      '</div>';
+
+    qsa(".opt", host).forEach(function (b) {
+      b.addEventListener("click", function () {
+        if (checked) return;
+        var qi = +b.dataset.q, oi = +b.dataset.o;
+        answers[qi] = oi;
+        qsa('.q[data-q="' + qi + '"] .opt', host).forEach(function (x) { x.classList.toggle("sel", +x.dataset.o === oi); });
+      });
+    });
+
+    qs("[data-check]", host).addEventListener("click", function () {
+      if (answers.some(function (a) { return a < 0; })) {
+        toast("Ответьте на все вопросы");
+        return;
+      }
+      var sc = 0;
+      answers.forEach(function (a, i) { if (a === m.quiz[i].answer) sc++; });
+      state.quiz[m.id] = { answers: answers, score: sc, checked: true };
+      if (sc >= Math.ceil(m.quiz.length * 0.7)) state.completed[m.id] = true;
+      save();
+      updateProgressUI();
+      var btn = qs('[data-complete="' + m.id + '"]');
+      if (btn) btn.textContent = state.completed[m.id] ? "Снять отметку" : "Отметить пройденным";
+      var chip = qs("#modStatusChip");
+      if (chip) { chip.textContent = state.completed[m.id] ? "Пройдено ✓" : "В процессе"; chip.classList.toggle("em", !!state.completed[m.id]); }
+      renderQuiz(host, m);
+      toast(sc >= Math.ceil(m.quiz.length * 0.7) ? "Модуль засчитан" : "Проверьте разбор и попробуйте снова");
+    });
+
+    qs("[data-reset]", host).addEventListener("click", function () {
+      delete state.quiz[m.id];
+      save();
+      renderQuiz(host, m);
+    });
+  }
+
+  /* ---------------- Practice ---------------- */
+  var PRACTICE = {
+    models: {
+      subscription: { name: "B2C-подписка", focus: "удержание, продление и expansion", segment: "платящие с разным сроком до продления; отдельно — new и at-risk", channels: "email + in-app + push; WhatsApp — для high-value", metric: "renewal rate, NRR, 60-day churn", risk: "скидка на продление обучает ждать промо" },
+      ecommerce: { name: "E-commerce", focus: "частота, корзина и повторная покупка", segment: "RFM + категория + recency; отдельно — брошенная корзина", channels: "email + push + SMS для time-sensitive", metric: "repeat rate, AOV, contribution per eligible", risk: "чрезмерная частота ускоряет отписки и возвраты" },
+      edtech: { name: "EdTech / обучение", focus: "активация, привычка и возврат после перерыва", segment: "прогресс, посещаемость, цель обучения, риск отвала", channels: "email + in-app + WhatsApp + human assist", metric: "activation, course completion, renewal", risk: "коммуникация не заменяет качество расписания и поддержки" },
+      saas: { name: "SaaS B2B", focus: "activation, seat expansion и renewal", segment: "account + role + usage; отдельно admin и end-user", channels: "email + in-app + human; WhatsApp — только при согласии", metric: "activation, NRR, seat expansion", risk: "один контакт на аккаунт без учёта ролей" },
+      marketplace: { name: "Marketplace", focus: "первая сделка, повтор и balance supply/demand", segment: "сторона рынка, категория, гео, частота", channels: "push + email + in-app; SMS — fallback", metric: "first transaction, repeat, take rate", risk: "дискаунт разрушает ценность платформы" }
+    },
+    goals: {
+      activation: { name: "Активация", focus: "быстрый первый результат и время до ценности", offer: "быстрый первый результат, onboarding, помощь человеком", sequence: "welcome → quick win → proof → nudge", metric: "activation rate, time-to-first-value", guard: "unsubscribe, support load" },
+      retention: { name: "Удержание", focus: "предотвращение ухода и продление", offer: "ценность, pause/downgrade, human assist; скидка — последний рычаг", sequence: "value reminder → barrier diagnosis → assist → last nudge", metric: "renewal / 60-day retention", guard: "discount depth, refund, margin" },
+      expansion: { name: "Expansion", focus: "рост ARPU внутри базы", offer: "annual plan, bundle, cross-sell под задачу", sequence: "proof → usage insight → offer → comparison", metric: "ARPU, expansion MRR, NRR", guard: "30-day churn, refund, support load" },
+      winback: { name: "Win-back", focus: "возврат ушедших с релевантным условием", offer: "новый старт, изменённые условия, причина ухода", sequence: "reason survey → new value → offer → sunset", metric: "return rate, 90-day retained contribution", guard: "incentive cost, repeat churn" },
+      efficiency: { name: "Эффективность", focus: "снижение стоимости касания без потери охвата", offer: "меньше касаний, лучше таргетинг, выше relevance", sequence: "audit → suppression → frequency cap → holdout", metric: "contribution per 1k eligible, cost per conversion", guard: "reach, retention, complaint" }
+    },
+    constraints: {
+      data: { name: "Низкая зрелость данных", risk: "сегменты на грязных событиях; сначала identity и event contract", channel: "email + in-app, без сложной real-time оркестрации" },
+      team: { name: "Маленькая команда", risk: "нет capacity на 10 сценариев; выберите 1–2 и автоматизируйте", channel: "email + in-app; human assist только для high-value" },
+      churn: { name: "Высокий churn", risk: "не лечить коммуникацией продуктовую проблему", channel: "human assist + pause/downgrade; email для диагностики" },
+      arpu: { name: "Низкий ARPU", risk: "дорогие каналы и инцентивы съедают маржу", channel: "email + push; SMS/WhatsApp — только для high-value" },
+      market: { name: "Новый рынок", risk: "нет локальных proof и consent-практик", channel: "email + in-app; локальный WhatsApp после проверки политики" }
+    }
+  };
+
+  function renderPractice(view) {
+    view.innerHTML =
+      '<section class="mod-hero"><div class="ghost">P</div><div class="eyebrow">Практикум · capstone</div><h1>Соберите lifecycle-программу</h1><p class="mod-lead">Выберите бизнес-модель, цель и ограничение — получите черновик программы с сегментами, сценарием, каналами, метриками, holdout и рисками. Это не генератор «идеального плана», а тренажёр решений.</p></section>' +
+      '<div class="grid-3">' +
+        '<div class="field"><label for="pr-model">Бизнес-модель</label><select id="pr-model">' + Object.keys(PRACTICE.models).map(function (k) { return '<option value="' + k + '">' + PRACTICE.models[k].name + '</option>'; }).join("") + '</select></div>' +
+        '<div class="field"><label for="pr-goal">Главная цель</label><select id="pr-goal">' + Object.keys(PRACTICE.goals).map(function (k) { return '<option value="' + k + '">' + PRACTICE.goals[k].name + '</option>'; }).join("") + '</select></div>' +
+        '<div class="field"><label for="pr-constraint">Ключевое ограничение</label><select id="pr-constraint">' + Object.keys(PRACTICE.constraints).map(function (k) { return '<option value="' + k + '">' + PRACTICE.constraints[k].name + '</option>'; }).join("") + '</select></div>' +
+      '</div>' +
+      '<div id="practiceOut" style="margin-top:18px"></div>' +
+      '<div class="foot"><span>Черновик можно скачать в Markdown и использовать как бриф.</span><span><button class="btn btn-line btn-sm" id="prDownload">Скачать .md</button></span></div>';
+
+    var out = qs("#practiceOut");
+    var text = "";
+    function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+    function build() {
+      var model = PRACTICE.models[qs("#pr-model").value];
+      var goal = PRACTICE.goals[qs("#pr-goal").value];
+      var con = PRACTICE.constraints[qs("#pr-constraint").value];
+      text =
+        "# Lifecycle-программа: " + model.name + " / " + goal.name + "\n\n" +
+        "## Фокус\n" + goal.focus + ". Контекст: " + model.focus + ". Ограничение: " + con.name.toLowerCase() + ".\n\n" +
+        "## Сегменты\n" + model.segment + ".\n\n" +
+        "## Сценарий\n" + goal.sequence + ". Оффер: " + goal.offer + ".\n\n" +
+        "## Каналы\n" + model.channels + ". С учётом ограничения: " + con.channel + ".\n\n" +
+        "## Метрики\nPrimary: " + goal.metric + ". Business: " + model.metric + ".\nGuardrails: " + goal.guard + ".\n\n" +
+        "## Контроль\nLocal holdout 10–15% внутри eligible; primary metric — revenue/retention per eligible; проверка SRM и pre-period balance. Для стратегической оценки — global holdout 2–5% на квартал.\n\n" +
+        "## Риски\n" + cap(con.risk) + ". Дополнительно: " + model.risk + ".\n\n" +
+        "## Первые 14 дней\n1. Проверить addressable base и consent.\n2. Собрать baseline и определить MDE.\n3. Запустить один сценарий с holdout.\n4. Проверить guardrails и stop rules.\n5. Решить: масштабировать, менять или остановить.\n";
+      out.innerHTML =
+        '<div class="bento">' +
+          '<div class="b b span-8">' +
+            '<div class="k">Черновик программы</div><h3>' + model.name + ' · ' + goal.name + '</h3>' +
+            '<p style="margin-top:6px"><b>Фокус:</b> ' + goal.focus + '. <b>Контекст:</b> ' + model.focus + '. Ограничение: <b>' + con.name.toLowerCase() + '</b>.</p>' +
+            '<div class="grid-2">' +
+              '<div class="panel"><div class="k">Сегменты</div><p>' + model.segment + '.</p></div>' +
+              '<div class="panel"><div class="k">Сценарий</div><p>' + goal.sequence + '.</p></div>' +
+              '<div class="panel"><div class="k">Оффер</div><p>' + goal.offer + '.</p></div>' +
+              '<div class="panel"><div class="k">Каналы</div><p>' + model.channels + '. ' + con.channel + '.</p></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="b b span-4 dark">' +
+            '<div class="k">Измерение</div><h3>Holdout и метрики</h3>' +
+            '<ul><li><b>Primary</b> — ' + goal.metric + '</li><li><b>Business</b> — ' + model.metric + '</li><li><b>Guardrails</b> — ' + goal.guard + '</li><li><b>Дизайн</b> — local holdout 10–15%, SRM-чек</li></ul>' +
+          '</div>' +
+        '</div>' +
+        '<div class="grid-2" style="margin-top:12px">' +
+          '<div class="panel"><div class="k">Риски</div><p>' + cap(con.risk) + '. Дополнительно: ' + model.risk + '.</p></div>' +
+          '<div class="panel"><div class="k">Первые 14 дней</div><p>Проверить addressable base и consent → baseline и MDE → один сценарий с holdout → guardrails и stop rules → решение о масштабе.</p></div>' +
+        '</div>';
+    }
+    ["pr-model", "pr-goal", "pr-constraint"].forEach(function (id) {
+      qs("#" + id).addEventListener("change", build);
+    });
+    qs("#prDownload").addEventListener("click", function () {
+      var blob = new Blob([text], { type: "text/markdown;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "lifecycle-program.md";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      toast("Черновик скачан");
+    });
+    build();
+  }
+
+  /* ---------------- Exam ---------------- */
+  function renderExam(view) {
+    if (exam.submitted) return renderExamResult(view);
+    if (!exam.active) return renderExamIntro(view);
+    renderExamQuestion(view);
+  }
+
+  function renderExamIntro(view) {
+    view.innerHTML =
+      '<section class="mod-hero"><div class="ghost">E</div><div class="eyebrow">Финал · ' + EXAM.length + ' вопросов</div><h1>Экзамен по курсу</h1><p class="mod-lead">Проверка не памяти, а решений: знаменатели, holdout, uplift, экономика скидки и архитектура. Один вопрос — один выбор. В конце разбор.</p></section>' +
+      '<div class="exam-shell">' +
+        '<div class="exam-card">' +
+          '<div class="eyebrow" style="margin-bottom:14px">Правила</div>' +
+          '<div class="grid-2">' +
+            '<div class="panel"><div class="k">Формат</div><h4>' + EXAM.length + ' вопросов</h4><p>Один правильный ответ. Без таймера. Можно вернуться к предыдущему вопросу.</p></div>' +
+            '<div class="panel"><div class="k">Результат</div><h4>Порог — 70%</h4><p>' + Math.ceil(EXAM.length * 0.7) + ' из ' + EXAM.length + '. После отправки — разбор каждого вопроса и сохранение лучшего результата.</p></div>' +
+          '</div>' +
+          (state.examBest ? '<p style="margin-top:14px;font-size:12px;color:var(--muted)">Лучший результат: <b style="color:var(--em)">' + state.examBest + '/' + EXAM.length + '</b></p>' : '') +
+          '<div class="exam-nav"><button class="btn btn-dark" id="examStart">Начать экзамен →</button><span class="count">~' + Math.ceil(EXAM.length * 0.8) + ' минут</span></div>' +
+        '</div>' +
+      '</div>';
+    qs("#examStart").addEventListener("click", function () {
+      exam = { active: true, index: 0, answers: {}, submitted: false, score: 0 };
+      renderExam(qs("#view"));
+    });
+  }
+
+  function renderExamQuestion(view) {
+    var q = EXAM[exam.index];
+    var chosen = exam.answers[exam.index];
+    view.innerHTML =
+      '<div class="exam-shell">' +
+        '<div class="exam-top"><div><div class="eyebrow">Экзамен · вопрос ' + (exam.index + 1) + ' из ' + EXAM.length + '</div></div><div class="exam-dots">' +
+          EXAM.map(function (_, i) { return '<i class="' + (i === exam.index ? "cur" : exam.answers[i] !== undefined ? "done" : "") + '"></i>'; }).join("") +
+        '</div></div>' +
+        '<div class="exam-card" id="examCard">' +
+          '<div class="qt" style="font-size:18px;font-weight:600;line-height:1.4;margin-bottom:14px">' + esc(q.q) + '</div>' +
+          '<div class="exam-opts">' + q.options.map(function (o, i) {
+            return '<button class="exam-opt ' + (chosen === i ? "sel" : "") + '" data-o="' + i + '"><span class="ol">' + "ABCD"[i] + '</span><span>' + esc(o) + '</span></button>';
+          }).join("") + '</div>' +
+          '<div class="exam-nav">' +
+            '<button class="btn btn-line btn-sm" id="examPrev"' + (exam.index === 0 ? " disabled" : "") + '>← Назад</button>' +
+            (exam.index === EXAM.length - 1 ? '<button class="btn btn-primary" id="examSubmit">Завершить</button>' : '<button class="btn btn-dark btn-sm" id="examNext">Далее →</button>') +
+            '<span class="count">' + Object.keys(exam.answers).length + '/' + EXAM.length + ' отвечено</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+    qsa(".exam-opt", view).forEach(function (b) {
+      b.addEventListener("click", function () {
+        exam.answers[exam.index] = +b.dataset.o;
+        qsa(".exam-opt", view).forEach(function (x) { x.classList.toggle("sel", x === b); });
+        var dots = qsa(".exam-dots i", view);
+        if (dots[exam.index]) dots[exam.index].classList.add("done");
+        var count = qs(".exam-nav .count", view);
+        if (count) count.textContent = Object.keys(exam.answers).length + "/" + EXAM.length + " отвечено";
+      });
+    });
+    var prev = qs("#examPrev");
+    if (prev) prev.addEventListener("click", function () { if (exam.index > 0) { exam.index--; renderExamQuestion(view); } });
+    var next = qs("#examNext");
+    if (next) next.addEventListener("click", function () {
+      if (exam.answers[exam.index] === undefined) { toast("Выберите ответ"); return; }
+      if (exam.index < EXAM.length - 1) { exam.index++; renderExamQuestion(view); }
+    });
+    var submit = qs("#examSubmit");
+    if (submit) submit.addEventListener("click", function () {
+      if (exam.answers[exam.index] === undefined) { toast("Выберите ответ"); return; }
+      if (Object.keys(exam.answers).length < EXAM.length) { toast("Ответьте на все вопросы"); return; }
+      var sc = 0;
+      EXAM.forEach(function (q, i) { if (exam.answers[i] === q.answer) sc++; });
+      exam.score = sc;
+      exam.submitted = true;
+      state.examBest = Math.max(state.examBest || 0, sc);
+      save();
+      renderExamResult(view);
+    });
+  }
+
+  function renderExamResult(view) {
+    var p = Math.round((exam.score / EXAM.length) * 100);
+    var msg = p >= 90 ? "Уровень lead: вы держите систему целиком." : p >= 70 ? "Уровень senior: база есть, точечные пробелы видны в разборе." : "Вернитесь к модулям с ошибками — это не провал, а карта.";
+    view.innerHTML =
+      '<div class="exam-shell">' +
+        '<div class="exam-card">' +
+          '<div class="exam-result"><div class="score">' + exam.score + '<small>/' + EXAM.length + '</small></div><h2>' + p + '%</h2><p>' + msg + '</p></div>' +
+          '<div class="exam-nav" style="justify-content:center">' +
+            '<button class="btn btn-dark" id="examAgain">Пройти заново</button>' +
+            '<a class="btn btn-line" href="#/overview" data-link>К обзору</a>' +
+          '</div>' +
+          '<div class="exam-review">' + EXAM.map(function (q, i) {
+            var ok = exam.answers[i] === q.answer;
+            return '<div class="r"><b class="' + (ok ? "ok" : "no") + '">' + (i + 1) + '. ' + (ok ? "Верно" : "Ошибка") + ' — ' + esc(q.q) + '</b>' +
+              'Ваш ответ: ' + (exam.answers[i] !== undefined ? esc(q.options[exam.answers[i]]) : "—") + '<br>' +
+              (ok ? "" : 'Правильно: <b>' + esc(q.options[q.answer]) + '</b><br>') +
+              '<span style="color:var(--muted)">' + esc(q.explanation) + '</span></div>';
+          }).join("") + '</div>' +
+        '</div>' +
+      '</div>';
+    qs("#examAgain").addEventListener("click", function () {
+      exam = { active: true, index: 0, answers: {}, submitted: false, score: 0 };
+      renderExamQuestion(qs("#view"));
+    });
+  }
+
+  /* ---------------- Glossary ---------------- */
+  function renderGlossary(view) {
+    var cats = ["Все"].concat(Array.from(new Set(GLOSSARY.map(function (g) { return g.cat; }))));
+    view.innerHTML =
+      '<section class="mod-hero"><div class="ghost">G</div><div class="eyebrow">Ресурсы · глоссарий</div><h1>Термины без двусмысленности</h1><p class="mod-lead">Определения, которые можно ставить в контракт метрики. Поиск по термину и фильтр по категории.</p></section>' +
+      '<div class="gloss-controls"><input id="glossSearch" type="search" placeholder="Найти термин: NCR, uplift, holdout…" autocomplete="off"><div class="chips" id="glossCats">' + cats.map(function (c, i) { return '<button class="' + (i === 0 ? "on" : "") + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>'; }).join("") + '</div></div>' +
+      '<div class="gloss-grid" id="glossGrid"></div><div class="gloss-empty" id="glossEmpty" style="display:none">Ничего не найдено. Попробуйте другой запрос.</div>';
+
+    var activeCat = "Все";
+    function draw() {
+      var q = qs("#glossSearch").value.trim().toLowerCase();
+      var items = GLOSSARY.filter(function (g) {
+        var catOk = activeCat === "Все" || g.cat === activeCat;
+        var qOk = !q || g.term.toLowerCase().indexOf(q) >= 0 || g.def.toLowerCase().indexOf(q) >= 0;
+        return catOk && qOk;
+      });
+      qs("#glossGrid").innerHTML = items.map(function (g) {
+        return '<div class="gloss-item"><div class="gh"><h3>' + esc(g.term) + '</h3><span class="cat">' + esc(g.cat) + '</span></div><p>' + esc(g.def) + '</p></div>';
+      }).join("");
+      qs("#glossEmpty").style.display = items.length ? "none" : "block";
+    }
+    qs("#glossSearch").addEventListener("input", draw);
+    qsa("#glossCats button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        qsa("#glossCats button").forEach(function (x) { x.classList.remove("on"); });
+        b.classList.add("on");
+        activeCat = b.dataset.cat;
+        draw();
+      });
+    });
+    draw();
+  }
+
+  /* ---------------- Templates ---------------- */
+  function renderTemplates(view) {
+    view.innerHTML =
+      '<section class="mod-hero"><div class="ghost">T</div><div class="eyebrow">Ресурсы · шаблоны</div><h1>Шаблоны, которые фиксируют решения</h1><p class="mod-lead">Шесть артефактов: контракт метрики, бриф эксперимента, QA, model card, аудит deliverability и бриф lifecycle-программы. Копируйте и адаптируйте.</p></section>' +
+      '<div id="tmplList">' + TEMPLATES.map(function (t, i) {
+        return '<details class="tmpl"' + (i === 0 ? " open" : "") + '><summary><span class="tm-n">0' + (i + 1) + '</span><span class="tm-t">' + esc(t.title) + '</span><span class="tm-h">' + esc(t.hint) + '</span></summary>' +
+          '<div class="tm-body"><button class="copy-btn" data-copy="' + i + '">Копировать</button><pre><code>' + esc(t.body) + '</code></pre></div></details>';
+      }).join("") + '</div>' +
+      '<div class="foot"><span>Шаблоны — отправная точка, а не замена юридической и data-проверке.</span><span><a href="#/glossary" data-link>Глоссарий</a></span></div>';
+
+    qsa("[data-copy]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var body = TEMPLATES[+b.dataset.copy].body;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(body).then(function () { toast("Скопировано"); }).catch(function () { fallbackCopy(body); });
+        } else fallbackCopy(body);
+      });
+    });
+    function fallbackCopy(text) {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); toast("Скопировано"); } catch (e) { toast("Не удалось скопировать"); }
+      ta.remove();
+    }
+  }
+
+  /* ---------------- Global events ---------------- */
+  function init() {
+    buildNav();
+    updateProgressUI();
+
+    document.addEventListener("click", function (e) {
+      var link = e.target.closest ? e.target.closest("[data-link]") : null;
+      if (link) {
+        document.getElementById("app").classList.remove("nav-open");
+        qs("#menuBtn").setAttribute("aria-expanded", "false");
+      }
+    });
+
+    window.addEventListener("hashchange", render);
+
+    qs("#menuBtn").addEventListener("click", function () {
+      var app = document.getElementById("app");
+      var open = app.classList.toggle("nav-open");
+      qs("#menuBtn").setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    qs("#overlay").addEventListener("click", function () {
+      document.getElementById("app").classList.remove("nav-open");
+      qs("#menuBtn").setAttribute("aria-expanded", "false");
+    });
+    qs("#printBtn").addEventListener("click", function () { window.print(); });
+
+    var search = qs("#navSearch");
+    if (search) {
+      search.addEventListener("input", function () {
+        var q = search.value.trim().toLowerCase();
+        qsa("#moduleNav .nav-link").forEach(function (a) {
+          var m = byId[a.getAttribute("data-id")];
+          var hay = (m.num + " " + m.title + " " + m.tags.join(" ")).toLowerCase();
+          a.style.display = !q || hay.indexOf(q) >= 0 ? "" : "none";
+        });
+        qsa("#moduleNav .nav-track").forEach(function (group) {
+          var any = qsa(".nav-link", group).some(function (a) { return a.style.display !== "none"; });
+          group.style.display = any ? "" : "none";
+        });
+      });
+    }
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        document.getElementById("app").classList.remove("nav-open");
+        qs("#menuBtn").setAttribute("aria-expanded", "false");
+      }
+    });
+
+    if (!location.hash) location.hash = "#/overview";
+    render();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();

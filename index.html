@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRM &amp; Lifecycle Marketing — продвинутый интерактивный курс</title>
+<meta name="description" content="Продвинутый интерактивный курс по CRM и lifecycle-маркетингу: 14 модулей, 3 трека, 15 лабораторий — метрики, аналитика, поведение, CRO, каналы, монетизация, ML, NBA/NBO и лидерство.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230D1B16'/%3E%3Crect x='14' y='14' width='16' height='16' rx='4' fill='%23D9F26B'/%3E%3Crect x='34' y='34' width='16' height='16' rx='4' fill='%232E9E7E'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/styles.css?v=52">
+</head>
+<body>
+<div class="app" id="app">
+  <div class="overlay" id="overlay" aria-hidden="true"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Навигация курса">
+    <a class="brand" href="#/overview" data-link>
+      <span class="brand-mark" aria-hidden="true">CL</span>
+      <span class="brand-txt"><b>CRM &amp; Lifecycle</b><span>Advanced course · 2026</span></span>
+    </a>
+
+    <div class="side-progress">
+      <div class="side-progress-top"><span>Прогресс курса</span><b id="sidePct">0%</b></div>
+      <div class="side-bar"><i id="sideBar"></i></div>
+      <p id="sideProgressNote">0 из 14 модулей · старт в «Обзоре»</p>
+    </div>
+
+    <div class="sidebar-scroll">
+      <div class="side-search">
+        <label class="sr" for="navSearch">Поиск по модулям</label>
+        <input id="navSearch" type="search" placeholder="Поиск: NCR, uplift, WhatsApp…" autocomplete="off">
+      </div>
+
+      <div class="nav-label">Курс <span id="navModuleCount">14 модулей</span></div>
+      <nav id="moduleNav" aria-label="Модули"></nav>
+
+      <div class="nav-label">Практика</div>
+      <a class="nav-link" href="#/practice" data-link><span class="n">P</span><span class="t">Практикум: собрать программу</span></a>
+      <a class="nav-link" href="#/exam" data-link><span class="n">E</span><span class="t">Финальный экзамен <span id="examNavCount">· 28</span></span></a>
+      <a class="nav-link" href="#/templates" data-link><span class="n">T</span><span class="t">Шаблоны и чек-листы</span></a>
+      <a class="nav-link" href="#/glossary" data-link><span class="n">G</span><span class="t">Глоссарий</span></a>
+    </div>
+
+    <div class="side-foot"><span>v1.0 · дек 2026</span><a href="#/overview" data-link>О курсе</a></div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-in">
+        <button class="icon-btn menu-btn" id="menuBtn" aria-label="Открыть меню" aria-controls="sidebar" aria-expanded="false">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </button>
+        <div class="crumb" id="crumb">Курс <b>/ Обзор</b></div>
+        <div class="topbar-right">
+          <div class="top-progress" title="Пройдено модулей">
+            <span id="topProgressText">0/14</span>
+            <span class="bar"><i id="topBar"></i></span>
+          </div>
+          <button class="icon-btn" id="printBtn" title="Печать / PDF" aria-label="Печать или сохранение в PDF">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6V2h8v4M4 12H2V7h12v5h-2M4 10h8v4H4z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="content" id="view" tabindex="-1"></main>
+  </div>
+</div>
+
+<div class="viz-tip" id="vizTip" role="status" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript>
+  <div style="max-width:720px;margin:40px auto;padding:24px;border:1px solid #C34F3B;background:#F7E4DE;font-family:sans-serif">
+    Для интерактивного курса нужен JavaScript. Включите его в браузере и откройте файл заново.
+  </div>
+</noscript>
+
+<script src="assets/modules-01-03.js?v=52"></script>
+<script src="assets/modules-04-06.js?v=52"></script>
+<script src="assets/modules-07-10.js?v=52"></script>
+<script src="assets/modules-11-14.js?v=52"></script>
+<script src="assets/extras.js?v=52"></script>
+<script src="assets/charts.js?v=52"></script>
+<script src="assets/labs.js?v=52"></script>
+<script src="assets/app.js?v=52"></script>
+</body>
+</html>

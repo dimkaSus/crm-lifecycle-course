@@ -1,0 +1,589 @@
+/* Modules 01–03 */
+window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
+
+{
+  id: "metrics",
+  num: "01",
+  short: "Метрики",
+  title: "Метрики и экономика удержания",
+  lead: "Retention, NCR, return rate, ARPU и конверсии воронки — не набор красивых чисел, а система контрактов. В этом модуле мы фиксируем знаменатели, разводим похожие метрики и собираем из них управляемую экономику базы.",
+  duration: 55,
+  level: "Advanced",
+  tags: ["Retention", "NCR", "ARPU", "Unit economics"],
+  takeaways: [
+    "Любая метрика — это контракт: вопрос, формула, зерно, знаменатель, окно, исключения, владелец и источник.",
+    "NCR расшифровывается по-разному: net churn rate и net customer retention. В контексте Novakid это, как правило, net churn rate — фиксируйте знак и базу.",
+    "Return rate — тоже омоним: реактивация, возврат денег и возврат товара считаются разными формулами.",
+    "ARPU без определения базы и типа выручки не сравним между периодами и командами.",
+    "Конверсии воронки считаются от eligible, а не от opens: открытия искажены Apple MPP и превью-ботами."
+  ],
+  content: `
+<p class="lead">Метрика становится управленческой только тогда, когда два аналитика, взявшие её независимо, получают одно и то же число. Всё остальное — декоративный дашборд. Начнём с контракта, затем разберём пять групп метрик, которые чаще всего ломают отчётность.</p>
+
+<h2 id="contract">Контракт метрики: семь обязательных полей</h2>
+<p>Прежде чем строить график, зафиксируйте контракт. Он должен лежать рядом с определением в BI-словаре, а не в голове владельца метрики.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Поле</th><th>Что фиксируем</th><th>Пример: NCR</th></tr></thead>
+<tbody>
+<tr><td><b>Вопрос</b></td><td>Какое решение поддерживает метрика</td><td>Насколько быстро мы теряем платящую базу после вычета возвратов</td></tr>
+<tr><td><b>Формула</b></td><td>Числитель и знаменатель словами и символами</td><td>(Churned − Returned) / Paid base на начало периода</td></tr>
+<tr><td><b>Зерно</b></td><td>Одна строка = кто/что/когда</td><td>Студент-месяц; churn фиксируется в месяце окончания оплаченного периода</td></tr>
+<tr><td><b>Окно</b></td><td>Период наблюдения и лаг</td><td>Календарный месяц; 30-дневный порог churn; данные закрываются на 5-й день</td></tr>
+<tr><td><b>Исключения</b></td><td>Кого/что не считаем</td><td>Тестовые аккаунты, сотрудники, мигранты с искажёнными возвратами</td></tr>
+<tr><td><b>Источник</b></td><td>Таблица, витрина, версия</td><td><code>kpi_user_month</code>, поле <code>status</code>, версия dbt-модели</td></tr>
+<tr><td><b>Владелец</b></td><td>Кто отвечает за число и изменения</td><td>CRM Analytics Lead; изменение — через PR и запись в changelog</td></tr>
+</tbody></table></div>
+
+<div class="callout trap"><div class="cl">Ловушка</div><p>«Retention вырос» без указания типа retention — это не факт, а приглашение к спору. Gross logo, net logo, gross revenue и net revenue могут двигаться в разные стороны в одном месяце.</p></div>
+
+<h2 id="retention">Retention: четыре разных числа</h2>
+<p>Слово «retention» описывает как минимум четыре конструкции. Они отвечают на разные вопросы и не взаимозаменяемы.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Метрика</th><th>Формула</th><th>Что отвечает</th><th>Где ломается</th></tr></thead>
+<tbody>
+<tr><td><b>Gross logo retention</b></td><td>(Начало − Churned) / Начало</td><td>Сколько клиентов осталось без учёта возвратов</td><td>Возвраты и реактивации не видны; база «стареет»</td></tr>
+<tr><td><b>Net logo retention</b></td><td>(Начало − Churned + Returned) / Начало</td><td>Сколько клиентов осталось с учётом win-back</td><td>Может превысить 100%; маскирует качество удержания</td></tr>
+<tr><td><b>GRR</b></td><td>(Начальный MRR − Churn − Contraction) / Начальный MRR</td><td>Сколько выручки сохранилось без expansion</td><td>Смешивает downgrade и полный уход</td></tr>
+<tr><td><b>NRR</b></td><td>(Начальный MRR − Churn − Contraction + Expansion) / Начальный MRR</td><td>Сколько выручки сохранилось с ростом внутри базы</td><td>Рост NRR может скрывать высокий logo churn</td></tr>
+</tbody></table></div>
+<p>Для подписочного бизнеса смотрите пару <b>logo retention + NRR</b>. Логотипы показывают, какая часть клиентов осталась; NRR — сколько денег осталось и выросло. Одно без другого даёт неполную картину: можно иметь NRR 105% при потере 30% клиентов, если оставшиеся много докупают.</p>
+<div class="formula"><span class="fl">Дисконтированная ценность когорты</span>LTV<sub>cohort</sub> = &sum;<sub>t=0..T</sub> [ ARPU<sub>t</sub> &times; GrossMargin<sub>t</sub> &times; Survival<sub>t</sub> / (1 + d)<sup>t</sup> ] &minus; CAC</div>
+<p>Выражение <code>ARPU / churn</code> — удобное приближение, а не истина: оно предполагает постоянный churn и бесконечный горизонт. Для реальных решений считайте сумму по когорте с дисконтированием и отсечкой.</p>
+
+<h2 id="ncr">NCR: сначала договоритесь о знаке</h2>
+<p>В индустрии NCR чаще всего означает <b>Net Customer Retention</b> — долю клиентов, оставшихся после ухода и возвратов. В операционной отчётности Novakid (в текущем контуре) та же аббревиатура используется для <b>Net Churn Rate</b>: (churn − returned) / база. Это не косметическая разница: 6% NCR в одном контуре означает «потеряли 6%», в другом — «сохранили 94%».</p>
+<div class="formula"><span class="fl">Две несовместимые расшифровки</span><b>NCR как net churn:</b> (Churned &minus; Returned) / Base<sub>start</sub><br><b>NCR как net retention:</b> (Base<sub>start</sub> &minus; Churned + Returned) / Base<sub>start</sub><br><span class="cm">Сумма двух величин = 100%, если база и окно совпадают.</span></div>
+<p>Пример: база 1 000, ушло 80, вернулось 20. Gross churn = 8,0%, net churn = 6,0%, gross retention = 92,0%, net retention = 94,0%. Если в отчёте стоит «NCR 6,0%» без расшифровки, невозможно понять, это хорошая новость или плохая.</p>
+<div class="callout note"><div class="cl">Правило</div><p>В названии метрики всегда указывайте направление: <b>NCR (net churn)</b> или <b>NCR (net retention)</b>. В комментарии к дашборду — формулу и базу. Знак не должен зависеть от того, кто открыл отчёт.</p></div>
+
+<h2 id="return">Return rate: три разных явления</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Контекст</th><th>Что считают</th><th>Формула</th><th>Управленческий смысл</th></tr></thead>
+<tbody>
+<tr><td><b>Подписка / EdTech</b></td><td>Реактивация после churn</td><td>Returned / Churned (или / Base)</td><td>Качество win-back и причина ухода</td></tr>
+<tr><td><b>Платежи</b></td><td>Возвраты денег / chargeback</td><td>Refunded revenue / Gross revenue</td><td>Качество продукта, биллинга, обещаний</td></tr>
+<tr><td><b>E-commerce</b></td><td>Возврат товара</td><td>Returned orders / Delivered orders</td><td>Fit, размер, описание, логистика</td></tr>
+</tbody></table></div>
+<p>Пример: 80 ушедших, 20 вернулись. Return rate = 25% от ушедших или 2% от базы в 1 000 — это разные числа, и оба могут быть полезны, если знаменатель назван.</p>
+<p>В подписке return rate полезен только вместе с причиной и окном: вернулся на 3-й день после отмены или через 90 дней — это разные сценарии. Считайте <b>return rate по когорте ушедших</b> и отдельно <b>return rate по каналу win-back</b>, иначе агрегат будет смешивать органическое возвращение с промо-реактивацией.</p>
+
+<h2 id="arpu">ARPU: знаменатель важнее числителя</h2>
+<div class="formula"><span class="fl">Базовые определения</span>ARPU = Revenue / Average paying base<br>ARPPU = Revenue / Average paying users (только платящие)<br>Average base = (Base<sub>start</sub> + Base<sub>end</sub>) / 2 <span class="cm">или</span> среднее по дням</div>
+<p>Пример: 1 000 клиентов, $30 000 выручки → ARPU $30. Если платящих только 600, ARPPU = $50. Сравнивать $30 и $50 нельзя — это разные метрики.</p>
+<p>Три вопроса, без которых ARPU не сравним:</p>
+<ul>
+<li><b>Какая выручка?</b> Gross, net of refunds, accrual, cash, с НДС или без, в какой валюте и по какому курсу.</li>
+<li><b>Какая база?</b> Все зарегистрированные, активные, платящие, paid_end, среднее за период или среднее по дням. Для подписки честнее среднее по дням, а не (начало + конец) / 2.</li>
+<li><b>Кого исключили?</b> B2B-аккаунты, сотрудники, тесты, бесплатные триалы, мигранты.</li>
+</ul>
+<div class="callout trap"><div class="cl">Ловушка</div><p>ARPU растёт, а бизнес падает: числитель держится на upsell, знаменатель сжимается из-за churn. Всегда смотрите ARPU вместе с абсолютной выручкой, числом платящих и churn. Рост ARPU при падении базы — не обязательно хорошая новость.</p></div>
+
+<h2 id="funnel">Funnel conversions: от eligible, а не от opens</h2>
+<p>В CRM воронка почти всегда начинается не с «отправлено», а с <b>eligible</b> — клиентов, которым мы имели право и возможность отправить сообщение. Это ключевой знаменатель для сравнения кампаний и каналов.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Шаг</th><th>Значение</th><th>Step conversion</th><th>От eligible</th></tr></thead>
+<tbody>
+<tr><td>Eligible (consent + reachable + not suppressed)</td><td>1 000 000</td><td>—</td><td>100,0%</td></tr>
+<tr><td>Delivered</td><td>970 000</td><td>97,0%</td><td>97,0%</td></tr>
+<tr><td>Opened (включая MPP и ботов)</td><td>310 000</td><td>32,0%</td><td>31,0%</td></tr>
+<tr><td>Clicked</td><td>24 000</td><td>7,7% от opens</td><td>2,4%</td></tr>
+<tr><td>Session / landing</td><td>7 200</td><td>30,0% от clicks</td><td>0,72%</td></tr>
+<tr><td>Purchase</td><td>1 150</td><td>16,0% от sessions</td><td>0,115%</td></tr>
+</tbody></table></div>
+<div class="funnel-mini">
+  <div class="funnel-row"><span>Eligible</span><div class="funnel-track"><i style="width:100%"></i></div><span><b>1 000 000</b> · 100%</span></div>
+  <div class="funnel-row"><span>Delivered</span><div class="funnel-track"><i style="width:97%"></i></div><span><b>970 000</b> · 97,0%</span></div>
+  <div class="funnel-row"><span>Opened</span><div class="funnel-track"><i style="width:31%;background:var(--em-2)"></i></div><span><b>310 000</b> · 31,0%</span></div>
+  <div class="funnel-row"><span>Clicked</span><div class="funnel-track"><i style="width:2.4%;background:var(--amber)"></i></div><span><b>24 000</b> · 2,4%</span></div>
+  <div class="funnel-row"><span>Session</span><div class="funnel-track"><i style="width:0.72%;background:var(--blue)"></i></div><span><b>7 200</b> · 0,72%</span></div>
+  <div class="funnel-row"><span>Purchase</span><div class="funnel-track"><i style="width:0.115%;background:var(--coral);min-width:2px"></i></div><span><b>1 150</b> · 0,115%</span></div>
+</div>
+<p class="small" style="margin-top:-6px">Ширина полосы — доля от eligible, а не от предыдущего шага. Справа — абсолютное число и end-to-end доля.</p>
+<p>Три правила:</p>
+<ul>
+<li><b>Open rate</b> — диагностический, не целевой показатель. Apple Mail Privacy Protection prefetch-ит пиксели, корпоративные сканеры открывают письма, а часть клиентов читает превью. Сравнивайте клики и конверсии, а не открытия.</li>
+<li><b>CTOR</b> (click-to-open) полезен для креатива, но не для сравнения каналов: у push нет «open», у WhatsApp — свойство прочитанности, у SMS — доставка.</li>
+<li><b>End-to-end conversion</b> считается от eligible до покупки, а не произведением округлённых step rates. Округления дают ложную точность.</li>
+</ul>
+<div class="formula"><span class="fl">Пример декомпозиции</span>Revenue = Eligible &times; DeliveredRate &times; ClickRate &times; SessionRate &times; PurchaseRate &times; AOV<br><span class="cm">Каждый множитель — отдельная гипотеза и отдельный владелец.</span></div>
+
+<h2 id="ltv">LTV, payback и маржинальность</h2>
+<p>LTV должен считаться в <b>contribution margin</b>, а не в выручке. Иначе вы сравниваете CAC с деньгами, которых у вас никогда не было. Для подписки базовая формула:</p>
+<div class="formula"><span class="fl">Упрощённый LTV</span>LTV = ARPU &times; GrossMargin &times; Lifetime<br>Lifetime &asymp; 1 / MonthlyChurn <span class="cm">только при постоянном churn</span><br>Payback (мес.) = CAC / (ARPU &times; GrossMargin)</div>
+<p>Если churn 5% в месяц, наивный lifetime = 20 месяцев. Но реальная кривая удержания не экспоненциальна: первые месяцы жёстче, дальше остаётся ядро. Поэтому LTV по когорте почти всегда отличается от формулы. Для решений используйте <b>cohort LTV</b> и <b>payback по когорте</b>, а формулу — только для быстрой прикидки.</p>
+
+<h2 id="tree">Дерево метрик: одна идентичность</h2>
+<pre><code>Revenue
+├── Active paying base
+│   ├── New paying
+│   ├── Retained
+│   ├── Returned (win-back)
+│   └── − Churned
+└── ARPU
+    ├── Price / plan mix
+    ├── Expansion (upsell, cross-sell)
+    ├── Contraction (downgrade)
+    └── Discounts / refunds
+
+Contribution = Revenue × Gross margin − Service cost − Incentives
+</code></pre>
+<p>Дерево нужно не для красоты, а для проверки гипотез: если Revenue вырос, какой именно узел сработал? Если ARPU вырос, это цена, микс или expansion? Если база выросла, это new, return или замедление churn? Без декомпозиции рост нельзя воспроизвести.</p>
+
+<h2 id="guardrails">Goodhart и guardrails</h2>
+<p>Любая метрика, ставшая целью, начинает искажаться. Для CRM типичны четыре искажения:</p>
+<ul>
+<li><b>Open rate</b> — оптимизация темы письма в ущерб клику и покупке.</li>
+<li><b>Conversion per send</b> — отправка только «горячим», чтобы не портить знаменатель; охват падает, incremental revenue тоже.</li>
+<li><b>Retention</b> — удержание любой ценой: скидки, паузы, бесплатные продления; страдает маржа.</li>
+<li><b>ARPU</b> — агрессивный upsell, который повышает выручку сейчас и churn через 60 дней.</li>
+</ul>
+<p>К каждой основной метрике добавьте 1–2 guardrail: refund rate, complaint rate, unsubscribe, 60-дневный churn, contribution margin, frequency pressure. Guardrail не должен улучшаться за счёт основной метрики.</p>
+
+<div data-lab="unit-economics"></div>
+
+<h2 id="case">Разбор: retention упал на 2 п.п.</h2>
+<p>Типичная реакция — запустить win-back. Но прежде чем тратить бюджет, проверьте пять слоёв:</p>
+<ol>
+<li><b>Определение.</b> Не поменяли ли базу, окно или учёт возвратов? Половина «падений» — методологические.</li>
+<li><b>Микс.</b> Не выросла ли доля нового канала или региона с объективно более низким retention? Это композиция, а не деградация.</li>
+<li><b>Когорты.</b> Падение во всех когортах или только в одной? Если только в одной — ищите изменение продукта, цены или онбординга.</li>
+<li><b>Продукт.</b> Изменились ли usage, качество, расписание, поддержка? CRM не компенсирует продуктовую проблему.</li>
+<li><b>Сезонность.</b> Сравните с аналогичным периодом и с контрольной группой, а не только с прошлым месяцем.</li>
+</ol>
+<div class="callout practice"><div class="cl">Практика</div><p>Сначала постройте <b>waterfall</b>: сколько падения объясняется миксом, сколько — поведением внутри когорт, сколько — определением. Только остаток — кандидат на CRM-вмешательство.</p></div>
+
+<h2 id="checklist">Чек-лист модуля</h2>
+<ul>
+<li>У каждой метрики есть контракт: формула, зерно, база, окно, исключения, владелец.</li>
+<li>NCR расшифрован: net churn или net retention; знак указан.</li>
+<li>Return rate определён как реактивация, refund или товарный возврат.</li>
+<li>ARPU считается от корректной базы и типа выручки; рядом — абсолютная выручка и churn.</li>
+<li>Конверсии считаются от eligible; open rate не используется как цель.</li>
+<li>LTV — в contribution margin; payback — по когорте.</li>
+<li>У основной метрики есть guardrails.</li>
+</ul>
+`,
+  quiz: [
+    {
+      q: "В отчёте указано: «NCR = 6,0%». Что нужно уточнить в первую очередь?",
+      options: [
+        "Это net churn rate или net customer retention, и какая база в знаменателе",
+        "Какая используется валюта",
+        "Сколько писем было отправлено",
+        "Какой канал дал возвраты"
+      ],
+      answer: 0,
+      explanation: "Одна и та же аббревиатура может означать потерю 6% или сохранение 94%. Без расшифровки и базы число не интерпретируется."
+    },
+    {
+      q: "ARPU вырос на 8%, платящая база упала на 12%, выручка упала на 4%. Что вероятнее?",
+      options: [
+        "Рост ARPU маскирует сжатие базы; нужно смотреть абсолютную выручку и churn",
+        "Бизнес стал эффективнее, можно масштабировать",
+        "Это ошибка данных, ARPU не может расти при падении базы",
+        "Нужно срочно повысить цены ещё раз"
+      ],
+      answer: 0,
+      explanation: "ARPU — отношение. При сжатии знаменателя он может расти даже при падении выручки. Решение принимается по паре метрик, а не по одной."
+    },
+    {
+      q: "Почему open rate нельзя использовать как основной KPI email-кампании?",
+      options: [
+        "Его искажают Apple MPP, превью-боты и корпоративные сканеры; он не равен прочтению",
+        "Он всегда ниже click rate",
+        "Он не считается почтовыми провайдерами",
+        "Он не влияет на доставляемость"
+      ],
+      answer: 0,
+      explanation: "Open rate — диагностический сигнал, а не измерение внимания. Для решений нужны клики, сессии, конверсии и incremental revenue."
+    },
+    {
+      q: "Что честнее для LTV в подписочном бизнесе?",
+      options: [
+        "Сумма дисконтированной contribution margin по когорте с реальной кривой удержания",
+        "Выручка за первый месяц, умноженная на 12",
+        "ARPU, делённый на CAC",
+        "Общая выручка, делённая на всех зарегистрированных"
+      ],
+      answer: 0,
+      explanation: "LTV должен учитывать маржу, реальное удержание и дисконтирование. Формула ARPU/churn — только грубая прикидка."
+    }
+  ]
+},
+
+{
+  id: "goals",
+  num: "02",
+  short: "Цели",
+  title: "Цели и задачи CRM-маркетинга",
+  lead: "CRM — не фабрика рассылок, а система управления жизненным циклом и экономикой базы. Здесь мы переводим бизнес-цель в lifecycle-стратегию, программы и измеримые обязательства.",
+  duration: 45,
+  level: "Advanced",
+  tags: ["Strategy", "Lifecycle", "OKR", "Operating model"],
+  takeaways: [
+    "У CRM три мандата: выручка, удержание и качество клиентского опыта — плюс cost-to-serve.",
+    "Lifecycle-стадии определяются поведением и экономикой, а не произвольными «днями с регистрации».",
+    "Цель декомпозируется в программу, программа — в эксперимент, эксперимент — в метрику с guardrail.",
+    "Приоритизация без оценки incremental value превращается в список идей, а не в план.",
+    "Операционная модель (central vs embedded) определяет скорость и качество исполнения сильнее, чем инструменты."
+  ],
+  content: `
+<p class="lead">CRM-лид отвечает не за «количество кампаний», а за то, как база превращается в предсказуемую выручку и удержание. Это управленческая роль на пересечении P&amp;L, продукта, данных и креатива. Ниже — как собрать её в систему.</p>
+
+<h2 id="mandate">Три мандата и один ограничитель</h2>
+<div class="grid-3">
+<div class="panel"><div class="k">Мандат 1</div><h4>Выручка</h4><p>Активация, expansion, win-back, частота покупок. CRM влияет на выручку через поведение, а не через «отправку».</p></div>
+<div class="panel"><div class="k">Мандат 2</div><h4>Удержание</h4><p>Снижение churn, рост полезной жизни, возврат после ухода. Здесь важна не только кампания, но и продукт.</p></div>
+<div class="panel"><div class="k">Мандат 3</div><h4>Опыт</h4><p>Релевантность, частота, прозрачность, consent. Плохой опыт — это будущий churn и рост complaint rate.</p></div>
+</div>
+<p>Ограничитель — <b>cost-to-serve и маржа</b>. Можно удержать клиента скидкой 40%, но если contribution margin отрицательная, это не успех. Поэтому у каждой программы должны быть не только revenue-цели, но и margin/refund/fatigue guardrails.</p>
+
+<h2 id="value">Где CRM создаёт стоимость</h2>
+<p>Пять рычагов, каждый со своей математикой и ограничением:</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Рычаг</th><th>Механика</th><th>Метрика</th><th>Ограничение</th></tr></thead>
+<tbody>
+<tr><td><b>Acquisition support</b></td><td>Конверсия лида в первую покупку, onboarding</td><td>Lead → paid, time-to-first-value</td><td>Не компенсирует плохой продукт</td></tr>
+<tr><td><b>Activation</b></td><td>Довести до «ага-момента» и первого результата</td><td>Activation rate, D7/D30</td><td>Слишком много шагов = падение</td></tr>
+<tr><td><b>Retention</b></td><td>Снизить отток, повысить habit</td><td>Logo retention, churn, NRR</td><td>Скидка удерживает ценой маржи</td></tr>
+<tr><td><b>Expansion</b></td><td>Upsell, cross-sell, annual plan</td><td>ARPU, expansion MRR</td><td>Преждевременный upsell ускоряет churn</td></tr>
+<tr><td><b>Reactivation</b></td><td>Вернуть ушедших и спящих</td><td>Return rate, win-back ROI</td><td>Низкая база, высокий incentive cost</td></tr>
+</tbody></table></div>
+<p>Полезно считать <b>цену одного процентного пункта</b>. Пример: база 100 000 платящих, ARPU $30, месячный churn 8%. Один пункт churn — это 1 000 клиентов и $30 000 месячной выручки, около $360 000 годовой выручки без учёта компаундинга. Это помогает выбирать, где вообще стоит тратить силы.</p>
+<div class="callout note"><div class="cl">Не путать</div><p>Снижение churn на 1 п.п. и рост retention на 1 п.п. — не одно и то же, если база и возвраты учитываются по-разному. Всегда пересчитывайте в деньги и в incremental margin.</p></div>
+
+<h2 id="lifecycle">Lifecycle-стадии без карго-культа</h2>
+<p>Стадии нужны для маршрутизации сообщений и бюджета, а не для красивой диаграммы. Определяйте их по поведению и экономике, с явными правилами перехода и приоритетом.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Стадия</th><th>Рабочее определение</th><th>Цель</th><th>Метрика выхода</th></tr></thead>
+<tbody>
+<tr><td><b>New</b></td><td>Регистрация/первый контакт, ещё нет ценности</td><td>Первый результат</td><td>Activation event</td></tr>
+<tr><td><b>Activated</b></td><td>Совершил ключевое действие N раз</td><td>Привычка</td><td>2-я и 3-я покупка / регулярное использование</td></tr>
+<tr><td><b>Habit</b></td><td>Регулярное использование или повторные покупки</td><td>Удержание и expansion</td><td>Продление / апгрейд</td></tr>
+<tr><td><b>At-risk</b></td><td>Сигнал снижения активности или приближение конца периода</td><td>Предотвратить уход</td><td>Продление / возврат активности</td></tr>
+<tr><td><b>Churned</b></td><td>Нет оплаты/активности дольше порога</td><td>Понять причину, вернуть</td><td>Reactivation</td></tr>
+<tr><td><b>Win-back</b></td><td>Ушедший, но ещё reachable и consent</td><td>Возврат с релевантным оффером</td><td>Повторная покупка</td></tr>
+</tbody></table></div>
+<p><b>Приоритет стадий</b> обязателен: клиент не должен одновременно получать onboarding, win-back и upsell. Стройте waterfall: at-risk → churn prevention → win-back → expansion → nurture. Исключения — только по бизнес-правилам.</p>
+<div class="callout trap"><div class="cl">Ловушка</div><p>«День 7» — не стадия. Если клиент активировался в день 1, ему не нужно письмо «как всё прошло» в день 7. Стадия — это состояние, а не таймер.</p></div>
+
+<h2 id="okr">От цели к программе: четыре уровня</h2>
+<pre><code>Business goal:   +$2.4M contribution за 12 месяцев
+Lifecycle goal:  снизить 90-дневный churn с 18% до 15% в сегменте SMB
+Program:         «Early warning + human assist» для at-risk SMB
+Campaign:        триггер за 14 дней до конца периода + предложение продления
+Experiment:      holdout 10%, primary metric = 90-day renewal, guardrail = discount depth
+</code></pre>
+<p>Хорошая цель отвечает на четыре вопроса: <b>кто</b> (сегмент), <b>что</b> (поведение), <b>на сколько</b> (эффект), <b>когда</b> (горизонт). «Улучшить retention» — не цель. «Снизить 90-дневный churn на 3 п.п. в SMB с ARPU выше $200, не увеличивая среднюю скидку выше 8%» — цель.</p>
+
+<h2 id="prioritize">Приоритизация: считайте incremental value</h2>
+<div class="formula"><span class="fl">Ожидаемая ценность инициативы</span>EV = Reach &times; IncrementalLift &times; ValuePerConversion &minus; ProgramCost &minus; FatigueCost<br><span class="cm">Reach — eligible, а не вся база. Lift — из эксперимента или консервативной оценки.</span></div>
+<p>Impact / Confidence / Effort полезен как быстрый фильтр, но не заменяет расчёт. Если lift неизвестен, начните с обратной задачи: какой минимальный lift нужен, чтобы инициатива окупилась? Если он нереалистичен — не запускайте.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Инициатива</th><th>Reach</th><th>Гипотеза lift</th><th>Ценность</th><th>Уверенность</th><th>Приоритет</th></tr></thead>
+<tbody>
+<tr><td>Onboarding redesign</td><td>12 000/мес</td><td>+6 п.п. activation</td><td>Высокая</td><td>Средняя</td><td>P1</td></tr>
+<tr><td>Win-back с 30% скидкой</td><td>8 000</td><td>+2 п.п. return</td><td>Средняя</td><td>Низкая</td><td>P3</td></tr>
+<tr><td>At-risk human assist</td><td>1 200</td><td>+8 п.п. renewal</td><td>Высокая</td><td>Высокая</td><td>P1</td></tr>
+<tr><td>Новый канал WhatsApp</td><td>40 000</td><td>+1 п.п. CTOR</td><td>Средняя</td><td>Средняя</td><td>P2</td></tr>
+</tbody></table></div>
+
+<h2 id="operating">Операционная модель</h2>
+<p>Три типовые модели, каждая с разной скоростью и качеством:</p>
+<ul>
+<li><b>Central team.</b> CRM-лид, аналитик, дизайнер, CRM-менеджер, инженер. Плюс: стандарты, переиспользование, контроль частоты. Минус: очередь и отрыв от продукта.</li>
+<li><b>Embedded pods.</b> CRM-специалист внутри продуктовой команды. Плюс: контекст и скорость. Минус: дубли, конфликтующие коммуникации, разный уровень зрелости.</li>
+<li><b>Hub-and-spoke.</b> Центр задаёт данные, инструменты, политику и measurement; споки запускают кампании. Плюс: баланс. Минус: требует сильной governance.</li>
+</ul>
+<p>Независимо от модели, зафиксируйте RACI: кто владеет данными, кто — календарём коммуникаций, кто — экспериментом, кто — инцидентом. Без этого при сбое все ищут виноватого, а не причину.</p>
+
+<h2 id="antipatterns">Анти-паттерны</h2>
+<ul>
+<li><b>Campaign-first.</b> Сначала выбирают канал и креатив, потом цель и сегмент.</li>
+<li><b>Batch-and-blast.</b> Одинаковое сообщение всей базе, потому что «так проще».</li>
+<li><b>Discount as default.</b> Скидка заменяет понимание причины churn и разрушает маржу.</li>
+<li><b>No holdout.</b> Все получили кампанию, сравнить не с чем, incremental эффект неизвестен.</li>
+<li><b>Local maxima.</b> Оптимизация open rate при падении покупок.</li>
+<li><b>Data debt.</b> Сегменты строятся на грязных событиях, а кампании — на устаревших профилях.</li>
+<li><b>Channel silos.</b> Email, push и in-app конкурируют за внимание клиента без общего frequency cap.</li>
+</ul>
+
+<div data-lab="lifecycle"></div>
+
+<h2 id="case">Разбор: скидка как единственный рычаг</h2>
+<p>Команда видит churn 10% и запускает win-back со скидкой 30%. Return rate растёт, но через квартал contribution margin падает, а churn возвращается. Что произошло: скидка привлекла чувствительных к цене клиентов, которые уйдут снова, и обучила базу ждать скидку. Правильнее — разделить причины: продуктовая, ценовая, сервисная, ситуативная. Для каждой — свой рычаг: onboarding, pause plan, human assist, downgrade, а скидка — только там, где экономика выдерживает.</p>
+
+<h2 id="checklist">Чек-лист модуля</h2>
+<ul>
+<li>Цель сформулирована через сегмент, поведение, эффект и горизонт.</li>
+<li>У каждой программы есть incremental value и guardrail.</li>
+<li>Lifecycle-стадии определены поведением, имеют правила перехода и приоритет.</li>
+<li>Есть общий календарь и frequency cap между каналами.</li>
+<li>Операционная модель и RACI зафиксированы.</li>
+<li>Скидка — не единственный и не дефолтный рычаг.</li>
+</ul>
+`,
+  quiz: [
+    {
+      q: "Какой набор лучше всего описывает цель CRM-программы?",
+      options: [
+        "Сегмент, целевое поведение, ожидаемый эффект, горизонт и guardrail",
+        "Канал, креатив и дата запуска",
+        "Количество писем и open rate",
+        "Список идей на квартал"
+      ],
+      answer: 0,
+      explanation: "Цель должна быть проверяемой и привязанной к сегменту, поведению, эффекту и ограничению. Канал и креатив — следствие."
+    },
+    {
+      q: "Почему «день 7 после регистрации» — плохое определение lifecycle-стадии?",
+      options: [
+        "Стадия — это поведенческое состояние, а таймер не учитывает активацию и контекст",
+        "Потому что день 7 слишком рано",
+        "Потому что день 7 нельзя посчитать в SQL",
+        "Потому что lifecycle-стадии не нужны"
+      ],
+      answer: 0,
+      explanation: "Одинаковый срок у разных клиентов означает разное состояние. Стадия должна определяться действиями и экономикой."
+    },
+    {
+      q: "Что нужно сделать перед запуском win-back со скидкой 30%?",
+      options: [
+        "Оценить incremental margin, риск каннибализации и причину ухода",
+        "Проверить, что скидка больше, чем у конкурентов",
+        "Отправить всей базе, чтобы быстрее собрать данные",
+        "Увеличить частоту до трёх писем в неделю"
+      ],
+      answer: 0,
+      explanation: "Скидка — дорогой рычаг. Сначала экономика, причина churn и контрольная группа, иначе можно купить возврат ценой маржи."
+    },
+    {
+      q: "Что типично ломается при отсутствии общего frequency cap между каналами?",
+      options: [
+        "Клиент получает несколько касаний в один день, растут unsubscribe и complaint rate",
+        "Падает стоимость отправки",
+        "Увеличивается LTV",
+        "Улучшается атрибуция"
+      ],
+      answer: 0,
+      explanation: "Каналы конкурируют за одно внимание. Без общего бюджета касаний возникает fatigue и разрушается опыт."
+    }
+  ]
+},
+
+{
+  id: "stack",
+  num: "03",
+  short: "Технологии",
+  title: "Технические аспекты и настройка",
+  lead: "CRM-стек — это цепочка поставки данных и петля обратной связи. Сбой на любом слое выглядит как «плохая кампания», хотя причина — identity, схема события или consent.",
+  duration: 60,
+  level: "Advanced",
+  tags: ["MarTech", "Data", "Deliverability", "Consent"],
+  takeaways: [
+    "Архитектура CRM — это data supply chain: источники → ingestion → identity → profile → decisioning → orchestration → channels → measurement.",
+    "Событие без контракта (имя, версия, обязательные поля, идемпотентность) — будущий мусор в сегментах.",
+    "Identity resolution — главный источник дублей и «четырёх писем одному клиенту».",
+    "Deliverability — это аутентификация, репутация, гигиена и жалобы; одна кампания может испортить домен.",
+    "Consent и suppression должны быть техническим enforced-правилом, а не «галочкой в брифе»."
+  ],
+  content: `
+<p class="lead">Технический слой CRM обычно не виден в отчётах, пока не ломается. Тогда выясняется, что сегмент построен на устаревшем событии, push уходит без consent, а один клиент существует в четырёх профилях. Разберём архитектуру и контрольные точки.</p>
+
+<h2 id="architecture">Референсная архитектура</h2>
+<p>Девять слоёв, которые должны быть явно спроектированы. Не каждый бизнес нуждается в отдельном продукте на каждом слое, но функция должна существовать.</p>
+<pre><code>Sources            web / app / backend / CRM / support / offline
+   ↓
+Ingestion          SDK, API, webhooks, batch, CDC, streaming
+   ↓
+Identity           deterministic + probabilistic graph, merge rules
+   ↓
+Profile            customer 360, consents, subscriptions, scores
+   ↓
+Decisioning        segments, eligibility, NBA/NBO, arbitration
+   ↓
+Orchestration      journeys, triggers, waits, frequency caps
+   ↓
+Channels           email, push, WhatsApp, SMS, in-app, pop-up
+   ↓
+Measurement        events, exposure, holdouts, attribution, experiments
+   ↓
+Governance         schema, PII, access, retention, QA, observability</code></pre>
+<p>Ключевой принцип: <b>exposure</b> (факт показа/отправки) должен возвращаться в хранилище с тем же идентификатором, что и конверсия. Иначе невозможно ни атрибутировать, ни построить holdout, ни обучить модель.</p>
+
+<div data-lab="stack"></div>
+
+<h2 id="events">Event taxonomy: контракт вместо зоопарка</h2>
+<p>Плохая схема событий — это когда <code>purchase</code>, <code>Purchase</code>, <code>order_paid</code> и <code>payment_success</code> означают одно и то же в разных командах. Хорошая схема имеет:</p>
+<ul>
+<li><b>Единый шаблон имени</b>: <code>object_action</code> в snake_case, версия схемы, владелец.</li>
+<li><b>Обязательные поля</b>: <code>event_id</code>, <code>customer_id</code>, <code>occurred_at</code> (UTC), <code>received_at</code>, <code>source</code>, <code>schema_version</code>, <code>consent</code>, <code>currency</code>.</li>
+<li><b>Идемпотентность</b>: повторная доставка не должна удваивать покупку. Ключ — <code>event_id</code> + источник.</li>
+<li><b>Валидация на входе</b>: обязательные поля, допустимые значения, типы; плохие события — в dead-letter, а не в витрину.</li>
+<li><b>Версионирование</b>: изменение схемы не ломает старые дашборды; миграция описана.</li>
+</ul>
+<pre><code>{
+  "event_id": "evt_01J8...",
+  "type": "subscription_renewed",
+  "schema_version": "2.1",
+  "customer_id": "cus_1842",
+  "occurred_at": "2026-11-03T09:14:22Z",
+  "received_at": "2026-11-03T09:14:25Z",
+  "source": "billing",
+  "properties": {
+    "plan_id": "pro_annual",
+    "revenue": 348.00,
+    "currency": "USD",
+    "payment_method": "card"
+  },
+  "consent": { "email": true, "push": false }
+}</code></pre>
+<div class="callout trap"><div class="cl">Ловушка</div><p>Событие <code>purchase</code> без <code>currency</code> и <code>revenue_type</code> (gross/net/refund) через месяц превращается в несводимую выручку. Валюта и тип суммы — обязательные поля, а не «пожелание».</p></div>
+
+<h2 id="identity">Identity resolution</h2>
+<p>В B2C обычно есть несколько идентификаторов: cookie, device_id, email, phone, user_id, external billing_id. Задача — сшить их в один профиль, не склеив разных людей и не разорвав одного.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Подход</th><th>Когда работает</th><th>Риск</th></tr></thead>
+<tbody>
+<tr><td><b>Deterministic</b></td><td>Есть явный ключ: login, email, phone, billing_id</td><td>Один email на разных людей; смена номера</td></tr>
+<tr><td><b>Probabilistic</b></td><td>Нет явного ключа, нужен матчинг по комбинации признаков</td><td>False positive → смешение PII и коммуникаций</td></tr>
+<tr><td><b>Household / account</b></td><td>B2B или семейная подписка</td><td>Один плательщик — несколько пользователей</td></tr>
+</tbody></table></div>
+<p>Правила merge должны быть версионированы: что делать при конфликте email, какой профиль primary, можно ли разъединять. Обязательно иметь <b>unmerge</b> и аудит. B2B-иерархия (account → contact → user) проектируется отдельно: кампания на аккаунт и кампания на пользователя — разные единицы.</p>
+<div class="callout practice"><div class="cl">Практика</div><p>Постройте отчёт «один клиент — сколько профилей и сколько касаний за 7 дней». Если распределение с длинным хвостом, проблема не в креативе, а в identity и orchestration.</p></div>
+
+<h2 id="model">Data model и зерно</h2>
+<p>Пять базовых сущностей, которые должны иметь стабильные ключи и историю:</p>
+<ul>
+<li><b>Customer</b>: идентификаторы, атрибуты, статус, consent, timezone, locale.</li>
+<li><b>Event</b>: действие, время, свойства, источник, schema_version.</li>
+<li><b>Subscription / order</b>: план, период, сумма, статус, причина окончания.</li>
+<li><b>Exposure</b>: campaign_id, variant, channel, timestamp, eligible, delivered.</li>
+<li><b>Consent / suppression</b>: канал, статус, источник, дата, proof.</li>
+</ul>
+<p>Типичная ошибка — считать «активным» клиента по последнему событию, не отделяя <b>event time</b> от <b>processing time</b>. Задержка ingestion в 6 часов меняет сегмент «не заходил 7 дней» и триггер «брошенная корзина». Фиксируйте, по какому времени строится правило.</p>
+
+<h2 id="integrations">Интеграции: latency vs cost</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Паттерн</th><th>Latency</th><th>Когда использовать</th><th>Контроль</th></tr></thead>
+<tbody>
+<tr><td>Batch / SFTP</td><td>Часы–дни</td><td>Справочники, исторические загрузки, отчёты</td><td>Расписание, checksum, идемпотентность</td></tr>
+<tr><td>API / request-response</td><td>Секунды</td><td>Профиль, сегмент, отправка</td><td>Rate limit, таймауты, retry</td></tr>
+<tr><td>Webhook / event</td><td>Секунды–минуты</td><td>Триггеры, платежи, статусы доставки</td><td>Подпись, retry, DLQ, ordering</td></tr>
+<tr><td>Streaming</td><td>Мс–секунды</td><td>Real-time decisioning, anti-fraud</td><td>Exactly-once/at-least-once, backpressure</td></tr>
+</tbody></table></div>
+<p>Любая интеграция должна иметь <b>dead-letter queue</b>, <b>retry с backoff</b> и <b>алерт на рост ошибок</b>. «Тихо потеряли 2% событий» — худший тип сбоя: цифры выглядят правдоподобно.</p>
+
+<h2 id="deliverability">Deliverability: репутация как актив</h2>
+<p>Доставляемость — не «настройка ESP», а совокупность аутентификации, репутации, гигиены и поведения получателей. Базовый минимум:</p>
+<ul>
+<li><b>SPF, DKIM, DMARC</b> для домена; DMARC-политика и отчёты; выравнивание доменов.</li>
+<li><b>Отдельный отправляющий домен/субдомен</b> для маркетинга и транзакций, чтобы инцидент не убил критичные письма.</li>
+<li><b>Warm-up</b> нового IP/домена: постепенный рост объёма, вовлечённые сегменты первыми.</li>
+<li><b>Гигиена</b>: hard bounce suppression, validation, double opt-in где уместно, sunset для неактивных.</li>
+<li><b>Жалобы</b>: complaint rate держать существенно ниже порогов провайдеров; Gmail/Yahoo требуют one-click unsubscribe для массовых отправителей и следят за spam rate.</li>
+<li><b>Контент</b>: не обещать того, чего нет; ссылки на прозрачные страницы; понятный sender name.</li>
+</ul>
+<div class="callout warn"><div class="cl">Политики меняются</div><p>Требования Gmail, Yahoo, Apple и Meta обновляются. Перед запуском сверяйтесь с актуальными официальными документами провайдеров, а не с прошлогодним чек-листом.</p></div>
+<p><b>Apple Mail Privacy Protection</b> искажает open rate, но не клики и не покупки. Стройте диагностику на кликах, доставке, жалобах и конверсиях. Для push и WhatsApp ориентируйтесь на свои платформенные метрики, а не на email-аналоги.</p>
+
+<h2 id="consent">Consent, privacy и suppression</h2>
+<p>Consent — это не только юридический документ. Это техническое правило, которое должно применяться <b>до</b> отправки, на уровне сегмента, оркестратора и канала.</p>
+<ul>
+<li><b>Канал-специфичность</b>: согласие на email не означает согласие на WhatsApp или SMS.</li>
+<li><b>Proof</b>: храните источник, дату, формулировку и версию политики.</li>
+<li><b>Preference center</b>: клиент может снизить частоту или выбрать каналы, не отписываясь полностью.</li>
+<li><b>Suppression</b>: глобальные и локальные списки, причина, срок, кто снял.</li>
+<li><b>Retention</b>: не храните PII дольше необходимого; удаление должно доходить до всех систем.</li>
+</ul>
+<p>Для GDPR/CCPA важны lawful basis, минимизация, право на доступ/удаление и обработка данных вендорами. Для WhatsApp — отдельная политика Meta и шаблоны; для SMS — локальные правила sender ID и opt-out.</p>
+
+<h2 id="qa">QA и release-процесс</h2>
+<p>Кампания — это релиз. У неё должны быть тестовая среда, seed-лист, проверка рендеринга, ссылки, UTM, динамические fallback, throttling, quiet hours и kill switch.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>Проверка</th><th>Минимум</th></tr></thead>
+<tbody>
+<tr><td>Аудитория</td><td>Размер, пересечения, suppression, consent, тестовые аккаунты</td></tr>
+<tr><td>Контент</td><td>Динамические поля с fallback, ссылки, alt, dark mode, images-off</td></tr>
+<tr><td>Доставка</td><td>Seed-листы, домен, IP, throttling, timezone, quiet hours</td></tr>
+<tr><td>Данные</td><td>UTM, campaign_id, variant, exposure, conversion event</td></tr>
+<tr><td>Откат</td><td>Kill switch, пауза, повторный запуск, кто принимает решение</td></tr>
+</tbody></table></div>
+
+<h2 id="observability">Observability: что мониторить</h2>
+<ul>
+<li><b>Event volume и lag</b>: падение потока на 30% — сигнал, а не «тихий день».</li>
+<li><b>Identity match rate</b>: доля событий, привязанных к профилю; рост unmatched — проблема SDK.</li>
+<li><b>Send / deliver / bounce / complaint</b> по каналу и домену.</li>
+<li><b>Pipeline freshness</b>: возраст последней успешной загрузки; сегмент не должен строиться на вчерашних данных, если обещан real-time.</li>
+<li><b>Suppression violations</b>: ноль — норма; любой случай — инцидент.</li>
+<li><b>Experiment integrity</b>: SRM, доля exposure без варианта, расхождение assignment.</li>
+</ul>
+<p>Заведите <b>data contracts</b> между командами: кто производит событие, какие поля гарантирует, с какой задержкой, что происходит при сбое. Контракт важнее дашборда.</p>
+
+<h2 id="security">Безопасность</h2>
+<p>PII минимизируйте, доступ — по least privilege, секреты — в vault, логи — без чувствительных полей. Отдельно проверьте вендоров: где хранятся данные, кто имеет доступ, как удаляются, есть ли субпроцессоры. Модели и сегменты не должны превращаться в обходной канал утечки.</p>
+
+<h2 id="case">Разбор: «клиент получил четыре письма за день»</h2>
+<p>Причина почти всегда не в одном баге, а в комбинации: два профиля (email и device), три джорни (onboarding, win-back, promo), отсутствие общего frequency cap и задержка suppression. Лечение: identity merge, единый customer_id в exposure, глобальный pressure budget, приоритет стадий и алерт на аномалию касаний.</p>
+
+<h2 id="checklist">Чек-лист модуля</h2>
+<ul>
+<li>Схема событий версионирована, обязательные поля и идемпотентность есть.</li>
+<li>Identity merge/unmerge описаны и аудируются.</li>
+<li>Exposure и конверсия используют один идентификатор.</li>
+<li>SPF/DKIM/DMARC настроены; есть warm-up и suppression.</li>
+<li>Consent применяется технически до отправки, по каналам.</li>
+<li>Есть QA-процесс, kill switch и наблюдаемость.</li>
+<li>Data contracts и владельцы слоёв зафиксированы.</li>
+</ul>
+`,
+  quiz: [
+    {
+      q: "Почему exposure должен храниться с тем же customer_id, что и конверсия?",
+      options: [
+        "Иначе невозможно корректно измерить инкрементальность и связать кампанию с покупкой",
+        "Чтобы уменьшить размер хранилища",
+        "Чтобы ускорить отправку писем",
+        "Это требование только для push"
+      ],
+      answer: 0,
+      explanation: "Без единого ключа exposure и outcome расходятся, holdout и атрибуция ломаются, а модель учится на неполных данных."
+    },
+    {
+      q: "Что из перечисленного НЕ является надёжным слоем защиты deliverability?",
+      options: [
+        "Покупка готового списка с высокой открываемостью",
+        "SPF/DKIM/DMARC и прогрев домена",
+        "Подавление hard bounce и жалоб",
+        "Сегментация по вовлечённости и sunset-политика"
+      ],
+      answer: 0,
+      explanation: "Купленный список — прямой путь к жалобам и блокировкам. Репутация строится на согласии, гигиене и предсказуемом поведении."
+    },
+    {
+      q: "Где чаще всего теряется корректность сегмента «не заходил 7 дней»?",
+      options: [
+        "Смешиваются event time и processing time, а также задержка ingestion",
+        "Используется слишком красивый цвет графика",
+        "Сегмент строится в SQL, а не в UI",
+        "В сегменте слишком мало клиентов"
+      ],
+      answer: 0,
+      explanation: "Задержка загрузки и разные часовые пояса меняют границу окна. Правило должно явно указывать, по какому времени оно считается."
+    },
+    {
+      q: "Что должно происходить при конфликте идентификаторов (два email на один профиль)?",
+      options: [
+        "Сработать версионированное правило merge с аудитом и возможностью unmerge",
+        "Автоматически выбрать первый email",
+        "Удалить оба профиля",
+        "Отправить письмо на оба адреса"
+      ],
+      answer: 0,
+      explanation: "Merge без правил и аудита создаёт смешение PII и ошибочные коммуникации. Нужны детерминированная политика и возможность отката."
+    }
+  ]
+}
+
+]);
