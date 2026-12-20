@@ -118,7 +118,7 @@ crm-lifecycle-course/
 Протестировано в Chromium (Playwright) на ширинах 1440 и 390 px:
 
 - все 14 модулей и 16 лабораторий монтируются без JS-ошибок;
-- квизы, экзамен (28/28 по правильным ответам), RFM, cohorts, email dark mode/images-off, offer scorecard, NBA/NBO, behavioral audit, CRO prioritization, monetization, leadership, priority matrix, практикум и скачивание Markdown;
+- квизы, экзамен (28/28 по правильным ответам), мини-кейсы во всех 14 модулях (разбор скрыт до клика), RFM, cohorts, email dark mode/images-off, offer scorecard, NBA/NBO, behavioral audit, CRO prioritization, monetization, leadership, priority matrix, практикум и скачивание Markdown;
 - прогресс сохраняется в `localStorage` (ключ `crm_lifecycle_course_v3`);
 - горизонтального скролла страницы нет; широкие таблицы скроллятся внутри контейнера;
 - печать/PDF скрывает навигацию и интерактивные элементы управления.
@@ -151,7 +151,7 @@ crm-lifecycle-course/
 
 ## Как менять
 
-- Контент модулей: `assets/modules-*.js`; каждый модуль — объект с `content` (HTML) и `quiz`.
+- Контент модулей: `assets/modules-*.js`; каждый модуль — объект с `content` (HTML), `caseHtml` (мини-кейс, дописывается в конец `content` при загрузке) и `quiz`.
 - Порядок и треки: `TRACKS` в `assets/app.js`; номера модулей рассчитываются автоматически.
 - Глоссарий/экзамен/шаблоны: `assets/extras.js`.
 - Лаборатории: `assets/labs.js`; графики: `assets/charts.js`.
