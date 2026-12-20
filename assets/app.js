@@ -13,6 +13,18 @@
   // Ключ схемы хранения прогресса в localStorage. Не является версией курса.
   var STORE = "crm_lifecycle_course_v3";
   var byId = {};
+  // Мини-кейсы хранятся отдельным полем и встраиваются в контент модуля перед
+  // чек-листом: так они попадают в оглавление, поиск и рендер без правок основного текста.
+  MODULES.forEach(function (m) {
+    if (!m.caseHtml) return;
+    var mk = '<h2 id="checklist">';
+    var idx = m.content.indexOf(mk);
+    if (idx >= 0) {
+      m.content = m.content.slice(0, idx) + m.caseHtml + "\n\n" + m.content.slice(idx);
+    } else {
+      m.content += "\n" + m.caseHtml;
+    }
+  });
 
   var TRACKS = [
     {
