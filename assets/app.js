@@ -311,7 +311,189 @@
         '</div>' +
       '</div>' +
 
+      progressToolsHtml() +
       '<div class="foot"><span>Версия 2.0 · декабрь 2026 · все числовые примеры синтетические и предназначены для обучения.</span><span><a href="#/glossary" data-link>Глоссарий</a> · <a href="#/templates" data-link>Шаблоны</a> · <a href="#/exam" data-link>Экзамен</a></span></div>';
+    bindProgressTools(view);
+  }
+
+  /* ---------------- Progress transfer ---------------- */
+  var pendingImport = null;
+
+  function countDoneIn(data) {
+    if (!data || !data.completed) return 0;
+    return MODULES.filter(function (m) { return !!data.completed[m.id]; }).length;
+  }
+
+  function progressToolsHtml() {
+    var done = completeCount();
+    var quizzes = MODULES.filter(function (m) { return state.quiz[m.id] && state.quiz[m.id].checked; }).length;
+    return '<section class="prog-tools" id="progressTools" aria-label="Перенос прогресса">' +
+      '<div class="pt-head">' +
+        '<div><div class="eyebrow">Перенос прогресса</div><h2>Сохранить или перенести</h2></div>' +
+        '<p>Прогресс хранится только в этом браузере. Скачайте файл, чтобы перенести его на другое устройство или не потерять при очистке браузера.</p>' +
+      '</div>' +
+      '<div class="pt-stats">Пройдено <b>' + done + ' из ' + MODULES.length + '</b> модулей · квизов <b>' + quizzes + '</b> · экзамен <b>' + (state.examBest || 0) + '/' + EXAM.length + '</b></div>' +
+      '<div class="pt-actions">' +
+        '<button type="button" class="btn btn-dark btn-sm" id="progExport">Скачать прогресс</button>' +
+        '<button type="button" class="btn btn-line btn-sm" id="progImportBtn">Загрузить файл</button>' +
+        '<button type="button" class="btn btn-line btn-sm danger" id="progReset">Сбросить прогресс</button>' +
+        '<input type="file" id="progImport" class="sr" accept="application/json,.json" aria-label="Файл прогресса">' +
+      '</div>' +
+      '<div class="pt-confirm" id="progConfirm" hidden></div>' +
+    '</section>';
+  }
+
+  function parseProgressFile(text) {
+    var obj;
+    try { obj = JSON.parse(text); }
+    catch (e) { return { error: "Файл не является корректным JSON." }; }
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return { error: "Файл не похож на экспорт прогресса." };
+    if (obj.app && obj.app !== "crm-lifecycle-course") return { error: "Это файл от другого курса или приложения." };
+    var src = (obj.progress && typeof obj.progress === "object" && !Array.isArray(obj.progress)) ? obj.progress : obj;
+    if (!("completed" in src) && !("quiz" in src) && !("examBest" in src)) {
+      return { error: "В файле нет полей прогресса (completed, quiz, examBest)." };
+    }
+    var completed = {};
+    if (src.completed !== undefined) {
+      if (!src.completed || typeof src.completed !== "object" || Array.isArray(src.completed)) return { error: "Поле completed повреждено." };
+      for (var k in src.completed) {
+        if (!Object.prototype.hasOwnProperty.call(src.completed, k)) continue;
+        if (!byId[k]) return { error: "Неизвестный модуль в completed: " + k };
+        if (src.completed[k]) completed[k] = true;
+      }
+    }
+    var quiz = {};
+    if (src.quiz !== undefined) {
+      if (!src.quiz || typeof src.quiz !== "object" || Array.isArray(src.quiz)) return { error: "Поле quiz повреждено." };
+      for (var id in src.quiz) {
+        if (!Object.prototype.hasOwnProperty.call(src.quiz, id)) continue;
+        var m = byId[id];
+        if (!m) return { error: "Неизвестный модуль в quiz: " + id };
+        var rec = src.quiz[id];
+        if (!rec || typeof rec !== "object" || !Array.isArray(rec.answers)) return { error: "Квиз модуля «" + id + "» повреждён." };
+        if (rec.answers.length !== m.quiz.length) return { error: "Квиз модуля «" + id + "»: неверное число ответов." };
+        var answers = [];
+        for (var i = 0; i < rec.answers.length; i++) {
+          var a = rec.answers[i];
+          if (typeof a !== "number" || Math.floor(a) !== a || a < 0 || a >= m.quiz[i].options.length) {
+            return { error: "Квиз модуля «" + id + "»: некорректный ответ в вопросе " + (i + 1) + "." };
+          }
+          answers.push(a);
+        }
+        var score = rec.score;
+        if (typeof score !== "number" || Math.floor(score) !== score || score < 0 || score > m.quiz.length) {
+          return { error: "Квиз модуля «" + id + "»: некорректный счёт." };
+        }
+        quiz[id] = { answers: answers, score: score, checked: !!rec.checked };
+      }
+    }
+    var examBest = 0;
+    if (src.examBest !== undefined) {
+      if (typeof src.examBest !== "number" || Math.floor(src.examBest) !== src.examBest || src.examBest < 0 || src.examBest > EXAM.length) {
+        return { error: "Поле examBest вне диапазона 0–" + EXAM.length + "." };
+      }
+      examBest = src.examBest;
+    }
+    return { data: { completed: completed, quiz: quiz, examBest: examBest } };
+  }
+
+  function exportProgress() {
+    var payload = {
+      app: "crm-lifecycle-course",
+      schema: 1,
+      storageKey: STORE,
+      exportedAt: new Date().toISOString(),
+      progress: {
+        completed: state.completed || {},
+        quiz: state.quiz || {},
+        examBest: state.examBest || 0
+      }
+    };
+    var d = new Date();
+    var stamp = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "crm-lifecycle-progress-" + stamp + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    toast("Файл прогресса скачан");
+  }
+
+  function setProgressPanel(html) {
+    var box = qs("#progConfirm");
+    if (!box) return;
+    box.innerHTML = html;
+    box.hidden = !html;
+  }
+
+  function showProgressError(msg) {
+    setProgressPanel(
+      '<div class="pt-confirm-in err"><span>' + esc(msg) + '</span>' +
+      '<button type="button" class="btn btn-line btn-sm" id="progConfirmNo">Понятно</button></div>'
+    );
+    var no = qs("#progConfirmNo");
+    if (no) no.addEventListener("click", function () { setProgressPanel(""); });
+  }
+
+  function bindProgressTools(view) {
+    var btnExport = qs("#progExport", view);
+    if (btnExport) btnExport.addEventListener("click", exportProgress);
+
+    var file = qs("#progImport", view);
+    var btnImport = qs("#progImportBtn", view);
+    if (btnImport && file) btnImport.addEventListener("click", function () { file.click(); });
+    if (file) file.addEventListener("change", function () {
+      var f = file.files && file.files[0];
+      if (!f) return;
+      file.value = "";
+      var reader = new FileReader();
+      reader.onerror = function () { showProgressError("Не удалось прочитать файл."); };
+      reader.onload = function () {
+        var res = parseProgressFile(String(reader.result || ""));
+        if (res.error) { showProgressError("Файл отклонён: " + res.error); return; }
+        pendingImport = res.data;
+        setProgressPanel(
+          '<div class="pt-confirm-in"><span>Заменить текущий прогресс (' + completeCount() + ' из ' + MODULES.length + ' модулей) на данные из файла (' +
+            countDoneIn(pendingImport) + ' из ' + MODULES.length + ' модулей, экзамен ' + pendingImport.examBest + '/' + EXAM.length + ')?</span>' +
+          '<button type="button" class="btn btn-dark btn-sm" id="progConfirmYes">Да, загрузить</button>' +
+          '<button type="button" class="btn btn-line btn-sm" id="progConfirmNo">Отмена</button></div>'
+        );
+        var yes = qs("#progConfirmYes");
+        if (yes) yes.addEventListener("click", function () {
+          state.completed = pendingImport.completed;
+          state.quiz = pendingImport.quiz;
+          state.examBest = pendingImport.examBest;
+          pendingImport = null;
+          save();
+          render();
+          toast("Прогресс загружен: " + completeCount() + " из " + MODULES.length + " модулей");
+        });
+        var no = qs("#progConfirmNo");
+        if (no) no.addEventListener("click", function () { pendingImport = null; setProgressPanel(""); });
+      };
+      reader.readAsText(f);
+    });
+
+    var btnReset = qs("#progReset", view);
+    if (btnReset) btnReset.addEventListener("click", function () {
+      setProgressPanel(
+        '<div class="pt-confirm-in"><span>Сбросить прогресс? Модули, квизы и результат экзамена обнулятся. Скачанный файл, если он есть, останется.</span>' +
+        '<button type="button" class="btn btn-sm btn-danger" id="progConfirmYes">Да, сбросить</button>' +
+        '<button type="button" class="btn btn-line btn-sm" id="progConfirmNo">Отмена</button></div>'
+      );
+      var yes = qs("#progConfirmYes");
+      if (yes) yes.addEventListener("click", function () {
+        state.completed = {};
+        state.quiz = {};
+        state.examBest = 0;
+        save();
+        render();
+        toast("Прогресс сброшен");
+      });
+      var no = qs("#progConfirmNo");
+      if (no) no.addEventListener("click", function () { setProgressPanel(""); });
+    });
   }
 
   /* ---------------- Module ---------------- */

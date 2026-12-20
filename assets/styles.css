@@ -1144,3 +1144,28 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 @media print{
   .exam-weak .btn,#examReviewStart,.review-bar{display:none !important}
 }
+
+/* ---------- Progress transfer ---------- */
+.prog-tools{margin:28px 0 0;padding:22px;border:1px solid var(--line);background:var(--card);border-radius:18px;box-shadow:var(--shadow)}
+.prog-tools .pt-head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap}
+.prog-tools h2{font-size:22px;letter-spacing:-.02em;margin:8px 0 0}
+.prog-tools .pt-head p{max-width:420px;font-size:12.5px;line-height:1.55;color:var(--muted)}
+.pt-stats{margin-top:14px;font-size:12.5px;color:var(--muted)}
+.pt-stats b{color:var(--ink);font-weight:650}
+.pt-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.pt-file{position:relative}
+.btn.danger{color:var(--coral);border-color:rgba(195,79,59,.42)}
+.btn.danger:hover{border-color:var(--coral);background:var(--coral-2)}
+.btn.btn-danger{background:var(--coral);border-color:var(--coral);color:#fff}
+.btn.btn-danger:hover{background:#A8432F;border-color:#A8432F;color:#fff}
+.pt-confirm{margin-top:12px}
+.pt-confirm-in{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 14px;background:var(--amber-2);border:1px solid #E3D2AF;border-radius:12px;font-size:12.5px;line-height:1.45;color:var(--ink)}
+.pt-confirm-in span{flex:1 1 280px}
+.pt-confirm-in.err{background:var(--coral-2);border-color:#E5BEB5}
+@media(max-width:600px){
+  .prog-tools{padding:16px}
+  .pt-actions .btn{flex:1 1 auto}
+}
+@media print{
+  .prog-tools{display:none !important}
+}
