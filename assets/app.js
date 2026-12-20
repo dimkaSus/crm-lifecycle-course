@@ -86,6 +86,9 @@
 
   var state = load();
   var exam = { active: false, index: 0, answers: {}, submitted: false, score: 0 };
+  var glossaryPreset = "";
+  var tocSpy = null;
+  var SEARCH = [];
 
   function load() {
     var base = { completed: {}, quiz: {}, examBest: 0 };
@@ -204,7 +207,7 @@
   function parseRoute() {
     var h = (location.hash || "").replace(/^#\/?/, "");
     var parts = h.split("/").filter(Boolean);
-    if (parts[0] === "module" && parts[1] && byId[parts[1]]) return { name: "module", id: parts[1] };
+    if (parts[0] === "module" && parts[1] && byId[parts[1]]) return { name: "module", id: parts[1], anchor: parts[2] ? decodeURIComponent(parts[2]) : "" };
     if (parts[0] === "practice") return { name: "practice" };
     if (parts[0] === "exam") return { name: "exam" };
     if (parts[0] === "glossary") return { name: "glossary" };
@@ -229,7 +232,15 @@
         window.Labs.mount(host);
       }
     });
-    window.scrollTo(0, 0);
+    if (route.name === "module" && route.anchor) {
+      scrollToTop();
+      scrollToAnchor(route.anchor, false);
+      setTimeout(function () { scrollToAnchor(route.anchor, false); }, 120);
+    } else {
+      scrollToTop();
+    }
+    stopTocSpy();
+    if (route.name === "module") startTocSpy();
     document.getElementById("app").classList.remove("nav-open");
     qs("#menuBtn").setAttribute("aria-expanded", "false");
   }
@@ -302,10 +313,28 @@
   }
 
   /* ---------------- Module ---------------- */
+  function moduleHeadings(m) {
+    var tmp = document.createElement("div");
+    tmp.innerHTML = m.content;
+    return Array.prototype.map.call(tmp.querySelectorAll("h2"), function (h) {
+      return { id: h.id || "", text: (h.textContent || "").replace(/\s+/g, " ").trim() };
+    }).filter(function (h) { return h.id && h.text; });
+  }
+
+  function tocLinks(m, hs) {
+    return hs.map(function (h, i) {
+      return '<a class="toc-link" href="#/module/' + m.id + '/' + encodeURIComponent(h.id) + '" data-toc-link="' + esc(h.id) + '">' +
+        '<span class="toc-n">' + ("0" + (i + 1)).slice(-2) + '</span><span>' + esc(h.text) + '</span></a>';
+    }).join("");
+  }
+
   function renderModule(view, m) {
     var idx = MODULES.indexOf(m);
     var prev = MODULES[idx - 1];
     var next = MODULES[idx + 1];
+    var hs = moduleHeadings(m);
+    var hasToc = hs.length >= 2;
+    var links = hasToc ? tocLinks(m, hs) : "";
     view.innerHTML =
       '<section class="mod-hero">' +
         '<div class="ghost">' + m.num + '</div>' +
@@ -323,16 +352,33 @@
         '<button class="btn btn-dark btn-sm" data-complete="' + m.id + '">' + (state.completed[m.id] ? "Снять отметку" : "Отметить пройденным") + '</button>' +
         '<button class="btn btn-line btn-sm" data-print>Печать / PDF</button>' +
       '</div>' +
-      '<div class="takeaways"><div class="k">Главное в модуле</div><ol>' +
-        m.takeaways.map(function (t) { return '<li>' + t + '</li>'; }).join("") +
-      '</ol></div>' +
-      '<div class="prose" id="moduleProse">' + m.content + '</div>' +
-      '<div class="quiz" data-quiz="' + m.id + '"></div>' +
+      '<div class="mod-layout' + (hasToc ? " with-toc" : "") + '">' +
+        '<div class="mod-main">' +
+          (hasToc ? '<details class="toc-mobile"><summary>Содержание · ' + hs.length + ' разделов</summary><nav class="toc-list" aria-label="Содержание модуля">' + links + '</nav></details>' : '') +
+          '<div class="takeaways"><div class="k">Главное в модуле</div><ol>' +
+            m.takeaways.map(function (t) { return '<li>' + t + '</li>'; }).join('') +
+          '</ol></div>' +
+          '<div class="prose" id="moduleProse">' + m.content + '</div>' +
+          '<div class="quiz" data-quiz="' + m.id + '"></div>' +
+        '</div>' +
+        (hasToc ? '<aside class="toc" aria-label="Содержание модуля"><div class="toc-k">Содержание</div><nav class="toc-list" id="tocList">' + links + '</nav></aside>' : '') +
+      '</div>' +
       '<div class="modnav">' +
         (prev ? '<a href="#/module/' + prev.id + '" data-link><div class="dir">← Предыдущий</div><div class="tt">' + prev.num + ' · ' + esc(prev.short) + '</div></a>' : '<a href="#/overview" data-link><div class="dir">← Назад</div><div class="tt">Обзор курса</div></a>') +
         (next ? '<a class="next" href="#/module/' + next.id + '" data-link><div class="dir">Следующий →</div><div class="tt">' + next.num + ' · ' + esc(next.short) + '</div></a>' : '<a class="next" href="#/exam" data-link><div class="dir">Финал →</div><div class="tt">Экзамен · ' + EXAM.length + ' вопросов</div></a>') +
       '</div>';
 
+    qsa("[data-toc-link]", view).forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        var anchor = a.getAttribute("data-toc-link");
+        var det = a.closest ? a.closest("details") : null;
+        if (det) det.open = false;
+        scrollToAnchor(anchor, true);
+        qsa('#tocList [data-toc-link]').forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-toc-link") === anchor); });
+        try { history.replaceState(null, "", "#/module/" + m.id + "/" + encodeURIComponent(anchor)); } catch (err) {}
+      });
+    });
     qsa("[data-complete]", view).forEach(function (b) {
       b.addEventListener("click", function () {
         toggleComplete(m.id);
@@ -344,6 +390,50 @@
     renderQuiz(qs('[data-quiz="' + m.id + '"]', view), m);
 
     // anchor links inside content work with scroll-margin CSS
+  }
+
+  function scrollToTop() {
+    var root = document.documentElement;
+    var prevBeh = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    window.scrollTo(0, 0);
+    root.style.scrollBehavior = prevBeh;
+  }
+
+  function scrollToAnchor(anchor, smooth) {
+    var el = document.getElementById(anchor);
+    if (!el) return false;
+    var top = Math.max(0, el.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - 68);
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+    if (smooth && !reduce) { window.scrollTo({ top: top, behavior: "smooth" }); return true; }
+    var root = document.documentElement;
+    var prevBeh = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    window.scrollTo(0, top);
+    root.style.scrollBehavior = prevBeh;
+    return true;
+  }
+
+  function startTocSpy() {
+    stopTocSpy();
+    var links = qsa("#tocList [data-toc-link]");
+    if (!links.length) return;
+    function update() {
+      var hs = qsa("#moduleProse h2");
+      if (!hs.length) return;
+      var curId = hs[0].id;
+      for (var i = 0; i < hs.length; i++) {
+        if (hs[i].getBoundingClientRect().top <= 140) curId = hs[i].id; else break;
+      }
+      links.forEach(function (a) { a.classList.toggle("on", a.getAttribute("data-toc-link") === curId); });
+    }
+    tocSpy = update;
+    window.addEventListener("scroll", tocSpy, { passive: true });
+    update();
+  }
+
+  function stopTocSpy() {
+    if (tocSpy) { window.removeEventListener("scroll", tocSpy); tocSpy = null; }
   }
 
   function toggleComplete(id) {
@@ -654,6 +744,10 @@
         draw();
       });
     });
+    if (glossaryPreset) {
+      qs("#glossSearch").value = glossaryPreset;
+      glossaryPreset = "";
+    }
     draw();
   }
 
@@ -684,14 +778,161 @@
     }
   }
 
+  /* ---------------- Search (full content) ---------------- */
+  function fold(s) { return String(s).toLowerCase().replace(/ё/g, "е"); }
+  function queryTokens(q) { return fold(q).split(/\s+/).filter(Boolean); }
+  function hasAll(hay, toks) {
+    for (var i = 0; i < toks.length; i++) if (hay.indexOf(toks[i]) < 0) return false;
+    return true;
+  }
+
+  function nodeText(node) {
+    var out = "";
+    (function walk(n) {
+      if (n.nodeType === 3) { out += n.nodeValue; return; }
+      if (n.nodeType !== 1) return;
+      var block = /^(P|DIV|LI|UL|OL|TR|TD|TH|TABLE|THEAD|TBODY|H2|H3|H4|BLOCKQUOTE|BR|SECTION|FIGCAPTION|PRE|DT|DD)$/.test(n.tagName);
+      if (block) out += " ";
+      for (var c = n.firstChild; c; c = c.nextSibling) walk(c);
+      if (block) out += " ";
+    })(node);
+    return out.replace(/\s+/g, " ").trim();
+  }
+
+  function buildSearchIndex() {
+    SEARCH = MODULES.map(function (m) {
+      var tmp = document.createElement("div");
+      tmp.innerHTML = m.content;
+      var raw = [];
+      var cur = null;
+      Array.prototype.forEach.call(tmp.childNodes, function (node) {
+        if (node.nodeType === 1 && node.tagName === "H2") {
+          cur = { anchor: node.id || "", heading: nodeText(node), text: "" };
+          raw.push(cur);
+        } else if (cur) {
+          var t = nodeText(node);
+          if (t) cur.text += " " + t;
+        }
+      });
+      var sections = raw.filter(function (s) { return s.anchor && s.heading; }).map(function (s) {
+        var text = s.text.trim();
+        return { anchor: s.anchor, heading: s.heading, text: text, folded: fold(text), headFolded: fold(s.heading), hay: fold(s.heading + " " + text) };
+      });
+      var headText = [m.num, m.title, m.short, (m.tags || []).join(" "), m.lead || "", (m.takeaways || []).join(" ")].join(" ");
+      return { id: m.id, num: m.num, short: m.short, title: m.title, hay: fold(headText), sections: sections };
+    });
+  }
+
+  function highlight(text, toks) {
+    var safe = esc(text);
+    var pat = toks.map(function (t) {
+      return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/е/g, "[её]");
+    }).join("|");
+    if (!pat) return safe;
+    try { return safe.replace(new RegExp("(" + pat + ")", "gi"), "<mark>$1</mark>"); }
+    catch (e) { return safe; }
+  }
+
+  function snippet(s, toks) {
+    var pos = -1;
+    for (var i = 0; i < toks.length; i++) {
+      var p = s.folded.indexOf(toks[i]);
+      if (p >= 0 && (pos < 0 || p < pos)) pos = p;
+    }
+    if (pos < 0) pos = 0;
+    var start = Math.max(0, pos - 45);
+    var end = Math.min(s.text.length, pos + 115);
+    if (start > 0) { var sp = s.text.indexOf(" ", start); if (sp >= 0 && sp < pos) start = sp + 1; }
+    if (end < s.text.length) { var sp2 = s.text.lastIndexOf(" ", end); if (sp2 > pos) end = sp2; }
+    var raw = (start > 0 ? "…" : "") + s.text.slice(start, end) + (end < s.text.length ? "…" : "");
+    return highlight(raw, toks);
+  }
+
+  function searchAll(q) {
+    var toks = queryTokens(q);
+    var out = { mods: [], secs: [], gloss: [] };
+    if (!toks.length) return out;
+    SEARCH.forEach(function (m) {
+      if (hasAll(m.hay, toks)) out.mods.push(m);
+      m.sections.forEach(function (s) {
+        if (hasAll(s.hay, toks)) out.secs.push({ m: m, s: s, headHit: hasAll(s.headFolded, toks) });
+      });
+    });
+    GLOSSARY.forEach(function (g) {
+      if (hasAll(fold((g.term || "") + " " + (g.def || "")), toks)) out.gloss.push(g);
+    });
+    out.secs.sort(function (a, b) { return (b.headHit ? 1 : 0) - (a.headHit ? 1 : 0); });
+    return out;
+  }
+
+  function openGlossaryTerm(term) {
+    glossaryPreset = term;
+    var input = qs("#navSearch");
+    if (input) { input.value = ""; input.dispatchEvent(new Event("input")); }
+    if (location.hash === "#/glossary") render(); else location.hash = "#/glossary";
+  }
+
+  function drawSearch() {
+    var input = qs("#navSearch");
+    var box = qs("#searchResults");
+    var navBody = qs("#navBody");
+    if (!input || !box || !navBody) return;
+    var q = input.value.trim();
+    if (!q) {
+      box.hidden = true;
+      box.innerHTML = "";
+      navBody.hidden = false;
+      return;
+    }
+    navBody.hidden = true;
+    box.hidden = false;
+    var toks = queryTokens(q);
+    var r = searchAll(q);
+    var maxMods = 6, maxSecs = 12, maxGloss = 4;
+    if (!r.mods.length && !r.secs.length && !r.gloss.length) {
+      box.innerHTML = '<p class="sres-empty">Ничего не найдено по запросу «' + esc(q) + '». Попробуйте «holdout», «NCR», «WhatsApp» или «скидка».</p>';
+      return;
+    }
+    var html = "";
+    if (r.mods.length) {
+      html += '<div class="sres-group">Модули · ' + r.mods.length + '</div>' + r.mods.slice(0, maxMods).map(function (m) {
+        return '<a class="sres-item" href="#/module/' + m.id + '" data-link data-sres>' +
+          '<span class="sres-meta">' + m.num + ' · ' + esc(m.short) + '</span>' +
+          '<span class="sres-title">' + highlight(m.title, toks) + '</span></a>';
+      }).join("");
+    }
+    if (r.secs.length) {
+      html += '<div class="sres-group">Разделы · ' + r.secs.length + '</div>' + r.secs.slice(0, maxSecs).map(function (x) {
+        return '<a class="sres-item" href="#/module/' + x.m.id + '/' + encodeURIComponent(x.s.anchor) + '" data-link data-sres>' +
+          '<span class="sres-meta">' + x.m.num + ' · ' + esc(x.m.short) + '</span>' +
+          '<span class="sres-title">' + highlight(x.s.heading, toks) + '</span>' +
+          (x.s.text ? '<p class="sres-snip">' + snippet(x.s, toks) + '</p>' : '') + '</a>';
+      }).join("") + (r.secs.length > maxSecs ? '<p class="sres-more">Ещё ' + (r.secs.length - maxSecs) + ' — уточните запрос</p>' : "");
+    }
+    if (r.gloss.length) {
+      html += '<div class="sres-group">Глоссарий · ' + r.gloss.length + '</div>' + r.gloss.slice(0, maxGloss).map(function (g) {
+        return '<button type="button" class="sres-item sres-gloss" data-link data-gloss="' + esc(g.term) + '">' +
+          '<span class="sres-title">' + highlight(g.term, toks) + '</span>' +
+          (g.def ? '<p class="sres-snip">' + snippet({ text: g.def, folded: fold(g.def) }, toks) + '</p>' : '') + '</button>';
+      }).join("");
+    }
+    box.innerHTML = html;
+  }
+
   /* ---------------- Global events ---------------- */
   function init() {
     buildNav();
+    buildSearchIndex();
     updateProgressUI();
 
     document.addEventListener("click", function (e) {
       var link = e.target.closest ? e.target.closest("[data-link]") : null;
       if (link) {
+        var href = link.getAttribute("href");
+        if (href && href === location.hash) {
+          e.preventDefault();
+          render();
+        }
         document.getElementById("app").classList.remove("nav-open");
         qs("#menuBtn").setAttribute("aria-expanded", "false");
       }
@@ -711,18 +952,29 @@
     qs("#printBtn").addEventListener("click", function () { window.print(); });
 
     var search = qs("#navSearch");
+    var sres = qs("#searchResults");
     if (search) {
-      search.addEventListener("input", function () {
-        var q = search.value.trim().toLowerCase();
-        qsa("#moduleNav .nav-link").forEach(function (a) {
-          var m = byId[a.getAttribute("data-id")];
-          var hay = (m.num + " " + m.title + " " + m.tags.join(" ")).toLowerCase();
-          a.style.display = !q || hay.indexOf(q) >= 0 ? "" : "none";
-        });
-        qsa("#moduleNav .nav-track").forEach(function (group) {
-          var any = qsa(".nav-link", group).some(function (a) { return a.style.display !== "none"; });
-          group.style.display = any ? "" : "none";
-        });
+      search.addEventListener("input", drawSearch);
+      search.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          search.value = "";
+          drawSearch();
+          search.blur();
+        } else if (e.key === "Enter") {
+          var first = qs("#searchResults [data-sres], #searchResults [data-gloss]");
+          if (!first) return;
+          e.preventDefault();
+          if (first.hasAttribute("data-gloss")) openGlossaryTerm(first.getAttribute("data-gloss"));
+          else first.click();
+        }
+      });
+    }
+    if (sres) {
+      sres.addEventListener("click", function (e) {
+        var g = e.target.closest ? e.target.closest("[data-gloss]") : null;
+        if (g) { openGlossaryTerm(g.getAttribute("data-gloss")); return; }
+        var item = e.target.closest ? e.target.closest("[data-sres]") : null;
+        if (item && search) { search.value = ""; drawSearch(); }
       });
     }
 
