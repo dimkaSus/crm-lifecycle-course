@@ -134,6 +134,21 @@ crm-lifecycle-course/
 | `data/ab_srm.csv` | 14 дней A/B-теста: пользователи и конверсии по вариантам, перекос 6000/6250 | Модуль 04, лаба «Эксперименты»: χ² SRM и относительный lift |
 | `data/rfm.csv` | 20 клиентов: recency_days, frequency, monetary | Модуль 05, лаба «RFM»: доля клиентов и выручки с frequency ≥ 4 |
 
+## Регламент пересмотра
+
+Дата последней ревизии: **20.12.2026**. У каждого модуля есть поле `reviewedAt` — дата последней проверки контента; она выводится в шапке модуля.
+
+Проверять два раза в год, в июне и декабре, и перед запуском большого потока:
+
+- **Gmail sender guidelines и Yahoo sender best practices** — пороги жалоб, one-click unsubscribe, требования аутентификации (модули 03, 06).
+- **Apple Mail Privacy Protection** — как prefetch влияет на open rate и какие метрики из-за этого не годятся в цели (модули 03, 09).
+- **WhatsApp Business Policy** — шаблоны, окно 24 часа, тарификация и quality rating (модули 03, 06).
+- **GDPR и ePrivacy, CCPA** — lawful basis, consent, opt-out, сроки хранения (модули 03, 06, 07).
+- **WCAG 2.2** — уровни контраста, alt, клавиатура, reduced motion (модуль 09).
+- **FTC dark patterns и директива ЕС 2005/29/EC** — регуляторный контекст манипулятивных механик (модуль 07).
+
+После проверки обновить `reviewedAt` у затронутых модулей и дату в этом разделе. Ссылки на официальные документы стоят в тексте модулей сносками (`.cite`, открываются в новой вкладке).
+
 ## Как менять
 
 - Контент модулей: `assets/modules-*.js`; каждый модуль — объект с `content` (HTML) и `quiz`.
@@ -154,10 +169,15 @@ crm-lifecycle-course/
 ## Опорные источники для проверки
 
 - [Google Email Sender Guidelines](https://support.google.com/a/answer/81126)
-- [Yahoo Sender Best Practices](https://help.yahoo.com/kb/SLN27791.html)
+- [Yahoo Sender Best Practices (Sender Hub)](https://senders.yahooinc.com/best-practices/)
 - [Apple Mail Privacy Protection](https://support.apple.com/guide/mail/mail-privacy-protection-mlhlp1205/mac)
 - [WhatsApp Business Policy](https://business.whatsapp.com/policy)
-- [GDPR](https://gdpr-info.eu/)
+- [GDPR — Regulation 2016/679 (EUR-Lex)](https://eur-lex.europa.eu/eli/reg/2016/679/oj)
+- [ePrivacy Directive 2002/58/EC (EUR-Lex)](https://eur-lex.europa.eu/eli/dir/2002/58/oj)
+- [CCPA (California Attorney General)](https://oag.ca.gov/privacy/ccpa)
+- [CAN-SPAM Act: guide for business (FTC)](https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business)
+- [FTC, Bringing Dark Patterns to Light](https://www.ftc.gov/reports/bringing-dark-patterns-light)
+- [Unfair Commercial Practices Directive 2005/29/EC (EUR-Lex)](https://eur-lex.europa.eu/eli/dir/2005/29/oj)
 - [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
 - Kohavi, Tang, Xu. *Trustworthy Online Controlled Experiments* — базовая книга по A/B-дизайну.
 - [CausalML](https://causalml.readthedocs.io/) и [EconML](https://econml.azurewebsites.net/) — документация по uplift/causal-моделям.

@@ -8,6 +8,7 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
   title: "Аналитика, эксперименты и контроль",
   lead: "Отчётность отвечает на «что произошло», эксперимент — на «что изменилось бы без нас». Разберём A/B-дизайн, когорты, глобальный и локальный контроль, а также типичные способы обмануть себя.",
   duration: 70,
+  reviewedAt: "2026-12-20",
   level: "Advanced",
   tags: ["Experiments", "Cohorts", "Holdout", "Attribution"],
   takeaways: [
@@ -213,6 +214,7 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
   title: "Работа с базой и сегментация",
   lead: "Сегмент — это не список ID, а версионированное бизнес-правило с владельцем, лагом и ценой ошибки. Разберём здоровье базы, RFM, lifecycle, предиктивные сегменты и governance.",
   duration: 55,
+  reviewedAt: "2026-12-20",
   level: "Advanced",
   tags: ["Segmentation", "RFM", "Data quality", "Activation"],
   takeaways: [
@@ -382,6 +384,7 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
   title: "Каналы и их особенности",
   lead: "Email, push, WhatsApp, SMS, in-app и pop-up — разные системы ограничений, а не взаимозаменяемые «кнопки». Выбор канала определяется задачей, consent, срочностью и ценой ошибки.",
   duration: 60,
+  reviewedAt: "2026-12-20",
   level: "Advanced",
   tags: ["Email", "Push", "WhatsApp", "SMS", "In-app"],
   takeaways: [
@@ -415,6 +418,7 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 <li><b>Не цель</b>: open rate. Он искажён prefetch и сканерами.</li>
 <li><b>Риск</b>: один плохой список или всплеск жалоб может испортить репутацию домена на недели.</li>
 </ul>
+<p class="small">Требования к массовым отправителям: <a class="cite" href="https://support.google.com/a/answer/81126" target="_blank" rel="noopener noreferrer">Gmail sender guidelines</a> · <a class="cite" href="https://senders.yahooinc.com/best-practices/" target="_blank" rel="noopener noreferrer">Yahoo sender best practices</a> · <a class="cite" href="https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business" target="_blank" rel="noopener noreferrer">CAN-SPAM Act: guide for business (FTC)</a>.</p>
 
 <h2 id="push">Push (mobile и web)</h2>
 <p><b>Сильная сторона</b>: immediacy, низкая стоимость, прямой канал к устройству, deep link в нужный экран. <b>Ограничение</b>: permission, OS-политики, короткий формат, высокая конкуренция за внимание, fatigue.</p>
@@ -435,7 +439,7 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 <li><b>Метрики</b>: delivered, read, reply, conversion, block rate, quality rating, cost per conversation/message.</li>
 <li><b>Риск</b>: блокировка номера, падение quality rating, рост стоимости. Не используйте как «email с большим open rate».</li>
 </ul>
-<div class="callout warn"><div class="cl">Политика</div><p>Правила WhatsApp и тарифы меняются. Проверяйте актуальную политику Meta и pricing до запуска; не переносите прошлогоднюю модель «conversation-based» автоматически.</p></div>
+<div class="callout warn"><div class="cl">Политика</div><p>Правила WhatsApp и тарифы меняются. Проверяйте актуальную политику Meta и pricing до запуска (<a class="cite" href="https://business.whatsapp.com/policy" target="_blank" rel="noopener noreferrer">WhatsApp Business Policy</a>); не переносите прошлогоднюю модель «conversation-based» автоматически.</p></div>
 
 <h2 id="sms">SMS</h2>
 <p><b>Сильная сторона</b>: универсальность, не требует приложения, высокая заметность, работает на любом телефоне. <b>Ограничение</b>: стоимость за сообщение, 160 символов GSM-7 (Unicode — меньше), локальные правила sender ID, opt-out, ограниченный креатив.</p>

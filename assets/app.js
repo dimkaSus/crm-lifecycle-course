@@ -511,6 +511,11 @@
   }
 
   /* ---------------- Module ---------------- */
+  function fmtReviewed(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
+    return m ? m[3] + "." + m[2] + "." + m[1] : "";
+  }
+
   function moduleHeadings(m) {
     var tmp = document.createElement("div");
     tmp.innerHTML = m.content;
@@ -578,6 +583,7 @@
         '<p class="mod-lead">' + esc(m.lead) + '</p>' +
         '<div class="mod-meta">' +
           '<span class="chip">' + m.duration + ' мин</span>' +
+          (m.reviewedAt ? '<span class="chip">Проверено ' + fmtReviewed(m.reviewedAt) + '</span>' : '') +
           '<span class="chip">' + m.track.roman + ' · ' + esc(m.track.title) + '</span>' +
           '<span class="chip">' + m.tags.map(esc).join(" · ") + '</span>' +
           '<span class="chip ' + (state.completed[m.id] ? "em" : "") + '" id="modStatusChip">' + (state.completed[m.id] ? "Пройдено ✓" : "В процессе") + '</span>' +

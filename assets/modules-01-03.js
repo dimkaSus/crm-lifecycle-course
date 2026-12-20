@@ -8,6 +8,7 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
   title: "Метрики и экономика удержания",
   lead: "Retention, NCR, return rate, ARPU и конверсии воронки — не набор красивых чисел, а система контрактов. В этом модуле мы фиксируем знаменатели, разводим похожие метрики и собираем из них управляемую экономику базы.",
   duration: 55,
+  reviewedAt: "2026-12-20",
   level: "Advanced",
   tags: ["Retention", "NCR", "ARPU", "Unit economics"],
   takeaways: [
@@ -217,6 +218,7 @@ Contribution = Revenue × Gross margin − Service cost − Incentives
   title: "Цели и задачи CRM-маркетинга",
   lead: "CRM — не фабрика рассылок, а система управления жизненным циклом и экономикой базы. Здесь мы переводим бизнес-цель в lifecycle-стратегию, программы и измеримые обязательства.",
   duration: 60,
+  reviewedAt: "2026-12-20",
   level: "Advanced",
   tags: ["Strategy", "Lifecycle", "OKR", "Operating model"],
   takeaways: [
@@ -450,6 +452,7 @@ Experiment:      holdout 10%, primary metric = 90-day renewal, guardrail = disco
   title: "Технические аспекты и настройка",
   lead: "CRM-стек — это цепочка поставки данных и петля обратной связи. Сбой на любом слое выглядит как «плохая кампания», хотя причина — identity, схема события или consent.",
   duration: 75,
+  reviewedAt: "2026-12-20",
   level: "Advanced",
   tags: ["MarTech", "Data", "Deliverability", "Consent"],
   takeaways: [
@@ -630,11 +633,11 @@ Governance         schema, PII, access, retention, QA, observability</code></pre
 <li><b>Отдельный отправляющий домен/субдомен</b> для маркетинга и транзакций, чтобы инцидент не убил критичные письма.</li>
 <li><b>Warm-up</b> нового IP/домена: постепенный рост объёма, вовлечённые сегменты первыми.</li>
 <li><b>Гигиена</b>: hard bounce suppression, validation, double opt-in где уместно, sunset для неактивных.</li>
-<li><b>Жалобы</b>: complaint rate держать существенно ниже порогов провайдеров; Gmail/Yahoo требуют one-click unsubscribe для массовых отправителей и следят за spam rate.</li>
+<li><b>Жалобы</b>: complaint rate держать существенно ниже порогов провайдеров; Gmail/Yahoo требуют one-click unsubscribe для массовых отправителей и следят за spam rate (<a class="cite" href="https://support.google.com/a/answer/81126" target="_blank" rel="noopener noreferrer">Gmail sender guidelines</a> · <a class="cite" href="https://senders.yahooinc.com/best-practices/" target="_blank" rel="noopener noreferrer">Yahoo sender best practices</a>).</li>
 <li><b>Контент</b>: не обещать того, чего нет; ссылки на прозрачные страницы; понятный sender name.</li>
 </ul>
 <div class="callout warn"><div class="cl">Политики меняются</div><p>Требования Gmail, Yahoo, Apple и Meta обновляются. Перед запуском сверяйтесь с актуальными официальными документами провайдеров, а не с прошлогодним чек-листом.</p></div>
-<p><b>Apple Mail Privacy Protection</b> искажает open rate, но не клики и не покупки. Стройте диагностику на кликах, доставке, жалобах и конверсиях. Для push и WhatsApp ориентируйтесь на свои платформенные метрики, а не на email-аналоги.</p>
+<p><b>Apple Mail Privacy Protection</b> искажает open rate, но не клики и не покупки. Стройте диагностику на кликах, доставке, жалобах и конверсиях. Для push и WhatsApp ориентируйтесь на свои платформенные метрики, а не на email-аналоги. Как устроен prefetch: <a class="cite" href="https://support.apple.com/guide/mail/mail-privacy-protection-mlhlp1205/mac" target="_blank" rel="noopener noreferrer">Apple Mail Privacy Protection</a>.</p>
 
 <div class="flow">
   <div class="flow-step"><div class="n">01</div><b>Authenticate</b><small>SPF / DKIM / DMARC</small></div><div class="flow-arrow">→</div>
@@ -655,7 +658,7 @@ Governance         schema, PII, access, retention, QA, observability</code></pre
 <li><b>Suppression</b>: глобальные и локальные списки, причина, срок, кто снял.</li>
 <li><b>Retention</b>: не храните PII дольше необходимого; удаление должно доходить до всех систем.</li>
 </ul>
-<p>Для GDPR/CCPA важны lawful basis, минимизация, право на доступ/удаление и обработка данных вендорами. Для WhatsApp — отдельная политика Meta и шаблоны; для SMS — локальные правила sender ID и opt-out.</p>
+<p>Для GDPR/CCPA важны lawful basis, минимизация, право на доступ/удаление и обработка данных вендорами. Для WhatsApp — отдельная политика Meta и шаблоны; для SMS — локальные правила sender ID и opt-out. Источники: <a class="cite" href="https://eur-lex.europa.eu/eli/reg/2016/679/oj" target="_blank" rel="noopener noreferrer">GDPR, Regulation 2016/679</a> · <a class="cite" href="https://oag.ca.gov/privacy/ccpa" target="_blank" rel="noopener noreferrer">CCPA</a> · <a class="cite" href="https://business.whatsapp.com/policy" target="_blank" rel="noopener noreferrer">WhatsApp Business Policy</a>.</p>
 
 <div class="flow">
   <div class="flow-step"><div class="n">01</div><b>Collect</b><small>channel / purpose / proof</small></div><div class="flow-arrow">→</div>

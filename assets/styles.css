@@ -1204,3 +1204,9 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 @media print{
   .ds-actions,.ds-row,.ds-result{display:none !important}
 }
+
+/* ---------- Inline citations ---------- */
+.cite{font-size:.84em;font-weight:600;color:var(--em);text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px;overflow-wrap:anywhere}
+.cite:hover{color:var(--ink)}
+.cite:after{content:" ↗";font-size:.9em}
+@media print{.cite{color:var(--ink)}.cite:after{content:""}}

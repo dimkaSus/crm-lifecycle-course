@@ -8,6 +8,7 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
   title: "Behavioral Science: архитектура решений",
   lead: "Клиент не оптимизирует LTV. Он выбирает самое простое действие в моменте. Разберём, как проектировать поведение, не скатываясь в манипуляции.",
   duration: 50,
+  reviewedAt: "2026-12-20",
   level: "Advanced",
   tags: ["Behavioral Science", "Friction", "Ethics"],
   takeaways: [
@@ -115,7 +116,7 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 <div data-lab="behavioral-audit"></div>
 
 <h2 id="ethics">Этика и цена ошибки</h2>
-<p>Тёмные паттерны дают краткосрочный рост и долгосрочный долг: жалобы, chargebacks, отписки, регуляторные риски и потерю доверия. Проверяйте intervention тремя вопросами:</p>
+<p>Тёмные паттерны дают краткосрочный рост и долгосрочный долг: жалобы, chargebacks, отписки, регуляторные риски и потерю доверия. Регуляторный контекст: <a class="cite" href="https://www.ftc.gov/reports/bringing-dark-patterns-light" target="_blank" rel="noopener noreferrer">FTC, Bringing Dark Patterns to Light</a> · <a class="cite" href="https://eur-lex.europa.eu/eli/dir/2005/29/oj" target="_blank" rel="noopener noreferrer">Директива ЕС 2005/29/EC о недобросовестной коммерческой практике</a>. Проверяйте intervention тремя вопросами:</p>
 <ul>
 <li><b>Прозрачно?</b> Клиент понимает, что происходит и на каких условиях.</li>
 <li><b>Обратимо?</b> Он может легко отменить, вернуть, изменить решение.</li>
@@ -199,6 +200,7 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
   title: "Creative & CRO: идея, сообщение, landing",
   lead: "CRO — не бесконечный A/B кнопок, а система поиска ограничений и проверки идей. Creative — не украшение, а гипотеза о причине действия.",
   duration: 55,
+  reviewedAt: "2026-12-20",
   level: "Advanced",
   tags: ["CRO", "Creative", "Landing", "Testing"],
   takeaways: [
@@ -419,6 +421,7 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
   title: "Offer Strategy & Subscription Monetization",
   lead: "Монетизация — это не цена, а архитектура выбора: планы, trial, скидки, expansion и NRR. Разберём, как принимать решения, а не копировать тарифы конкурентов.",
   duration: 60,
+  reviewedAt: "2026-12-20",
   level: "Advanced",
   tags: ["Pricing", "Packaging", "NRR", "Subscription"],
   takeaways: [
@@ -634,6 +637,7 @@ NRR = Ending / Starting</code></pre>
   title: "CRM Leadership & Capstone",
   lead: "Лидер CRM отвечает не за рассылки, а за систему: P&L базы, operating model, команду, данные, эксперименты и доверие. Capstone собирает всё в защищаемый план.",
   duration: 65,
+  reviewedAt: "2026-12-20",
   level: "Advanced",
   tags: ["Leadership", "Operating model", "Capstone"],
   takeaways: [
