@@ -1,9 +1,9 @@
-/* Modules 11–14: Behavioral Science, Creative & CRO, Monetization, Leadership & Capstone */
+/* Course modules (part 4 of 4): behavioral, creative, monetization, leadership.
+   Module numbers are assigned at runtime from TRACKS in app.js; never hardcode them here. */
 window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 
 {
   id: "behavioral",
-  num: "07",
   short: "Behavioral",
   title: "Behavioral Science: архитектура решений",
   lead: "Клиент не оптимизирует LTV. Он выбирает самое простое действие в моменте. Разберём, как проектировать поведение, не скатываясь в манипуляции.",
@@ -195,7 +195,6 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 
 {
   id: "creative",
-  num: "08",
   short: "Creative & CRO",
   title: "Creative & CRO: идея, сообщение, landing",
   lead: "CRO — не бесконечный A/B кнопок, а система поиска ограничений и проверки идей. Creative — не украшение, а гипотеза о причине действия.",
@@ -416,7 +415,6 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 
 {
   id: "monetization",
-  num: "11",
   short: "Monetization",
   title: "Offer Strategy & Subscription Monetization",
   lead: "Монетизация — это не цена, а архитектура выбора: планы, trial, скидки, expansion и NRR. Разберём, как принимать решения, а не копировать тарифы конкурентов.",
@@ -632,7 +630,6 @@ NRR = Ending / Starting</code></pre>
 
 {
   id: "leadership",
-  num: "14",
   short: "Leadership & Capstone",
   title: "CRM Leadership & Capstone",
   lead: "Лидер CRM отвечает не за рассылки, а за систему: P&L базы, operating model, команду, данные, эксперименты и доверие. Capstone собирает всё в защищаемый план.",

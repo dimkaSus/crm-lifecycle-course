@@ -1,9 +1,9 @@
-/* Modules 01–03 */
+/* Course modules (part 1 of 4): metrics, goals, stack.
+   Module numbers are assigned at runtime from TRACKS in app.js; never hardcode them here. */
 window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 
 {
   id: "metrics",
-  num: "01",
   short: "Метрики",
   title: "Метрики и экономика удержания",
   lead: "Retention, NCR, return rate, ARPU и конверсии воронки — не набор красивых чисел, а система контрактов. В этом модуле мы фиксируем знаменатели, разводим похожие метрики и собираем из них управляемую экономику базы.",
@@ -213,7 +213,6 @@ Contribution = Revenue × Gross margin − Service cost − Incentives
 
 {
   id: "goals",
-  num: "02",
   short: "Цели",
   title: "Цели и задачи CRM-маркетинга",
   lead: "CRM — не фабрика рассылок, а система управления жизненным циклом и экономикой базы. Здесь мы переводим бизнес-цель в lifecycle-стратегию, программы и измеримые обязательства.",
@@ -447,7 +446,6 @@ Experiment:      holdout 10%, primary metric = 90-day renewal, guardrail = disco
 
 {
   id: "stack",
-  num: "03",
   short: "Технологии",
   title: "Технические аспекты и настройка",
   lead: "CRM-стек — это цепочка поставки данных и петля обратной связи. Сбой на любом слое выглядит как «плохая кампания», хотя причина — identity, схема события или consent.",
