@@ -1228,3 +1228,24 @@ details.case-answer summary:hover{background:var(--lime-2)}
 .case-close-txt{display:none}
 details.case-answer[open] .case-open-txt{display:none}
 details.case-answer[open] .case-close-txt{display:inline}
+
+/* ---------- Practice: draft and rubric ---------- */
+.pr-inputs{margin-top:20px;padding:18px;border:1px solid var(--line);background:var(--card);border-radius:16px}
+.pr-inputs-head{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:12px}
+.pr-inputs-head p{font-size:12px;color:var(--muted);line-height:1.5;max-width:560px}
+.pr-autosave{margin:10px 0 0;font-size:11px;color:var(--muted)}
+.field textarea{width:100%;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:8px 10px;font:inherit;font-size:12.5px;line-height:1.5;color:var(--ink);outline:none;resize:vertical;min-height:78px}
+.field textarea:focus{border-color:var(--em);background:#fff}
+.pr-rubric{margin-top:18px;padding:18px;border:1px solid var(--line);background:var(--card);border-radius:16px}
+.pr-rubric .k{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.pr-rubric-lead{font-size:12px;color:var(--ink-2);line-height:1.5;margin:8px 0 10px}
+.pr-rubric .rubric{grid-template-columns:1fr 1fr;gap:6px 14px}
+.pr-rubric .check{font-size:12px}
+.pr-score-row{display:flex;align-items:baseline;gap:10px;margin-top:12px}
+.pr-score{font-size:20px;font-weight:650;letter-spacing:-.02em;color:var(--em)}
+.pr-pct{font-size:12px;color:var(--muted)}
+.pr-bar{height:6px;background:var(--paper-2);border-radius:99px;overflow:hidden;margin-top:6px}
+.pr-bar i{display:block;height:100%;width:0;background:var(--em);border-radius:99px;transition:width .3s ease}
+.pr-missing{margin:10px 0 0;font-size:12px;line-height:1.5;color:var(--ink-2)}
+.pr-missing.done{color:var(--em);font-weight:600}
+@media(max-width:700px){.pr-rubric .rubric{grid-template-columns:1fr}}
