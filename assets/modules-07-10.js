@@ -8,6 +8,7 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
   title: "Дизайн и визуальные особенности",
   lead: "Дизайн CRM — это инфраструктура конверсии в жёстких ограничениях: почтовые клиенты, dark mode, images-off, маленькие экраны и доступность. Красота без устойчивости не работает.",
   duration: 50,
+  reviewedAt: "2026-12-20",
   level: "Advanced",
   tags: ["Email design", "Accessibility", "Dark mode", "QA"],
   takeaways: [
@@ -106,7 +107,7 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 </div>
 
 <h2 id="a11y">Dark mode, accessibility, images-off</h2>
-<p><b>Контраст</b>: минимум 4.5:1 для обычного текста и 3:1 для крупного. <b>Alt</b>: описывает смысл, а не «image1.png». <b>Семантика</b>: заголовки по порядку, списки, кнопки — не div. <b>Клавиатура</b>: все интерактивные элементы доступны с Tab. <b>Reduced motion</b>: без автопрокрутки и агрессивных анимаций.</p>
+<p><b>Контраст</b>: минимум 4.5:1 для обычного текста и 3:1 для крупного. <b>Alt</b>: описывает смысл, а не «image1.png». <b>Семантика</b>: заголовки по порядку, списки, кнопки — не div. <b>Клавиатура</b>: все интерактивные элементы доступны с Tab. <b>Reduced motion</b>: без автопрокрутки и агрессивных анимаций. Критерии: <a class="cite" href="https://www.w3.org/TR/WCAG22/" target="_blank" rel="noopener noreferrer">WCAG 2.2</a> · <a class="cite" href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html" target="_blank" rel="noopener noreferrer">Understanding contrast minimum</a>.</p>
 <p>В dark mode проверяйте: логотип на тёмном фоне, белые фоны карточек, цвет кнопки, серый текст, прозрачные PNG. В images-off: остаётся ли смысл, виден ли CTA, не разваливается ли сетка.</p>
 <div class="contrast-grid">
   <div class="contrast-cell" style="background:#10201B;color:#F2EFE7"><b>#10201B / #F2EFE7</b><span>AAA · основной текст</span></div>
@@ -219,6 +220,7 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
   title: "Оптимизация конверсий и офферы",
   lead: "Оффер — не скидка, а архитектура решения: обещание, доказательство, стимул, снятие риска и снижение трения. Разберём экономику, последовательности и тесты.",
   duration: 55,
+  reviewedAt: "2026-12-20",
   level: "Advanced",
   tags: ["Offer", "Conversion", "Pricing", "Testing"],
   takeaways: [
@@ -436,6 +438,7 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
   title: "ML, модельная логика, NBA и NBO",
   lead: "Модель — это не продукт, а компонент решения. Разберём постановку задачи, churn/propensity/uplift, next best action и next best offer, архитектуру decisioning и model ops.",
   duration: 75,
+  reviewedAt: "2026-12-20",
   level: "Advanced",
   tags: ["ML", "Uplift", "NBA", "NBO", "Decisioning"],
   takeaways: [
@@ -678,6 +681,7 @@ Creative layer:       variant | proof | CTA | format</code></pre>
   title: "Будущее направления и профессии в эпоху AI",
   lead: "AI снижает стоимость производства контента и тестов, но повышает ценность суждения, данных и причинного измерения. Разберём сдвиги, роли и 90-дневный план развития.",
   duration: 45,
+  reviewedAt: "2026-12-20",
   level: "Advanced",
   tags: ["AI", "Career", "Strategy", "MarTech"],
   takeaways: [
