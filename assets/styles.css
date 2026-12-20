@@ -1109,8 +1109,38 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 @media(min-width:1181px){
   .mod-layout.with-toc{display:grid;grid-template-columns:minmax(0,1fr) 208px;gap:32px;align-items:start}
   .mod-layout.with-toc .toc{display:block;position:sticky;top:72px;max-height:calc(100vh - 96px);overflow-y:auto;scrollbar-width:thin;padding:2px 0}
+  .mod-layout.has-review .toc{top:126px;max-height:calc(100vh - 150px)}
   .mod-layout.with-toc .toc-mobile{display:none}
 }
 @media print{
   .toc,.toc-mobile{display:none !important}
+}
+
+/* ---------- Exam: weak topics and links back to modules ---------- */
+.exam-weak{margin:18px 0 4px;padding:16px 18px;border:1px solid var(--line);background:var(--card);border-radius:14px;text-align:left}
+.exam-weak .k{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.weak-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.weak-item{display:block;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);text-decoration:none;color:var(--ink);transition:border-color .16s ease,background .16s ease}
+.weak-item:hover{border-color:var(--em);background:var(--lime-2)}
+.weak-item b{display:block;font-family:var(--mono);font-size:10px;font-weight:600;color:var(--em);margin-bottom:2px}
+.weak-item span{display:block;font-size:12.5px;line-height:1.35}
+.review-link{display:inline-block;margin:4px 0 3px;font-size:11.5px;font-weight:600;color:var(--em);text-decoration:none;border-bottom:1px solid rgba(11,107,83,.3)}
+.review-link:hover{color:var(--ink);border-bottom-color:var(--ink)}
+.rev-expl{color:var(--muted)}
+.review-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 22px;padding:12px 16px;background:var(--dark);color:#E9E6DC;border-radius:14px;position:sticky;top:52px;z-index:45;box-shadow:0 8px 24px rgba(13,27,22,.18)}
+.review-bar .rb-txt span{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(233,230,220,.5);margin-bottom:2px}
+.review-bar .rb-txt b{display:block;font-size:13px;font-weight:600;color:#fff;line-height:1.35}
+.review-bar .rb-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.review-bar .btn-line{border-color:rgba(255,255,255,.22);color:#E9E6DC;background:transparent}
+.review-bar .btn-line:hover{border-color:var(--lime);color:var(--lime)}
+@media(max-width:860px){
+  .review-bar{top:48px}
+}
+@media(max-width:600px){
+  .weak-list{grid-template-columns:1fr}
+  .exam-weak{padding:14px}
+  .review-bar{padding:12px}
+}
+@media print{
+  .exam-weak .btn,#examReviewStart,.review-bar{display:none !important}
 }
