@@ -6,6 +6,11 @@
   var GLOSSARY = window.COURSE_GLOSSARY || [];
   var EXAM = window.COURSE_EXAM || [];
   var TEMPLATES = window.COURSE_TEMPLATES || [];
+  var APP_VERSION = "2.0";
+  var APP_DATE = "декабрь 2026";
+  var VERSION_FOOTER = "Версия " + APP_VERSION + " · " + APP_DATE;
+  var VERSION_SIDE = "v" + APP_VERSION + " · " + APP_DATE;
+  // Ключ схемы хранения прогресса в localStorage. Не является версией курса.
   var STORE = "crm_lifecycle_course_v3";
   var byId = {};
 
@@ -321,7 +326,7 @@
       '</div>' +
 
       progressToolsHtml() +
-      '<div class="foot"><span>Версия 2.0 · декабрь 2026 · все числовые примеры синтетические и предназначены для обучения.</span><span><a href="#/glossary" data-link>Глоссарий</a> · <a href="#/templates" data-link>Шаблоны</a> · <a href="#/exam" data-link>Экзамен</a></span></div>';
+      '<div class="foot"><span>' + VERSION_FOOTER + ' · все числовые примеры синтетические и предназначены для обучения.</span><span><a href="#/glossary" data-link>Глоссарий</a> · <a href="#/templates" data-link>Шаблоны</a> · <a href="#/exam" data-link>Экзамен</a></span></div>';
     bindProgressTools(view);
   }
 
@@ -1219,10 +1224,15 @@
   }
 
   /* ---------------- Global events ---------------- */
+  function applyVersionLabels() {
+    qsa("[data-app-version]").forEach(function (el) { el.textContent = VERSION_SIDE; });
+  }
+
   function init() {
     buildNav();
     buildSearchIndex();
     validateExamLinks();
+    applyVersionLabels();
     updateProgressUI();
 
     document.addEventListener("click", function (e) {

@@ -1,9 +1,9 @@
-/* Modules 04–06 */
+/* Course modules (part 2 of 4): analytics, segments, channels.
+   Module numbers are assigned at runtime from TRACKS in app.js; never hardcode them here. */
 window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 
 {
   id: "analytics",
-  num: "04",
   short: "Аналитика",
   title: "Аналитика, эксперименты и контроль",
   lead: "Отчётность отвечает на «что произошло», эксперимент — на «что изменилось бы без нас». Разберём A/B-дизайн, когорты, глобальный и локальный контроль, а также типичные способы обмануть себя.",
@@ -209,7 +209,6 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 
 {
   id: "segments",
-  num: "05",
   short: "База",
   title: "Работа с базой и сегментация",
   lead: "Сегмент — это не список ID, а версионированное бизнес-правило с владельцем, лагом и ценой ошибки. Разберём здоровье базы, RFM, lifecycle, предиктивные сегменты и governance.",
@@ -379,7 +378,6 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 
 {
   id: "channels",
-  num: "06",
   short: "Каналы",
   title: "Каналы и их особенности",
   lead: "Email, push, WhatsApp, SMS, in-app и pop-up — разные системы ограничений, а не взаимозаменяемые «кнопки». Выбор канала определяется задачей, consent, срочностью и ценой ошибки.",

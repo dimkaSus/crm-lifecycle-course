@@ -1,9 +1,9 @@
-/* Modules 07–10 */
+/* Course modules (part 3 of 4): design, offers, ml, future.
+   Module numbers are assigned at runtime from TRACKS in app.js; never hardcode them here. */
 window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 
 {
   id: "design",
-  num: "07",
   short: "Дизайн",
   title: "Дизайн и визуальные особенности",
   lead: "Дизайн CRM — это инфраструктура конверсии в жёстких ограничениях: почтовые клиенты, dark mode, images-off, маленькие экраны и доступность. Красота без устойчивости не работает.",
@@ -215,7 +215,6 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 
 {
   id: "offers",
-  num: "08",
   short: "Офферы",
   title: "Оптимизация конверсий и офферы",
   lead: "Оффер — не скидка, а архитектура решения: обещание, доказательство, стимул, снятие риска и снижение трения. Разберём экономику, последовательности и тесты.",
@@ -433,7 +432,6 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
 
 {
   id: "ml",
-  num: "09",
   short: "ML · NBA/NBO",
   title: "ML, модельная логика, NBA и NBO",
   lead: "Модель — это не продукт, а компонент решения. Разберём постановку задачи, churn/propensity/uplift, next best action и next best offer, архитектуру decisioning и model ops.",
@@ -676,7 +674,6 @@ Creative layer:       variant | proof | CTA | format</code></pre>
 
 {
   id: "future",
-  num: "10",
   short: "Будущее",
   title: "Будущее направления и профессии в эпоху AI",
   lead: "AI снижает стоимость производства контента и тестов, но повышает ценность суждения, данных и причинного измерения. Разберём сдвиги, роли и 90-дневный план развития.",
