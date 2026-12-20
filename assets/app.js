@@ -160,11 +160,17 @@
     }
     qs("#crumb").innerHTML = crumb;
 
+    var brandLink = qs(".brand");
+    if (brandLink) {
+      if (route.name === "overview") brandLink.setAttribute("aria-current", "page"); else brandLink.removeAttribute("aria-current");
+    }
+
     qsa("#moduleNav .nav-link").forEach(function (a) {
       var id = a.getAttribute("data-id");
       var active = route.name === "module" && route.id === id;
       a.classList.toggle("active", active);
       a.classList.toggle("done", !!state.completed[id]);
+      if (active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     qsa(".nav-link[href]").forEach(function (a) {
       var href = a.getAttribute("href");
@@ -173,7 +179,10 @@
         (href === "#/glossary" && route.name === "glossary") ||
         (href === "#/templates" && route.name === "templates") ||
         (href === "#/overview" && route.name === "overview");
-      if (!a.closest("#moduleNav")) a.classList.toggle("active", active);
+      if (!a.closest("#moduleNav")) {
+        a.classList.toggle("active", active);
+        if (active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+      }
     });
   }
 
@@ -558,7 +567,7 @@
     view.innerHTML =
       reviewBar +
       '<section class="mod-hero">' +
-        '<div class="ghost">' + m.num + '</div>' +
+        '<div class="ghost" aria-hidden="true">' + m.num + '</div>' +
         '<div class="eyebrow">Модуль ' + m.num + ' · ' + esc(m.level) + '</div>' +
         '<h1>' + esc(m.title) + '</h1>' +
         '<p class="mod-lead">' + esc(m.lead) + '</p>' +
@@ -774,7 +783,7 @@
 
   function renderPractice(view) {
     view.innerHTML =
-      '<section class="mod-hero"><div class="ghost">P</div><div class="eyebrow">Практикум · capstone</div><h1>Соберите lifecycle-программу</h1><p class="mod-lead">Выберите бизнес-модель, цель и ограничение — получите черновик программы с сегментами, сценарием, каналами, метриками, holdout и рисками. Это не генератор «идеального плана», а тренажёр решений.</p></section>' +
+      '<section class="mod-hero"><div class="ghost" aria-hidden="true">P</div><div class="eyebrow">Практикум · capstone</div><h1>Соберите lifecycle-программу</h1><p class="mod-lead">Выберите бизнес-модель, цель и ограничение — получите черновик программы с сегментами, сценарием, каналами, метриками, holdout и рисками. Это не генератор «идеального плана», а тренажёр решений.</p></section>' +
       '<div class="grid-3">' +
         '<div class="field"><label for="pr-model">Бизнес-модель</label><select id="pr-model">' + Object.keys(PRACTICE.models).map(function (k) { return '<option value="' + k + '">' + PRACTICE.models[k].name + '</option>'; }).join("") + '</select></div>' +
         '<div class="field"><label for="pr-goal">Главная цель</label><select id="pr-goal">' + Object.keys(PRACTICE.goals).map(function (k) { return '<option value="' + k + '">' + PRACTICE.goals[k].name + '</option>'; }).join("") + '</select></div>' +
@@ -846,7 +855,7 @@
 
   function renderExamIntro(view) {
     view.innerHTML =
-      '<section class="mod-hero"><div class="ghost">E</div><div class="eyebrow">Финал · ' + EXAM.length + ' вопросов</div><h1>Экзамен по курсу</h1><p class="mod-lead">Проверка не памяти, а решений: знаменатели, holdout, uplift, экономика скидки и архитектура. Один вопрос — один выбор. В конце разбор.</p></section>' +
+      '<section class="mod-hero"><div class="ghost" aria-hidden="true">E</div><div class="eyebrow">Финал · ' + EXAM.length + ' вопросов</div><h1>Экзамен по курсу</h1><p class="mod-lead">Проверка не памяти, а решений: знаменатели, holdout, uplift, экономика скидки и архитектура. Один вопрос — один выбор. В конце разбор.</p></section>' +
       '<div class="exam-shell">' +
         '<div class="exam-card">' +
           '<div class="eyebrow" style="margin-bottom:14px">Правила</div>' +
@@ -1008,7 +1017,7 @@
   function renderGlossary(view) {
     var cats = ["Все"].concat(Array.from(new Set(GLOSSARY.map(function (g) { return g.cat; }))));
     view.innerHTML =
-      '<section class="mod-hero"><div class="ghost">G</div><div class="eyebrow">Ресурсы · глоссарий</div><h1>Термины без двусмысленности</h1><p class="mod-lead">Определения, которые можно ставить в контракт метрики. Поиск по термину и фильтр по категории.</p></section>' +
+      '<section class="mod-hero"><div class="ghost" aria-hidden="true">G</div><div class="eyebrow">Ресурсы · глоссарий</div><h1>Термины без двусмысленности</h1><p class="mod-lead">Определения, которые можно ставить в контракт метрики. Поиск по термину и фильтр по категории.</p></section>' +
       '<div class="gloss-controls"><input id="glossSearch" type="search" placeholder="Найти термин: NCR, uplift, holdout…" autocomplete="off"><div class="chips" id="glossCats">' + cats.map(function (c, i) { return '<button class="' + (i === 0 ? "on" : "") + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>'; }).join("") + '</div></div>' +
       '<div class="gloss-grid" id="glossGrid"></div><div class="gloss-empty" id="glossEmpty" style="display:none">Ничего не найдено. Попробуйте другой запрос.</div>';
 
@@ -1044,7 +1053,7 @@
   /* ---------------- Templates ---------------- */
   function renderTemplates(view) {
     view.innerHTML =
-      '<section class="mod-hero"><div class="ghost">T</div><div class="eyebrow">Ресурсы · шаблоны</div><h1>Шаблоны, которые фиксируют решения</h1><p class="mod-lead">Шесть артефактов: контракт метрики, бриф эксперимента, QA, model card, аудит deliverability и бриф lifecycle-программы. Копируйте и адаптируйте.</p></section>' +
+      '<section class="mod-hero"><div class="ghost" aria-hidden="true">T</div><div class="eyebrow">Ресурсы · шаблоны</div><h1>Шаблоны, которые фиксируют решения</h1><p class="mod-lead">Шесть артефактов: контракт метрики, бриф эксперимента, QA, model card, аудит deliverability и бриф lifecycle-программы. Копируйте и адаптируйте.</p></section>' +
       '<div id="tmplList">' + TEMPLATES.map(function (t, i) {
         return '<details class="tmpl"' + (i === 0 ? " open" : "") + '><summary><span class="tm-n">0' + (i + 1) + '</span><span class="tm-t">' + esc(t.title) + '</span><span class="tm-h">' + esc(t.hint) + '</span></summary>' +
           '<div class="tm-body"><button class="copy-btn" data-copy="' + i + '">Копировать</button><pre><code>' + esc(t.body) + '</code></pre></div></details>';
@@ -1241,6 +1250,18 @@
       qs("#menuBtn").setAttribute("aria-expanded", "false");
     });
     qs("#printBtn").addEventListener("click", function () { window.print(); });
+
+    var skip = qs(".skip-link");
+    if (skip) {
+      skip.addEventListener("click", function (e) {
+        e.preventDefault();
+        var mainView = qs("#view");
+        if (mainView) {
+          mainView.focus();
+          scrollToTop();
+        }
+      });
+    }
 
     var search = qs("#navSearch");
     var sres = qs("#searchResults");

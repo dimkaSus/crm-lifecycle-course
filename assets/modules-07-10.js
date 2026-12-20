@@ -112,7 +112,7 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
   <div class="contrast-cell" style="background:#10201B;color:#F2EFE7"><b>#10201B / #F2EFE7</b><span>AAA · основной текст</span></div>
   <div class="contrast-cell" style="background:#0B6B53;color:#FFFFFF"><b>#0B6B53 / #FFFFFF</b><span>AA · CTA</span></div>
   <div class="contrast-cell" style="background:#D9F26B;color:#10201B"><b>#D9F26B / #10201B</b><span>AAA · accent</span></div>
-  <div class="contrast-cell" style="background:#F2EFE7;color:#9AA198"><b>#F2EFE7 / #9AA198</b><span style="color:#7A3B2E">fail · только декор</span></div>
+  <div class="contrast-cell" style="background:#F2EFE7;color:#33453D"><b>#F2EFE7 / #9AA198</b><span style="color:#7A3B2E">fail · только декор</span><i class="cc-sample" aria-hidden="true" style="background:#F2EFE7;color:#9AA198">Aa</i></div>
 </div>
 <p class="small" style="margin-top:-6px">Контраст проверяется для конкретной пары цветов, а не «на глаз». Для обычного текста — минимум 4.5:1, для крупного — 3:1.</p>
 
@@ -513,12 +513,12 @@ window.COURSE_MODULES = (window.COURSE_MODULES || []).concat([
     <line x1="42" y1="158" x2="500" y2="30" stroke="#9AA198" stroke-width="1" stroke-dasharray="4 4"></line>
     <path d="M42 158 C110 96 170 62 240 50 C330 36 420 30 500 24" fill="none" stroke="#0B6B53" stroke-width="2.6"></path>
     <line x1="210" y1="18" x2="210" y2="158" stroke="#C34F3B" stroke-width="1" stroke-dasharray="3 3"></line>
-    <text x="42" y="178" fill="#78827B" font-size="9">0%</text>
-    <text x="460" y="178" fill="#78827B" font-size="9">100%</text>
-    <text x="214" y="28" fill="#C34F3B" font-size="9">target 30%</text>
-    <text x="350" y="48" fill="#0B6B53" font-size="9">model</text>
-    <text x="405" y="70" fill="#9AA198" font-size="9">random</text>
-    <text x="12" y="92" fill="#78827B" font-size="9" transform="rotate(-90 12 92)">incremental gain</text>
+    <text x="42" y="178" fill="#5E6862" font-size="10">0%</text>
+    <text x="460" y="178" fill="#5E6862" font-size="10">100%</text>
+    <text x="214" y="28" fill="#B0452F" font-size="10">target 30%</text>
+    <text x="350" y="48" fill="#0B6B53" font-size="10">model</text>
+    <text x="405" y="70" fill="#5E6862" font-size="10">random</text>
+    <text x="12" y="92" fill="#5E6862" font-size="10" transform="rotate(-90 12 92)">incremental gain</text>
   </svg>
   <p class="small" style="margin-top:2px">Иллюстративная Qini-кривая: модель выше диагонали на выбранном проценте базы. Смотрите не только площадь, но и <b>policy value</b> выбранного порога: иногда 30% базы дают большую часть эффекта, а остальные — шум и fatigue.</p>
 </div>

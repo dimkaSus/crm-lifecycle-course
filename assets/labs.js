@@ -577,12 +577,12 @@
         for (var m = 0; m < M; m++) {
           var v = data[c][m];
           if (v === null) {
-            html += '<td class="num" style="color:var(--muted-2)">—</td>';
+            html += '<td class="num" style="color:var(--muted)">—</td>';
           } else if (v >= 0) {
             var pct = v * 100;
             var display = mode === "ret" ? F.pct(pct, 0) : F.money(N0 * v * arpu);
-            var a = clamp((pct - 20) / 80, 0.06, 0.86);
-            var color = mode === "ret" ? (pct > 72 ? "#fff" : "#10201B") : (pct > 55 ? "#fff" : "#10201B");
+            var a = pct <= 55 ? 0.06 + clamp((pct - 20) / 35, 0, 1) * 0.60 : 0.86 + clamp((pct - 55) / 45, 0, 1) * 0.10;
+            var color = pct > 55 ? "#fff" : "#10201B";
             html += '<td class="num" data-c="' + c + '" data-m="' + m + '" data-tip="<b>К' + (c + 1) + ' · M' + m + '</b><br>Retention ' + F.pct(pct, 1) + '<br>Revenue ' + F.money(N0 * v * arpu) + '" style="cursor:pointer;background:rgba(11,107,83,' + a.toFixed(2) + ');color:' + color + ';font-variant-numeric:tabular-nums">' + display + '</td>';
           }
         }
@@ -650,7 +650,7 @@
       "New": { color: "#D9F26B", action: "Activate", offer: "First value, onboarding, quick win", channel: "Email + in-app", risk: "Не продавать до ценности." },
       "Need attention": { color: "#E8C97A", action: "Re-engage", offer: "Survey, relevant content, human check-in", channel: "Email + push", risk: "Не спамить." },
       "At risk": { color: "#E09A7E", action: "Retain", offer: "Pause, downgrade, human assist", channel: "Email + call", risk: "Скидка без причины ухода." },
-      "Can't lose": { color: "#C34F3B", action: "Save", offer: "Dedicated support, pause, custom terms", channel: "Human + email", risk: "Высокая цена ошибки." },
+      "Can't lose": { color: "#B0452F", action: "Save", offer: "Dedicated support, pause, custom terms", channel: "Human + email", risk: "Высокая цена ошибки." },
       "Hibernating": { color: "#B9B2A2", action: "Low-cost reactivation", offer: "Content, new feature, one last nudge", channel: "Email", risk: "Sunset после N попыток." },
       "Lost": { color: "#8E8A80", action: "Suppress / sunset", offer: "Ничего или редкий nurture", channel: "—", risk: "Не тратить бюджет." }
     };
@@ -694,7 +694,7 @@
         var share = count / 100000 * 100;
         var revShare = revWeights[r][f2] / totalRevW * 100;
         var bg = segs[seg].color;
-        var darkText = seg === "New" || seg === "Need attention" || seg === "Hibernating";
+        var darkText = seg !== "Champions" && seg !== "Can't lose";
         html += '<button class="rfm-cell" data-r="' + (5 - r) + '" data-fm="' + (f2 + 1) + '" data-seg="' + seg + '" style="background:' + bg + ';color:' + (darkText ? "#10201B" : "#fff") + '" data-tip="<b>' + seg + '</b><br>' + F.num(count) + ' клиентов · ' + F.pct(share, 1) + '<br>Выручка: ' + F.pct(revShare, 1) + '">' +
           '<span class="rn">' + seg + '</span><span class="rv">' + F.pct(share, 0) + '</span></button>';
       }
