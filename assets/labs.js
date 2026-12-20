@@ -1500,6 +1500,179 @@
   }
 
   /* =========================================================
+     DATASET TASKS
+     ========================================================= */
+  function dsNum(v, digits) {
+    return (Math.round(v * Math.pow(10, digits)) / Math.pow(10, digits)).toFixed(digits).replace(".", ",");
+  }
+  function dsParse(raw) {
+    var s = String(raw || "").replace(/\s+/g, "").replace(",", ".");
+    if (!s) return NaN;
+    return Number(s);
+  }
+  function dsMeanCol(rows, idx) {
+    var vals = [];
+    rows.forEach(function (r) { if (r[idx] !== null && r[idx] !== undefined && r[idx] !== "") vals.push(+r[idx]); });
+    if (!vals.length) return 0;
+    return vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
+  }
+  function dsAbTotals(ds) {
+    var t = { cu: 0, cc: 0, tu: 0, tc: 0 };
+    ds.rows.forEach(function (r) { t.cu += +r[1]; t.cc += +r[2]; t.tu += +r[3]; t.tc += +r[4]; });
+    return t;
+  }
+  function dsAbChi2(ds) {
+    var t = dsAbTotals(ds);
+    var n = t.cu + t.tu, exp = n / 2;
+    return (Math.pow(t.cu - exp, 2) + Math.pow(t.tu - exp, 2)) / exp;
+  }
+  function dsAbLift(ds) {
+    var t = dsAbTotals(ds);
+    var pc = t.cc / t.cu, pt = t.tc / t.tu;
+    return (pt - pc) / pc * 100;
+  }
+  function dsRfmStats(ds) {
+    var out = { n: ds.rows.length, hiCount: 0, total: 0, hiRev: 0 };
+    ds.rows.forEach(function (r) {
+      var f = +r[2], m = +r[3];
+      out.total += m;
+      if (f >= 4) { out.hiCount++; out.hiRev += m; }
+    });
+    out.custShare = out.n ? out.hiCount / out.n * 100 : 0;
+    out.revShare = out.total ? out.hiRev / out.total * 100 : 0;
+    return out;
+  }
+
+  var DATASET_TASKS = {
+    cohorts: {
+      datasetKey: "cohorts",
+      kicker: "Лаборатория · учебные данные",
+      title: "Средние по выгрузке когорт",
+      intro: "В выгрузке — удержание по месяцам для 5 когорт, в процентах. Пустая ячейка значит, что месяц ещё не наблюдался. Посчитайте средние арифметические по когортам, где значение есть (без взвешивания). Допуск — ±0,2 п.п.",
+      fields: [
+        { id: "ds-coh-m1", label: "Средний M1, %", tol: 0.2, digits: 1, compute: function (d) { return dsMeanCol(d.rows, 1); }, hint: "M1 наблюдался у всех 5 когорт." },
+        { id: "ds-coh-m3", label: "Средний M3, %", tol: 0.2, digits: 1, compute: function (d) { return dsMeanCol(d.rows, 3); }, hint: "M3 есть только у части когорт — пустые ячейки в среднее не входят." }
+      ],
+      explain: function (d) {
+        var n3 = d.rows.filter(function (r) { return r[3] !== null && r[3] !== undefined; }).length;
+        return "M3 посчитан по " + n3 + " когортам из " + d.rows.length + ": остальные ещё не дожили до третьего месяца. Если включить пустые ячейки как нули или делить на 5, среднее занизится — типичная ошибка чтения треугольника.";
+      }
+    },
+    experiments: {
+      datasetKey: "ab_srm",
+      kicker: "Лаборатория · учебные данные",
+      title: "A/B-выгрузка с SRM",
+      intro: "В файле — 14 дней A/B-теста: пользователи и конверсии по вариантам. Рандомизация планировалась 50/50. Посчитайте χ² для проверки SRM по числу пользователей и относительный lift конверсии treatment к control. Допуск: ±0,3 для χ², ±0,5 п.п. для lift.",
+      fields: [
+        { id: "ds-ab-chi", label: "χ² SRM (пользователи)", tol: 0.3, digits: 2, compute: dsAbChi2, hint: "Ожидание для каждого варианта — половина всех пользователей; χ² = Σ (наблюдение − ожидание)² / ожидание." },
+        { id: "ds-ab-lift", label: "Относительный lift, %", tol: 0.5, digits: 1, compute: dsAbLift, hint: "Сначала сложите пользователей и конверсии по дням, потом считайте ставки." }
+      ],
+      explain: function (d) {
+        var t = dsAbTotals(d);
+        var chi2 = dsAbChi2(d);
+        var p = 1 - erf(Math.sqrt(chi2 / 2));
+        var lift = dsAbLift(d);
+        return "Пользователей: " + F.num(t.cu, 0) + " в контроле и " + F.num(t.tu, 0) + " в treatment (" + dsNum(t.cu / (t.cu + t.tu) * 100, 1) + "% / " + dsNum(t.tu / (t.cu + t.tu) * 100, 1) + "%). χ² = " + dsNum(chi2, 2) + ", p ≈ " + dsNum(p, 3) + " < 0,05 — это SRM: тест сломан на этапе рандомизации. Lift " + dsNum(lift, 1) + "% читать нельзя: часть разницы может быть артефактом дисбаланса. Действие — найти причину SRM и перезапустить, а не масштабировать победителя.";
+      }
+    },
+    rfm: {
+      datasetKey: "rfm",
+      kicker: "Лаборатория · учебные данные",
+      title: "RFM-выгрузка: концентрация выручки",
+      intro: "В файле — 20 клиентов с давностью визита, числом заказов и выручкой. Посчитайте, какую долю составляет группа с frequency ≥ 4: по числу клиентов и по выручке. Допуск ±0,5 п.п.",
+      fields: [
+        { id: "ds-rfm-cust", label: "Доля клиентов с frequency ≥ 4, %", tol: 0.5, digits: 1, compute: function (d) { return dsRfmStats(d).custShare; }, hint: "Знаменатель — все 20 клиентов." },
+        { id: "ds-rfm-rev", label: "Доля выручки с frequency ≥ 4, %", tol: 0.5, digits: 1, compute: function (d) { return dsRfmStats(d).revShare; }, hint: "Знаменатель — сумма monetary по всем 20 клиентам." }
+      ],
+      explain: function (d) {
+        var s = dsRfmStats(d);
+        return "Клиентов с frequency ≥ 4: " + s.hiCount + " из " + s.n + " (" + dsNum(s.custShare, 1) + "%), их выручка — " + dsNum(s.revShare, 1) + "% от " + F.num(s.total, 0) + " ₽. Порог ≥ 4 взят как пример: в реальной работе границу задаёт распределение и экономика удержания.";
+      }
+    }
+  };
+
+  function renderDatasetTable(ds) {
+    var html = '<div class="table-wrap ds-table-wrap"><table class="ds-table"><thead><tr>' +
+      ds.columns.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join("") + '</tr></thead><tbody>';
+    ds.rows.forEach(function (r) {
+      html += '<tr>' + r.map(function (v, i) {
+        return '<td' + (i === 0 ? "" : ' class="num"') + '>' + (v === null || v === undefined ? "—" : esc(String(v))) + '</td>';
+      }).join("") + '</tr>';
+    });
+    return html + '</tbody></table></div>';
+  }
+
+  function appendDatasetTask(host, cfg) {
+    var dsAll = window.COURSE_DATASETS || {};
+    var ds = dsAll[cfg.datasetKey];
+    if (!ds) return;
+    var wrap = document.createElement("div");
+    wrap.className = "lab ds-lab";
+    wrap.setAttribute("data-ds", cfg.datasetKey);
+    wrap.innerHTML =
+      '<div class="lab-head">' +
+        '<div class="lab-ico">D</div>' +
+        '<div><div class="k">' + esc(cfg.kicker) + '</div><h3>' + esc(cfg.title) + '</h3><p>' + esc(ds.description) + '</p></div>' +
+      '</div>' +
+      '<div class="lab-body">' +
+        '<p class="ds-intro">' + esc(cfg.intro) + '</p>' +
+        renderDatasetTable(ds) +
+        '<div class="ds-actions"><a class="btn btn-line btn-sm" href="data/' + cfg.datasetKey + '.csv" download>Скачать CSV</a>' +
+          '<span class="ds-note">Те же строки лежат в файле; эталон считается из данных, а не задан числом.</span></div>' +
+        '<div class="ds-fields">' +
+          cfg.fields.map(function (f) {
+            return '<div class="field"><label for="' + f.id + '">' + esc(f.label) + ' <span class="ds-tol">±' + dsNum(f.tol, 1) + '</span></label>' +
+              '<input id="' + f.id + '" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"></div>';
+          }).join("") +
+        '</div>' +
+        '<div class="ds-row"><button class="btn btn-dark btn-sm" type="button" data-ds-check>Проверить</button>' +
+          '<span class="ds-hint">Введите ответ с запятой или точкой.</span></div>' +
+        '<div class="ds-result" aria-live="polite"></div>' +
+      '</div>';
+    host.appendChild(wrap);
+
+    var checkBtn = qs("[data-ds-check]", wrap);
+    var resultBox = qs(".ds-result", wrap);
+
+    function check() {
+      var lines = [];
+      var allOk = true;
+      cfg.fields.forEach(function (f) {
+        var input = qs("#" + f.id, wrap);
+        var val = dsParse(input.value);
+        var ref = f.compute(ds);
+        var row;
+        if (!isFinite(val)) {
+          allOk = false;
+          row = '<div class="ds-line"><b class="ds-no">Нужно число:</b> ' + esc(f.label) + '</div>';
+          input.setAttribute("aria-invalid", "true");
+        } else if (Math.abs(val - ref) <= f.tol + 1e-9) {
+          row = '<div class="ds-line"><b class="ds-ok">Верно:</b> ' + esc(f.label) + ' = ' + dsNum(ref, f.digits) + '</div>';
+          input.removeAttribute("aria-invalid");
+        } else {
+          allOk = false;
+          row = '<div class="ds-line"><b class="ds-no">Не совпало:</b> ' + esc(f.label) + '. ' + esc(f.hint) + '</div>';
+          input.setAttribute("aria-invalid", "true");
+        }
+        lines.push(row);
+      });
+      var html = lines.join("");
+      if (allOk) html += '<div class="ds-explain"><b>Разбор.</b> ' + esc(cfg.explain(ds)) + '</div>';
+      resultBox.innerHTML = html;
+      resultBox.classList.toggle("solved", allOk);
+    }
+
+    checkBtn.addEventListener("click", check);
+    qsa("input", wrap).forEach(function (inp) {
+      inp.addEventListener("input", function () {
+        if (resultBox.innerHTML) { resultBox.innerHTML = ""; resultBox.classList.remove("solved"); }
+        inp.removeAttribute("aria-invalid");
+      });
+      inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); check(); } });
+    });
+  }
+
+  /* =========================================================
      DISPATCH
      ========================================================= */
   var map = {
@@ -1529,6 +1702,10 @@
         catch (e) {
           console.error("Lab error:", name, e);
           host.innerHTML = '<div class="lab"><div class="lab-body"><b>Не удалось загрузить лабораторию.</b><br><span style="font-size:11px;color:var(--muted)">' + esc(e.message) + '</span></div></div>';
+        }
+        if (DATASET_TASKS[name] && host.querySelector(".lab")) {
+          try { appendDatasetTask(host, DATASET_TASKS[name]); }
+          catch (e) { console.error("Dataset task error:", name, e); }
         }
       }
     }
