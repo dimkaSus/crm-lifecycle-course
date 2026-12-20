@@ -1,7 +1,7 @@
 /* Glossary, exam, templates, role data */
 window.COURSE_GLOSSARY = [
   { term: "Retention", cat: "Метрики", def: "Доля клиентов, остающихся активными/платящими через определённое время. Всегда уточняйте: logo или revenue, gross или net, cohort или period." },
-  { term: "NCR", cat: "Метрики", def: "Омоним: Net Churn Rate — (churn − returned) / база; Net Customer Retention — (база − churn + returned) / база. В отчётности Novakid чаще означает net churn. Фиксируйте знак." },
+  { term: "NCR", cat: "Метрики", def: "Омоним: Net Churn Rate — (churn − returned) / база; Net Customer Retention — (база − churn + returned) / база. В отчётности части компаний означает net churn rate. Фиксируйте знак и базу." },
   { term: "NRR", cat: "Метрики", def: "Net Revenue Retention: (начальный MRR − churn − contraction + expansion) / начальный MRR. Показывает, сколько выручки сохранилось и выросло внутри базы." },
   { term: "GRR", cat: "Метрики", def: "Gross Revenue Retention: retention выручки без учёта expansion. Верхняя граница — 100%; чувствительна к downgrade и churn." },
   { term: "ARPU", cat: "Метрики", def: "Average Revenue Per User: выручка / средняя база. Требует определения выручки, базы, валюты и исключений." },

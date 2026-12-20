@@ -100,7 +100,7 @@ crm-lifecycle-course/
 
 ## Методические допущения
 
-- **NCR** — омоним. В курсе явно разведены **net churn rate** `(churn − returned) / base` и **net customer retention** `(base − churn + returned) / base`. В контексте Novakid используется первый вариант; это указано в модуле.
+- **NCR** — омоним. В курсе явно разведены **net churn rate** `(churn − returned) / base` и **net customer retention** `(base − churn + returned) / base`. В части компаний используется первый вариант; это указано в модуле.
 - **Return rate** — тоже омоним: реактивация, refund и товарный возврат считаются по-разному.
 - **ARPU** — всегда требует определения выручки, базы, валюты и исключений; ARPU и ARPPU не смешиваются.
 - **LTV** — дисконтированная contribution margin, а не выручка. Формула `ARPU / churn` — только грубая прикидка.
