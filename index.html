@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="light">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230D1B16'/%3E%3Crect x='14' y='14' width='16' height='16' rx='4' fill='%23D9F26B'/%3E%3Crect x='34' y='34' width='16' height='16' rx='4' fill='%232E9E7E'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/styles.css?v=80">
+<link rel="stylesheet" href="assets/styles.css?v=81">
 </head>
 <body>
 <div class="app" id="app">
@@ -28,10 +28,12 @@
 
     <div class="sidebar-scroll">
       <div class="side-search">
-        <label class="sr" for="navSearch">Поиск по модулям</label>
-        <input id="navSearch" type="search" placeholder="Поиск: NCR, uplift, WhatsApp…" autocomplete="off">
+        <label class="sr" for="navSearch">Поиск по содержанию курса</label>
+        <input id="navSearch" type="search" placeholder="Поиск по всему курсу: SRM, churn…" autocomplete="off" aria-controls="searchResults">
       </div>
+      <div id="searchResults" class="sres" hidden></div>
 
+      <div id="navBody">
       <div class="nav-label">Курс <span id="navModuleCount">14 модулей</span></div>
       <nav id="moduleNav" aria-label="Модули"></nav>
 
@@ -40,6 +42,7 @@
       <a class="nav-link" href="#/exam" data-link><span class="n">E</span><span class="t">Финальный экзамен <span id="examNavCount">· 28</span></span></a>
       <a class="nav-link" href="#/templates" data-link><span class="n">T</span><span class="t">Шаблоны и чек-листы</span></a>
       <a class="nav-link" href="#/glossary" data-link><span class="n">G</span><span class="t">Глоссарий</span></a>
+      </div>
     </div>
 
     <div class="side-foot"><span>v1.0 · дек 2026</span><a href="#/overview" data-link>О курсе</a></div>
@@ -76,13 +79,13 @@
   </div>
 </noscript>
 
-<script src="assets/modules-01-03.js?v=80"></script>
-<script src="assets/modules-04-06.js?v=80"></script>
-<script src="assets/modules-07-10.js?v=80"></script>
-<script src="assets/modules-11-14.js?v=80"></script>
-<script src="assets/extras.js?v=80"></script>
-<script src="assets/charts.js?v=80"></script>
-<script src="assets/labs.js?v=80"></script>
-<script src="assets/app.js?v=80"></script>
+<script src="assets/modules-01-03.js?v=81"></script>
+<script src="assets/modules-04-06.js?v=81"></script>
+<script src="assets/modules-07-10.js?v=81"></script>
+<script src="assets/modules-11-14.js?v=81"></script>
+<script src="assets/extras.js?v=81"></script>
+<script src="assets/charts.js?v=81"></script>
+<script src="assets/labs.js?v=81"></script>
+<script src="assets/app.js?v=81"></script>
 </body>
 </html>
