@@ -89,6 +89,8 @@
   var glossaryPreset = "";
   var tocSpy = null;
   var SEARCH = [];
+  var HEADING_CACHE = {};
+  var reviewFlow = null;
 
   function load() {
     var base = { completed: {}, quiz: {}, examBest: 0 };
@@ -321,6 +323,15 @@
     }).filter(function (h) { return h.id && h.text; });
   }
 
+  function anchorsOf(m) {
+    if (!HEADING_CACHE[m.id]) {
+      var map = {};
+      moduleHeadings(m).forEach(function (h) { map[h.id] = h.text; });
+      HEADING_CACHE[m.id] = map;
+    }
+    return HEADING_CACHE[m.id];
+  }
+
   function tocLinks(m, hs) {
     return hs.map(function (h, i) {
       return '<a class="toc-link" href="#/module/' + m.id + '/' + encodeURIComponent(h.id) + '" data-toc-link="' + esc(h.id) + '">' +
@@ -335,7 +346,35 @@
     var hs = moduleHeadings(m);
     var hasToc = hs.length >= 2;
     var links = hasToc ? tocLinks(m, hs) : "";
+    var reviewBar = "";
+    if (reviewFlow && reviewFlow.items && reviewFlow.items.length) {
+      var curRoute = parseRoute();
+      var curAnchor = (curRoute.name === "module" && curRoute.id === m.id) ? (curRoute.anchor || "") : "";
+      var rIdx = -1;
+      if (curAnchor) {
+        for (var ri = 0; ri < reviewFlow.items.length; ri++) {
+          if (reviewFlow.items[ri].href === "#/module/" + m.id + "/" + encodeURIComponent(curAnchor)) { rIdx = ri; break; }
+        }
+      } else {
+        for (var rj = 0; rj < reviewFlow.items.length; rj++) {
+          if (reviewFlow.items[rj].href.indexOf("#/module/" + m.id + "/") === 0) { rIdx = rj; break; }
+        }
+      }
+      if (rIdx >= 0) {
+        var rItem = reviewFlow.items[rIdx];
+        var rNext = reviewFlow.items[rIdx + 1];
+        reviewBar =
+          '<div class="review-bar">' +
+            '<div class="rb-txt"><span>Повтор слабых тем · ' + (rIdx + 1) + ' из ' + reviewFlow.items.length + '</span><b>' + esc(rItem.label) + '</b></div>' +
+            '<div class="rb-actions">' +
+              (rNext ? '<a class="btn btn-dark btn-sm" href="' + rNext.href + '" data-link>Следующая тема →</a>' : '<span class="chip em">Последняя тема</span>') +
+              '<button class="btn btn-line btn-sm" id="reviewStop">Завершить повтор</button>' +
+            '</div>' +
+          '</div>';
+      }
+    }
     view.innerHTML =
+      reviewBar +
       '<section class="mod-hero">' +
         '<div class="ghost">' + m.num + '</div>' +
         '<div class="eyebrow">Модуль ' + m.num + ' · ' + esc(m.level) + '</div>' +
@@ -352,7 +391,7 @@
         '<button class="btn btn-dark btn-sm" data-complete="' + m.id + '">' + (state.completed[m.id] ? "Снять отметку" : "Отметить пройденным") + '</button>' +
         '<button class="btn btn-line btn-sm" data-print>Печать / PDF</button>' +
       '</div>' +
-      '<div class="mod-layout' + (hasToc ? " with-toc" : "") + '">' +
+      '<div class="mod-layout' + (hasToc ? " with-toc" : "") + (reviewBar ? " has-review" : "") + '">' +
         '<div class="mod-main">' +
           (hasToc ? '<details class="toc-mobile"><summary>Содержание · ' + hs.length + ' разделов</summary><nav class="toc-list" aria-label="Содержание модуля">' + links + '</nav></details>' : '') +
           '<div class="takeaways"><div class="k">Главное в модуле</div><ol>' +
@@ -379,6 +418,11 @@
         try { history.replaceState(null, "", "#/module/" + m.id + "/" + encodeURIComponent(anchor)); } catch (err) {}
       });
     });
+    var rStop = qs("#reviewStop", view);
+    if (rStop) rStop.addEventListener("click", function () {
+      reviewFlow = null;
+      render();
+    });
     qsa("[data-complete]", view).forEach(function (b) {
       b.addEventListener("click", function () {
         toggleComplete(m.id);
@@ -403,7 +447,9 @@
   function scrollToAnchor(anchor, smooth) {
     var el = document.getElementById(anchor);
     if (!el) return false;
-    var top = Math.max(0, el.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - 68);
+    var barEl = document.querySelector(".review-bar");
+    var offset = 68 + (barEl ? barEl.offsetHeight + 10 : 0);
+    var top = Math.max(0, el.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop || 0) - offset);
     var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion:reduce)").matches;
     if (smooth && !reduce) { window.scrollTo({ top: top, behavior: "smooth" }); return true; }
     var root = document.documentElement;
@@ -688,28 +734,90 @@
     });
   }
 
+  function examTopic(q) {
+    var m = q.module && byId[q.module];
+    if (!m) return null;
+    var anchors = anchorsOf(m);
+    var section = q.anchor && anchors[q.anchor] ? anchors[q.anchor] : "";
+    return {
+      href: "#/module/" + m.id + (q.anchor ? "/" + encodeURIComponent(q.anchor) : ""),
+      module: m,
+      section: section,
+      label: m.num + " · " + m.short + (section ? " · " + section : "")
+    };
+  }
+
+  function validateExamLinks() {
+    EXAM.forEach(function (q, i) {
+      if (!q.module || !byId[q.module]) {
+        console.warn("[exam] вопрос " + (i + 1) + ": модуль не найден — " + q.module);
+        return;
+      }
+      if (q.anchor && !anchorsOf(byId[q.module])[q.anchor]) {
+        console.warn("[exam] вопрос " + (i + 1) + ": якорь не найден — " + q.module + "/" + q.anchor);
+      }
+    });
+  }
+
   function renderExamResult(view) {
     var p = Math.round((exam.score / EXAM.length) * 100);
     var msg = p >= 90 ? "Уровень lead: вы держите систему целиком." : p >= 70 ? "Уровень senior: база есть, точечные пробелы видны в разборе." : "Вернитесь к модулям с ошибками — это не провал, а карта.";
+    var weak = [], seen = {};
+    EXAM.forEach(function (q, i) {
+      if (exam.answers[i] === q.answer) return;
+      var t = examTopic(q);
+      var key = t ? t.href : "q" + i;
+      if (!seen[key]) { seen[key] = 1; weak.push({ q: q, t: t }); }
+    });
+    var weakHtml = "";
+    if (weak.length) {
+      weakHtml =
+        '<div class="exam-weak">' +
+          '<div class="k">Что перечитать · ' + weak.length + (weak.length === 1 ? " тема" : (weak.length < 5 ? " темы" : " тем")) + '</div>' +
+          '<div class="weak-list">' +
+            weak.map(function (w) {
+              if (!w.t) return "";
+              return '<a class="weak-item" href="' + w.t.href + '" data-link>' +
+                '<b>' + w.t.module.num + ' · ' + esc(w.t.module.short) + '</b>' +
+                '<span>' + esc(w.t.section || w.t.module.title) + '</span></a>';
+            }).join("") +
+          '</div>' +
+          (weak[0].t ? '<a class="btn btn-primary btn-sm" id="examReviewStart" href="' + weak[0].t.href + '" data-link>Повторить слабые темы →</a>' : '') +
+        '</div>';
+    }
     view.innerHTML =
       '<div class="exam-shell">' +
         '<div class="exam-card">' +
           '<div class="exam-result"><div class="score">' + exam.score + '<small>/' + EXAM.length + '</small></div><h2>' + p + '%</h2><p>' + msg + '</p></div>' +
+          weakHtml +
           '<div class="exam-nav" style="justify-content:center">' +
             '<button class="btn btn-dark" id="examAgain">Пройти заново</button>' +
             '<a class="btn btn-line" href="#/overview" data-link>К обзору</a>' +
           '</div>' +
           '<div class="exam-review">' + EXAM.map(function (q, i) {
             var ok = exam.answers[i] === q.answer;
+            var t = (!ok && q.module) ? examTopic(q) : null;
             return '<div class="r"><b class="' + (ok ? "ok" : "no") + '">' + (i + 1) + '. ' + (ok ? "Верно" : "Ошибка") + ' — ' + esc(q.q) + '</b>' +
               'Ваш ответ: ' + (exam.answers[i] !== undefined ? esc(q.options[exam.answers[i]]) : "—") + '<br>' +
               (ok ? "" : 'Правильно: <b>' + esc(q.options[q.answer]) + '</b><br>') +
-              '<span style="color:var(--muted)">' + esc(q.explanation) + '</span></div>';
+              (t ? '<a class="review-link" href="' + t.href + '" data-link>→ Модуль ' + t.module.num + ' · ' + esc(t.module.short) + (t.section ? ', раздел «' + esc(t.section) + '»' : '') + '</a><br>' : '') +
+              '<span class="rev-expl">' + esc(q.explanation) + '</span></div>';
           }).join("") + '</div>' +
         '</div>' +
       '</div>';
+    var rStart = qs("#examReviewStart");
+    if (rStart) {
+      rStart.addEventListener("click", function () {
+        var items = [];
+        weak.forEach(function (w) {
+          if (w.t) items.push({ href: w.t.href, label: w.t.label });
+        });
+        reviewFlow = items.length ? { items: items } : null;
+      });
+    }
     qs("#examAgain").addEventListener("click", function () {
       exam = { active: true, index: 0, answers: {}, submitted: false, score: 0 };
+      reviewFlow = null;
       renderExamQuestion(qs("#view"));
     });
   }
@@ -923,6 +1031,7 @@
   function init() {
     buildNav();
     buildSearchIndex();
+    validateExamLinks();
     updateProgressUI();
 
     document.addEventListener("click", function (e) {
