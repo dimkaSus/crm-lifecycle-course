@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Проверка внешних ссылок из README, контента модулей, интерфейса и шаблонов.
-// Падает при 404/410 и сетевых ошибках; 403/429 считает предупреждением (WAF/лимиты).
+// Падает при 404/410/5xx и сетевых ошибках; 403/429 и бот-защита известных сайтов — предупреждение.
 import { readFileSync, readdirSync } from "node:fs";
 
 const files = ["README.md", ".github/ISSUE_TEMPLATE/config.yml"];
@@ -29,8 +29,10 @@ console.log(`Найдено внешних ссылок: ${urls.length}`);
 const UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 crm-course-link-check";
 const failures = [];
 const warnings = [];
-// Сайты, которые отдают ботам 400/403 даже на валидные страницы: предупреждаем, не валим сборку.
-const BOT_PROTECTED = [/^https?:\/\/(www\.)?w3\.org\//, /^https?:\/\/(business\.)?whatsapp\.com\//];
+// Сайты, которые отдают роботам 400/403/404 даже на валидные страницы (бот-защита, гео-фильтр):
+// предупреждаем, не валим сборку. FTC с IP GitHub-раннеров отвечает 404, хотя страницы живые.
+const BOT_PROTECTED = [/^https?:\/\/(www\.)?w3\.org\//, /^https?:\/\/(business\.)?whatsapp\.com\//, /^https?:\/\/(www\.)?ftc\.gov\//];
+const BOT_PROTECTED_STATUSES = new Set([400, 403, 404, 429]);
 
 async function probe(url) {
   let lastErr = "";
@@ -52,7 +54,7 @@ async function probe(url) {
         clearTimeout(timer2);
         clearTimeout(timer);
         if (res2.status === 403 || res2.status === 429) return { status: res2.status, warn: true };
-        if (res2.status === 400 && BOT_PROTECTED.some((re) => re.test(url))) return { status: res2.status, warn: true };
+        if (BOT_PROTECTED_STATUSES.has(res2.status) && BOT_PROTECTED.some((re) => re.test(url))) return { status: res2.status, warn: true };
         if (res2.status >= 400) return { status: res2.status };
         return { status: res2.status };
       }
@@ -76,7 +78,7 @@ async function worker() {
     if (r.error) {
       failures.push(`✗ ${url} — ${r.error} (${where})`);
     } else if (r.warn) {
-      warnings.push(`⚠ ${url} — HTTP ${r.status} (бот-защита или лимит; проверить вручную)`);
+      warnings.push(`⚠ ${url} — HTTP ${r.status} (бот-защита, гео-фильтр или лимит; проверить вручную)`);
     } else if (r.status >= 400) {
       failures.push(`✗ ${url} — HTTP ${r.status} (${where})`);
     } else {
@@ -87,7 +89,7 @@ async function worker() {
 await Promise.all(Array.from({ length: 4 }, worker));
 
 for (const w of warnings) console.warn(w);
-if (warnings.length) console.warn(`Предупреждений (403/429): ${warnings.length} — не считаются ошибкой.`);
+if (warnings.length) console.warn(`Предупреждений (бот-защита/403/429): ${warnings.length} — не считаются ошибкой.`);
 if (failures.length) {
   for (const f of failures) console.error(f);
   console.error(`Битых ссылок: ${failures.length}`);
