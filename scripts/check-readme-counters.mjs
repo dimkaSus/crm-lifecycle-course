@@ -10,13 +10,48 @@ const readme = readFileSync(readmePath, "utf8");
 // --- код: модули, глоссарий, экзамен, шаблоны ---
 const sandbox = { window: {} };
 vm.createContext(sandbox);
-for (const f of ["assets/modules-01-03.js", "assets/modules-04-06.js", "assets/modules-07-10.js", "assets/modules-11-14.js", "assets/extras.js"]) {
+for (const f of ["assets/modules-01-03.js", "assets/modules-04-06.js", "assets/modules-07-10.js", "assets/modules-11-14.js", "assets/extras.js", "assets/content.en.js"]) {
   vm.runInContext(readFileSync(f, "utf8"), sandbox, { filename: f });
 }
 const modules = sandbox.window.COURSE_MODULES || [];
 const glossary = sandbox.window.COURSE_GLOSSARY || [];
 const examBank = sandbox.window.COURSE_EXAM || [];
 const templates = sandbox.window.COURSE_TEMPLATES || [];
+const contentEn = (sandbox.window.COURSE_CONTENT_EN && sandbox.window.COURSE_CONTENT_EN.modules) || {};
+
+// --- English content layer: count translated modules and validate their structure ---
+const h2ids = (html) => [...String(html || "").matchAll(/<h2[^>]*id="([^"]+)"/g)].map((m) => m[1]);
+const enProblems = [];
+let enCount = 0;
+for (const [id, en] of Object.entries(contentEn)) {
+  const base = modules.find((m) => m.id === id);
+  if (!base) { enProblems.push(`content.en.js: неизвестный модуль ${id}`); continue; }
+  if (!en.short || !en.title || !en.lead) enProblems.push(`${id}: в EN-слое нет short/title/lead`);
+  if (!en.content || String(en.content).length < 500) continue;
+  enCount++;
+  if (!Array.isArray(en.takeaways) || en.takeaways.length !== base.takeaways.length) enProblems.push(`${id}: takeaways EN (${(en.takeaways || []).length}) не совпадают с RU (${base.takeaways.length})`);
+  if (!Array.isArray(en.quiz) || en.quiz.length !== base.quiz.length) {
+    enProblems.push(`${id}: вопросов квиза EN ${(en.quiz || []).length}, в RU ${base.quiz.length}`);
+  } else {
+    en.quiz.forEach((q, i) => {
+      if (!Array.isArray(q.options) || q.options.length !== base.quiz[i].options.length) enProblems.push(`${id}: вопрос ${i + 1} — другое число вариантов`);
+      if (!(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length)) enProblems.push(`${id}: вопрос ${i + 1} — некорректный answer`);
+      if (!q.explanation || q.explanation.length < 20) enProblems.push(`${id}: вопрос ${i + 1} — нет разбора`);
+      if (!q.q || q.q.length < 10) enProblems.push(`${id}: вопрос ${i + 1} — пустая формулировка`);
+    });
+  }
+  const labsRu = (String(base.content).match(/data-lab=/g) || []).length;
+  const labsEn = (String(en.content).match(/data-lab=/g) || []).length;
+  if (labsRu !== labsEn) enProblems.push(`${id}: лабораторий в EN ${labsEn}, в RU ${labsRu}`);
+  const idsRu = new Set([...h2ids(base.content), ...h2ids(base.caseHtml)]);
+  const idsEn = new Set([...h2ids(en.content), ...h2ids(en.caseHtml)]);
+  for (const x of idsRu) if (!idsEn.has(x)) enProblems.push(`${id}: в EN потерян якорь #${x}`);
+}
+if (enProblems.length) {
+  console.error("Проблемы EN-слоя контента:");
+  for (const e of enProblems) console.error(" - " + e);
+  process.exit(1);
+}
 
 const appJs = readFileSync("assets/app.js", "utf8");
 const labsJs = readFileSync("assets/labs.js", "utf8");
@@ -43,6 +78,7 @@ const actual = {
   examPass: passNeed,
   terms: glossary.length,
   templates: templates.length,
+  enTranslated: enCount,
 };
 console.log("Код:", JSON.stringify(actual));
 
@@ -70,6 +106,7 @@ check("Экзамен: порог", /порог 70% \((\d+) из (\d+)\)/, [actu
 check("Глоссарий", /Глоссарий\*\* — (\d+) терминов/, [actual.terms]);
 check("Сводка проверок", /все (\d+) модулей и (\d+) лабораторий монтируются/, [actual.modules, actual.labs]);
 check("Строчка о лабораториях в структуре", /labs\.js\s+# (\d+) интерактивных лабораторий/, [actual.labs]);
+check("EN-перевод модулей", /Полностью переведено модулей: (\d+) из (\d+)/, [actual.enTranslated, actual.modules]);
 
 // список лабораторий в README: количество нумерованных пунктов в разделе
 const labsSection = (readme.match(/## Интерактивные лаборатории([\s\S]*?)\n## /) || [])[1] || "";
