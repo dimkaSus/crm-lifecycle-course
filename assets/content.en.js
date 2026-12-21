@@ -947,7 +947,106 @@ window.COURSE_CONTENT_EN = {
     "behavioral": {
       "short": "Behavioral",
       "title": "Behavioral Science: decision architecture",
-      "lead": "Customers do not optimise LTV. They pick the easiest action in the moment. We look at how to design behaviour without sliding into manipulation."
+      "lead": "Customers do not optimise LTV. They pick the easiest action in the moment. We look at how to design behaviour without sliding into manipulation.",
+      "takeaways": [
+        "The gap between intention and action is normal; knowing is not doing.",
+        "B=MAP and COM-B are more useful than a 'list of biases': barrier first, lever second.",
+        "Friction is a design variable: remove it on the path to value, but do not turn cancellation into a quest.",
+        "Biases work only in context; transferring a technique from one market to another without a test is not allowed.",
+        "Ethical test: transparent, reversible, does not contradict the customer's interests."
+      ],
+      "content": "<p class=\"lead\">Behavioral science in CRM is not a collection of \"triggers\" but a way to understand why a person does not do what they declare. Usually the barrier is not motivation but ability and a timely prompt.</p>\n\n<h2 id=\"gap\">Why a customer does not do what they say</h2>\n<p>In research, customers overstate their willingness to buy, exercise, renew a subscription and use new features. This is not a lie: intention is formed in one context, action in another. In CRM it shows up as \"said it matters but did not open the email\" and \"clicked but did not complete payment\".</p>\n<div class=\"callout note\"><div class=\"cl\">Rule</div><p>Look at <b>revealed preference</b> — what people actually do, not only what they choose in a survey. A survey explains the reason, behaviour shows the constraint.</p></div>\n\n<h2 id=\"models\">Three models more useful than a list of biases</h2>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Model</th><th>Formula / idea</th><th>What it gives CRM</th><th>Limitation</th></tr></thead>\n<tbody>\n<tr><td><b>Fogg B=MAP</b></td><td>Behavior = Motivation &times; Ability &times; Prompt</td><td>If the behaviour does not happen, check all three components, not only motivation</td><td>Does not explain social and structural barriers</td></tr>\n<tr><td><b>COM-B</b></td><td>Capability, Opportunity, Motivation → Behavior</td><td>Helps find barriers: knowledge, access, environment, habit</td><td>Requires qualitative data, not only analytics</td></tr>\n<tr><td><b>EAST</b></td><td>Easy, Attractive, Social, Timely</td><td>A quick checklist for communication and forms</td><td>Can turn into superficial \"improvements\"</td></tr>\n</tbody></table></div>\n<p>Start from the <b>barrier</b>, not from the technique. \"Let's add social proof\" is not a hypothesis until it is clear what exactly stops the customer: distrust, unclear price, fear of error or simply no time.</p>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Symptom</th><th>Likely barrier</th><th>What to check</th><th>Intervention</th></tr></thead>\n<tbody>\n<tr><td>Agrees but does not buy</td><td>Ability or Prompt</td><td>How many steps, when the reminder</td><td>Simplify the path, give a trigger at the moment of decision</td></tr>\n<tr><td>Opens but does not click</td><td>Clarity or Trust</td><td>Is the next step clear, is there proof</td><td>Message match, proof next to the CTA</td></tr>\n<tr><td>Starts a form and abandons</td><td>Friction</td><td>Fields, errors, speed, mobile input</td><td>Cut, prefill, fix errors</td></tr>\n<tr><td>Renews but does not use</td><td>Value / Habit</td><td>Did they reach the first result</td><td>Onboarding, habit, reminder of value</td></tr>\n<tr><td>Cancels at the end of the period</td><td>Price / Value / Alternative</td><td>Reason, alternative, usage</td><td>Pause, downgrade, human assist, not only a discount</td></tr>\n</tbody></table></div>\n\n<h2 id=\"biases\">Biases as levers — with an ethical boundary</h2>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Principle</th><th>How it shows</th><th>Example in CRM</th><th>Ethical boundary</th></tr></thead>\n<tbody>\n<tr><td><b>Default effect</b></td><td>People tend to keep the preset option</td><td>Pre-selected annual plan, auto-renewal, notification channel</td><td>The default must benefit the customer and be easy to reverse</td></tr>\n<tr><td><b>Loss aversion</b></td><td>Loss feels stronger than an equivalent gain</td><td>\"You will lose your saved progress\", \"2 days left\"</td><td>Only a real loss, not an invented deadline</td></tr>\n<tr><td><b>Social proof</b></td><td>Others' decisions reduce uncertainty</td><td>\"12,000 customers renewed\", reviews next to the CTA</td><td>Data must be true and verifiable</td></tr>\n<tr><td><b>Anchoring</b></td><td>The first number sets the scale</td><td>Showing annual next to monthly, premium next to basic</td><td>The anchor must not hide the real price</td></tr>\n<tr><td><b>Scarcity</b></td><td>Limited availability raises value</td><td>\"3 seats left\", bonus limit</td><td>The scarcity must be real</td></tr>\n<tr><td><b>Reciprocity</b></td><td>Having received value, a person wants to give back</td><td>A free guide, a useful report, a demo</td><td>No hidden obligation</td></tr>\n<tr><td><b>Commitment</b></td><td>A small action raises the chance of the next</td><td>A micro-step in onboarding, choosing a goal</td><td>Do not turn it into a coercion funnel</td></tr>\n<tr><td><b>Choice overload</b></td><td>Too many options increase refusal</td><td>Three plans instead of seven, one CTA</td><td>Do not hide important alternatives</td></tr>\n</tbody></table></div>\n<div class=\"callout trap\"><div class=\"cl\">Trap</div><p>A bias is not a \"lift conversion\" button. The same technique can work in one segment and irritate in another. Without a segment, context and guardrails this is not behavioral science but random growth.</p></div>\n\n<h2 id=\"friction\">Friction: where to speed up, where to slow down</h2>\n<p>Friction is any effort a person has to make: steps, fields, waiting, uncertainty, switching channels. On the path to value it should be removed. For risky actions — for example, deleting an account, a large purchase, cancelling a subscription — a transparent confirmation is appropriate, but it must not turn into an obstacle.</p>\n<ul>\n<li><b>Purchase:</b> fewer steps, prefill, clear price, one CTA, working payment.</li>\n<li><b>Onboarding:</b> one first result, not a tour of all features.</li>\n<li><b>Cancellation:</b> easy to find, understand the consequences, choose an alternative (pause/downgrade), but not get \"stuck\".</li>\n<li><b>Channel switch:</b> do not force a phone call if it can be solved in two clicks.</li>\n</ul>\n\n<h3>Friction × Pressure: where you are</h3>\n<p>Horizontal — how much effort the path requires; vertical — how much pressure you add. Good design aims for the bottom-left corner: easy, transparent, no pressure.</p>\n<div class=\"matrix2\">\n  <div class=\"m2q q1\"><div class=\"k\">Low friction · low pressure</div><b>Help</b><p>Clear, easy, no coercion. The customer makes a decision they will not regret.</p><span class=\"tag em\">Goal</span></div>\n  <div class=\"m2q q2\"><div class=\"k\">Low friction · high pressure</div><b>Manipulation</b><p>Easy to click, but the choice is imposed: preselected options, hidden terms, false urgency.</p><span class=\"tag coral\">Risk</span></div>\n  <div class=\"m2q q3\"><div class=\"k\">High friction · low pressure</div><b>Hard</b><p>Good intentions, bad UX: a long form, unclear price, complicated cancellation.</p><span class=\"tag\">Loss</span></div>\n  <div class=\"m2q q4\"><div class=\"k\">High friction · high pressure</div><b>Dark pattern</b><p>The customer is held against their interests. Short-term growth, long-term damage.</p><span class=\"tag coral\">Stop</span></div>\n</div>\n\n<h2 id=\"choice\">Choice architecture without dark patterns</h2>\n<p>Good choice architecture helps the customer make a decision they will not regret. Bad pushes them toward a decision that benefits only the business.</p>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Technique</th><th>Good version</th><th>Dark version</th></tr></thead>\n<tbody>\n<tr><td>Default</td><td>A useful annual plan with clear savings</td><td>Hidden auto-renewal with no reminder</td></tr>\n<tr><td>Urgency</td><td>A real deadline with a clear reason</td><td>A timer that restarts</td></tr>\n<tr><td>Social proof</td><td>Verifiable reviews and numbers</td><td>Invented \"customers\" and ratings</td></tr>\n<tr><td>Bundle</td><td>Savings through shared context</td><td>Unnecessary options you cannot remove</td></tr>\n<tr><td>Cancel flow</td><td>Pause/downgrade as an alternative</td><td>\"Call us\" to unsubscribe</td></tr>\n</tbody></table></div>\n\n<h2 id=\"audit\">Behavioral journey audit</h2>\n<p>Run an audit across six stages and three lenses:</p>\n<ol>\n<li><b>Motivation</b>: does the customer understand why they need this? Is the value concrete?</li>\n<li><b>Ability</b>: can they do it without a call, extra fields and waiting?</li>\n<li><b>Prompt</b>: is the reminder at the moment when the action is possible?</li>\n</ol>\n<p>For each stage — onboarding, habit, renewal, at-risk, win-back, cancel — record the barrier, intervention, metric and ethical risk. Do not start with creative until the barrier is named.</p>\n<div class=\"flow\">\n  <div class=\"flow-step\"><div class=\"n\">01</div><b>Observe</b><small>funnel / replay / tickets</small></div><div class=\"flow-arrow\">→</div>\n  <div class=\"flow-step\"><div class=\"n\">02</div><b>Diagnose</b><small>B=MAP / COM-B</small></div><div class=\"flow-arrow\">→</div>\n  <div class=\"flow-step\"><div class=\"n\">03</div><b>Design</b><small>intervention + ethics</small></div><div class=\"flow-arrow\">→</div>\n  <div class=\"flow-step\"><div class=\"n\">04</div><b>Test</b><small>holdout / MDE</small></div><div class=\"flow-arrow\">→</div>\n  <div class=\"flow-step gate\"><div class=\"n\">05</div><b>Guardrail</b><small>complaint / refund / churn</small></div>\n</div>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Hypothesis</th><th>Intervention</th><th>Primary</th><th>Guardrail</th></tr></thead>\n<tbody>\n<tr><td>The customer does not understand what they will get</td><td>One outcome + an example of the result</td><td>Activation</td><td>Support load</td></tr>\n<tr><td>Afraid of being charged</td><td>Transparent terms + cancellation in two clicks</td><td>Trial → paid</td><td>Refund</td></tr>\n<tr><td>Postpones renewal</td><td>A reminder 14 days before + a plan</td><td>Renewal</td><td>Unsubscribe</td></tr>\n<tr><td>Sees no reason to return</td><td>Personal progress + a new result</td><td>D30 retention</td><td>Complaint</td></tr>\n</tbody></table></div>\n\n<div data-lab=\"behavioral-audit\"></div>\n\n<h2 id=\"ethics\">Ethics and the price of error</h2>\n<p>Dark patterns give short-term growth and long-term debt: complaints, chargebacks, unsubscribes, regulatory risk and loss of trust. Regulatory context: <a class=\"cite\" href=\"https://www.ftc.gov/reports/bringing-dark-patterns-light\" target=\"_blank\" rel=\"noopener noreferrer\">FTC, Bringing Dark Patterns to Light</a> · <a class=\"cite\" href=\"https://eur-lex.europa.eu/eli/dir/2005/29/oj\" target=\"_blank\" rel=\"noopener noreferrer\">EU Directive 2005/29/EC on unfair commercial practices</a>. Test an intervention with three questions:</p>\n<ul>\n<li><b>Transparent?</b> Does the customer understand what is happening and on what terms.</li>\n<li><b>Reversible?</b> Can they easily cancel, return, change the decision.</li>\n<li><b>In their interest?</b> Would you agree to the same decision for yourself?</li>\n</ul>\n<div class=\"callout practice\"><div class=\"cl\">Practice</div><p>Add guardrails to the experiment: complaint rate, refund, unsubscribe, support contacts, 60-day churn. If conversion growth is achieved at the expense of these metrics — that is not a success but moving the problem into the future.</p></div>\n\n<h2 id=\"segments\">Segments and culture: one technique does not work for everyone</h2>\n<p>Behavioral science is context-sensitive. What reduces friction for a young B2C audience can be perceived as pressure in B2B or a regulated market. Check three differences:</p>\n<div class=\"grid-3\">\n  <div class=\"panel\"><div class=\"k\">B2C, low ticket</div><h4>Speed and simplicity</h4><p>Few steps, clear price, instant benefit. Social proof and default work, but false urgency quickly causes complaints.</p></div>\n  <div class=\"panel\"><div class=\"k\">B2B / high-ticket</div><h4>Trust and risk</h4><p>Proof, cases, security, human contact. Default and pressure are inappropriate: a committee decides, the cost of error is high.</p></div>\n  <div class=\"panel\"><div class=\"k\">Regulated market</div><h4>Transparency</h4><p>Consent, terms, cancellation, accessibility. Any \"growth\" through hidden terms is a legal and reputational risk.</p></div>\n</div>\n<p>Cultural differences matter too: direct urgency, humour, status appeals and social proof read differently in different countries. Localise not only the text but the strength of the technique; test on a local audience instead of transferring a result from another market.</p>\n\n<h2 id=\"case\">Teardown: \"a complicated cancellation lowered churn\"</h2>\n<p>The team added three screens and a support call to cancel. Churn dropped in the moment, but complaints, chargebacks and support load rose; some customers left angry and did not return. That is not retention but postponement. The right way is to understand the reason, offer pause/downgrade, make cancellation simple and keep trust.</p>\n\n<h2 id=\"checklist\">Module checklist</h2>\n<ul>\n<li>The barrier is named before choosing a technique.</li>\n<li>Motivation, ability, prompt are checked.</li>\n<li>Friction is removed on the path to value; cancellation stays simple.</li>\n<li>A bias is used transparently and reversibly.</li>\n<li>There are guardrails on trust and complaints.</li>\n<li>The effect is measured on behaviour, not on declarations.</li>\n</ul>\n",
+      "caseHtml": "<h2 id=\"minicase\">Case: a preselected checkbox</h2>\n<p>A service moved its trial to auto-renewal: the consent checkbox was preselected, cancellation only through support. On 20,000 trials, conversion to paid rose from 12.0% to 14.2%. Refunds among new paid customers rose from 2.1% to 11.2%. Email complaints: 18 per 10,000 delivered before, 310 after the change.</p>\n<div class=\"case-q\"><b>Question.</b> Was the conversion growth a success? Calculate net paid after refunds and name the principle that was violated.</div>\n<details class=\"case-answer\"><summary><span class=\"case-open-txt\">Show solution</span><span class=\"case-close-txt\">Hide solution</span></summary><div class=\"case-body\">\n<p>Before: 20,000 × 12.0% = 2,400 paid, refunds 2.1% — 50 people, net 2,350. After: 20,000 × 14.2% = 2,840 paid, refunds 11.2% — 318, net 2,522. Net growth only +172, or +7.3%, although conversion \"grew\" by 18%.</p>\n<p>Worse: 310 complaints per 10,000 vs 18 — a 17-fold increase. That is a direct hit to domain reputation and deliverability that will show up in later campaigns.</p>\n<p>Two principles of behavioural architecture were violated at once: transparency (renewal terms are not obvious) and reversibility (cancellation via support is deliberate friction). A preselected checkbox and complicated cancellation is a classic dark pattern: it buys conversion in the moment at the expense of trust.</p>\n<p><b>Conclusion.</b> Count net paid after refunds and watch guardrails: refunds, complaints, unsubscribes, chargebacks. A correct version of the same technique: auto-renewal is on by default, but it is clearly shown how to turn it off in one click. Conversion may be below 14.2%, but net paid and reputation will not sag.</p>\n</div></details>\n<p class=\"case-src\">Synthetic example: the numbers are illustrative and are not benchmarks.</p>",
+      "quiz": [
+        {
+          "q": "A customer says they want to renew but does not renew. What to check first by B=MAP?",
+          "options": [
+            "Motivation, ability and timely prompt, not only \"willingness\"",
+            "Only price",
+            "Only the email creative",
+            "Only the age segment"
+          ],
+          "answer": 0,
+          "explanation": "Behaviour requires motivation, ability and a trigger to coincide. A declared intention does not guarantee action."
+        },
+        {
+          "q": "Which use of the default effect is ethical?",
+          "options": [
+            "Preselect an annual plan that benefits the customer with clear savings and the option to change",
+            "Silently enable auto-renewal with no reminder",
+            "Preselect all additional paid options",
+            "Hide unsubscribing"
+          ],
+          "answer": 0,
+          "explanation": "A default is acceptable if it is transparent, benefits the customer and is easily reversible. Hidden options are a dark pattern."
+        },
+        {
+          "q": "Where can friction be appropriate?",
+          "options": [
+            "In a transparent confirmation of a risky action, but not in an obstacle to cancellation",
+            "In payment to test intent",
+            "In subscription cancellation to retain the customer",
+            "In onboarding to increase engagement"
+          ],
+          "answer": 0,
+          "explanation": "Friction on the path to value hurts. In risky actions a confirmation is appropriate, but cancellation must stay simple."
+        },
+        {
+          "q": "What matters more when evaluating a behavioral intervention?",
+          "options": [
+            "Behaviour and guardrails: complaints, refund, unsubscribe, 60-day churn",
+            "Only click-through rate",
+            "Only a pre-launch survey result",
+            "The beauty of the creative"
+          ],
+          "answer": 0,
+          "explanation": "A short-term click may hide worsening trust and churn. Behavioural outcomes and guardrails are needed."
+        },
+        {
+          "q": "In the B=MAP model, what does \"A\" mean?",
+          "options": [
+            "Ability — simplicity of the action",
+            "Attention",
+            "Audience",
+            "Attribution"
+          ],
+          "answer": 0,
+          "explanation": "Behaviour happens when Motivation, Ability and Prompt coincide in the moment. Ability is how easy the step is for the customer."
+        },
+        {
+          "q": "Why are dark patterns dangerous for a business beyond ethics?",
+          "options": [
+            "They give short-term growth and long-term debt: complaints, refunds, chargebacks and lost trust",
+            "They never work",
+            "They slow down shipping",
+            "They are banned only in B2B"
+          ],
+          "answer": 0,
+          "explanation": "Hidden terms and complicated cancellation turn into refunds, complaints and regulatory risk; trust and deliverability are expensive to rebuild."
+        },
+        {
+          "q": "When is friction in the interface appropriate?",
+          "options": [
+            "Before an irreversible or risky action: deleting an account, cancelling a subscription without a refund",
+            "Always, so people click less",
+            "On the first screen of onboarding",
+            "In the login form"
+          ],
+          "answer": 0,
+          "explanation": "Deliberate friction protects against mistakes when the action is hard to undo; it must be transparent and explainable."
+        },
+        {
+          "q": "How do you verify that a behavioral intervention works?",
+          "options": [
+            "Compare with a control group or holdout, not just before/after",
+            "Ask the team",
+            "Compare two consecutive months",
+            "Estimate by the mailing size"
+          ],
+          "answer": 0,
+          "explanation": "Before/after dynamics include seasonality and other changes. Only a comparison with control gives a causal answer."
+        }
+      ]
     },
     "creative": {
       "short": "Creative & CRO",

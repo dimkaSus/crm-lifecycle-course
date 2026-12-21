@@ -241,16 +241,31 @@ for (const vp of viewports) {
   check(/[A-Za-z]{4,}/.test(enMl.quiz) && !/[А-Яа-яЁё]/.test(enMl.quiz), "EN: вопросы квиза ml на английском");
   check(enMl.labs >= 1, "EN: лаборатория nba модуля ml смонтирована");
 
-  await page.evaluate(() => { location.hash = "#/module/future"; });
+  await page.evaluate(() => { location.hash = "#/module/behavioral"; });
   await page.waitForTimeout(350);
-  const enFuture = await page.evaluate(() => ({
+  const enBeh = await page.evaluate(() => ({
+    h1: document.querySelector(".mod-hero h1").textContent,
+    note: (document.querySelector(".i18n-note") || {}).textContent || "",
+    content: document.querySelector("#moduleProse").textContent,
+    quiz: document.querySelector("[data-quiz=behavioral] .qt") ? document.querySelector("[data-quiz=behavioral] .qt").textContent : "",
+    labs: [...document.querySelectorAll("[data-lab]")].filter((x) => x.dataset.mounted).length,
+  }));
+  check(/[A-Za-z]{4,}/.test(enBeh.h1) && /Behavioral/i.test(enBeh.h1), "EN: модуль behavioral — английский заголовок из content.en.js");
+  check(/Why a customer does not do what they say/.test(enBeh.content) && /Choice architecture without dark patterns/.test(enBeh.content), "EN: контент модуля behavioral подключён из файла языка");
+  check(/not translated yet/.test(enBeh.note) === false && /Interactive labs/.test(enBeh.note), "EN: у переведённого behavioral пометка о лабораториях");
+  check(/[A-Za-z]{4,}/.test(enBeh.quiz) && !/[А-Яа-яЁё]/.test(enBeh.quiz), "EN: вопросы квиза behavioral на английском");
+  check(enBeh.labs >= 1, "EN: лаборатория behavioral-audit модуля behavioral смонтирована");
+
+  await page.evaluate(() => { location.hash = "#/module/creative"; });
+  await page.waitForTimeout(350);
+  const enCreative = await page.evaluate(() => ({
     h1: document.querySelector(".mod-hero h1").textContent,
     note: (document.querySelector(".i18n-note") || {}).textContent || "",
     content: document.querySelector("#moduleProse").textContent,
   }));
-  check(/[A-Za-z]{4,}/.test(enFuture.h1), "EN: название непереведённого future переведено (мета из content.en.js)");
-  check(/not translated yet/.test(enFuture.note), "EN: отсутствие перевода модуля future явно помечено");
-  check(/[А-Яа-яЁё]/.test(enFuture.content), "EN: непереведённый модуль показывает русский оригинал без падения");
+  check(/[A-Za-z]{4,}/.test(enCreative.h1), "EN: название непереведённого creative переведено (мета из content.en.js)");
+  check(/not translated yet/.test(enCreative.note), "EN: отсутствие перевода модуля creative явно помечено");
+  check(/[А-Яа-яЁё]/.test(enCreative.content), "EN: непереведённый модуль показывает русский оригинал без падения");
   check(errors.length === 0, "EN: JS-ошибок 0");
 
   await page.click("#langBtn");
