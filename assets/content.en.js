@@ -1155,7 +1155,106 @@ window.COURSE_CONTENT_EN = {
     "monetization": {
       "short": "Monetization",
       "title": "Offer Strategy & Subscription Monetization",
-      "lead": "Monetisation is not a price but an architecture of choice: plans, trials, discounts, expansion and NRR. We cover how to make decisions rather than copy competitors' pricing."
+      "lead": "Monetisation is not a price but an architecture of choice: plans, trials, discounts, expansion and NRR. We cover how to make decisions rather than copy competitors' pricing.",
+      "takeaways": [
+        "Price without packaging and trial is half a decision; the customer does not buy 'access' but a way to close a job.",
+        "An annual plan is not only a discount: it is cash flow, churn and commitment; count all three effects.",
+        "A discount must have a term, a reason and a sunset; otherwise it becomes the new price.",
+        "NRR is not one metric but a bridge: retention + expansion − contraction − churn.",
+        "Price increases and trial changes are verified on cohorts, not on a general chart."
+      ],
+      "content": "<p class=\"lead\">Monetization in CRM begins not with the \"buy\" button but with the question: what the customer pays for, why they choose this plan and what will make them pay more or longer. Price is only one of the variables.</p>\n\n<h2 id=\"system\">Monetization as a system</h2>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Element</th><th>Question</th><th>Metric</th></tr></thead>\n<tbody>\n<tr><td><b>Price</b></td><td>How much and for what?</td><td>ARPU, ARPPU, willingness to pay</td></tr>\n<tr><td><b>Packaging</b></td><td>How are features and limits split?</td><td>Plan mix, upgrade rate</td></tr>\n<tr><td><b>Trial</b></td><td>How does the customer try the value?</td><td>Trial → paid, time-to-value</td></tr>\n<tr><td><b>Discount</b></td><td>When and to whom do we give an incentive?</td><td>Contribution, refund, repeat</td></tr>\n<tr><td><b>Expansion</b></td><td>How does value and check grow?</td><td>NRR, expansion MRR</td></tr>\n<tr><td><b>Churn</b></td><td>Why do they leave?</td><td>Logo/revenue churn, save rate</td></tr>\n</tbody></table></div>\n\n<h2 id=\"packaging\">Packaging: plans and boundaries</h2>\n<p>Good packaging helps the customer choose, not confuses. Three typical axes:</p>\n<ul>\n<li><b>Good / better / best</b> — segments by need and willingness to pay.</li>\n<li><b>Usage / seats / limits</b> — price grows with value; a clear threshold is needed.</li>\n<li><b>Feature gating</b> — premium features that the segment really needs, not a random set.</li>\n</ul>\n<div class=\"pricing\">\n  <div class=\"plan\"><div class=\"k\">Starter</div><h4>Core result</h4><div class=\"price\">$19<small>/mo</small></div><ul><li>1 project</li><li>Basic analytics</li><li>Email support</li></ul></div>\n  <div class=\"plan featured\"><span class=\"badge\">most chosen</span><div class=\"k\">Growth</div><h4>For a growing team</h4><div class=\"price\">$49<small>/mo</small></div><ul><li>5 projects</li><li>Segments and automation</li><li>Priority support</li></ul></div>\n  <div class=\"plan\"><div class=\"k\">Scale</div><h4>For several teams</h4><div class=\"price\">$99<small>/mo</small></div><ul><li>Unlimited projects</li><li>SSO and roles</li><li>Dedicated manager</li></ul></div>\n</div>\n<p class=\"small\" style=\"margin-top:-4px\">Illustrative packaging: price grows with value, and the middle plan is the anchor. Test not \"do they like it\" but choice and retention on real cohorts.</p>\n<h3>Willingness to pay: what can and cannot be learned</h3>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Method</th><th>What it gives</th><th>Limitation</th></tr></thead>\n<tbody>\n<tr><td>Van Westendorp</td><td>Acceptable price range</td><td>Hypothetical choice, not a purchase</td></tr>\n<tr><td>Interviews</td><td>Language of value and barriers</td><td>Small sample, self-report</td></tr>\n<tr><td>Pricing A/B</td><td>Reaction to price in a real flow</td><td>Long, cannibalisation risk</td></tr>\n<tr><td>Cohort analysis</td><td>How price relates to retention</td><td>Correlation, not cause</td></tr>\n</tbody></table></div>\n<p>Van Westendorp and direct price questions are useful as hypotheses, not as proof: customers are poor at predicting purchase. Verify on real cohorts and experiments.</p>\n<div class=\"callout note\"><div class=\"cl\">Principle</div><p>If the customer does not understand what they pay for, they will compare only the price. Clear packaging reduces price pressure.</p></div>\n\n<h2 id=\"trial\">Trial, freemium and reverse trial</h2>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Model</th><th>Strength</th><th>Risk</th><th>When it fits</th></tr></thead>\n<tbody>\n<tr><td><b>Free trial</b></td><td>Fast access to full value</td><td>Low conversion if there is no aha</td><td>Product with a fast result</td></tr>\n<tr><td><b>Freemium</b></td><td>Wide funnel, network effects</td><td>Free users eat cost-to-serve</td><td>Product with virality/network effect</td></tr>\n<tr><td><b>Reverse trial</b></td><td>Premium value first, then rollback</td><td>Rollback feels like a loss</td><td>Product where premium is obvious</td></tr>\n<tr><td><b>Paid pilot</b></td><td>Tests willingness to pay</td><td>Longer and more expensive</td><td>B2B / high-ticket</td></tr>\n</tbody></table></div>\n<p>The main trial question is not \"how many days\" but \"does the customer manage to reach the aha moment\". 7 days with strong onboarding can give more than 30 days without it.</p>\n<div class=\"funnel-mini\">\n  <div class=\"funnel-row\"><span>Trial starts</span><div class=\"funnel-track\"><i style=\"width:100%\"></i></div><span><b>100%</b></span></div>\n  <div class=\"funnel-row\"><span>Activated</span><div class=\"funnel-track\"><i style=\"width:55%;background:var(--em-2)\"></i></div><span><b>55%</b></span></div>\n  <div class=\"funnel-row\"><span>Paid</span><div class=\"funnel-track\"><i style=\"width:30%;background:var(--amber)\"></i></div><span><b>30%</b></span></div>\n  <div class=\"funnel-row\"><span>Retained M3</span><div class=\"funnel-track\"><i style=\"width:20%;background:var(--blue)\"></i></div><span><b>20%</b></span></div>\n</div>\n<p class=\"small\" style=\"margin-top:-4px\">Illustrative trial funnel: the main gap is often between \"started\" and \"reached value\", not between \"trial\" and \"paid\".</p>\n\n<h2 id=\"annual\">Monthly vs annual</h2>\n<p>An annual plan gives the business cash upfront and lowers churn; the customer gets a discount and predictability. But the discount reduces revenue, and the commitment can worsen the experience if the product did not fit.</p>\n<div class=\"formula\"><span class=\"fl\">12-month comparison</span>Monthly revenue<sub>12</sub> = &sum; p &times; retention<sub>m</sub><br>Annual revenue<sub>12</sub> = 12p &times; (1 &minus; discount)<br><span class=\"cm\">Annual wins on cash but not always on contribution.</span></div>\n<p>Count three effects: <b>cash</b> (money now), <b>retention</b> (annual customers leave less often), <b>margin</b> (discount). If the annual discount is 20% and monthly churn is 8%, annual can pay off; if churn is 2%, the discount may be more expensive than the retention gain.</p>\n\n<h2 id=\"discount\">Discount policy</h2>\n<p>A discount is not a strategy but a tool with conditions:</p>\n<ul>\n<li><b>Who</b>: only the segment with a proven barrier, not the whole base.</li>\n<li><b>How much</b>: a depth at which contribution stays positive.</li>\n<li><b>How long</b>: the first period, not indefinitely.</li>\n<li><b>What after</b>: a clear sunset and a return to price.</li>\n<li><b>Why</b>: a reason (win-back, annual prepay, bundle), not a \"promo\".</li>\n</ul>\n<div class=\"formula\"><span class=\"fl\">Discount break-even</span>Required conversion growth = Margin / (Margin &minus; Discount) &minus; 1</div>\n<div class=\"matrix2\">\n  <div class=\"m2q q1\"><div class=\"k\">Low depth · short term</div><b>Test</b><p>A safe experiment on a segment. Good for testing a hypothesis, but not for retention.</p></div>\n  <div class=\"m2q q2\"><div class=\"k\">Low depth · long term</div><b>New price</b><p>Customers get used to it; a return to full price feels like an increase.</p></div>\n  <div class=\"m2q q3\"><div class=\"k\">High depth · short term</div><b>Incentive</b><p>A strong push, but with cannibalisation risk and teaching customers to wait for promos.</p></div>\n  <div class=\"m2q q4\"><div class=\"k\">High depth · long term</div><b>Destruction</b><p>Margin and brand value fall; you compete on price alone.</p></div>\n</div>\n\n<h2 id=\"expansion\">Expansion and contraction</h2>\n<p>NRR decomposes into a bridge:</p>\n<pre><code>Starting MRR\n+ Expansion (upgrade, seats, usage, add-ons)\n− Contraction (downgrade, lower usage)\n− Churn\n= Ending MRR\nNRR = Ending / Starting</code></pre>\n<p>Expansion must not be accidental. Design paths: when the customer hits a limit, sees a new task, adds a team. But do not sell an upgrade before confirmed value — it accelerates churn.</p>\n<div class=\"bridge\">\n  <div class=\"bridge-row\"><span>Starting MRR</span><div class=\"bridge-track\"><i style=\"width:90.9%\"></i></div><b>1 000 000</b></div>\n  <div class=\"bridge-row lime\"><span>+ Expansion</span><div class=\"bridge-track\"><i style=\"width:10.9%\"></i></div><b>+120 000</b></div>\n  <div class=\"bridge-row neg\"><span>− Contraction</span><div class=\"bridge-track\"><i style=\"width:3.6%\"></i></div><b>−40 000</b></div>\n  <div class=\"bridge-row neg\"><span>− Churn</span><div class=\"bridge-track\"><i style=\"width:8.2%\"></i></div><b>−90 000</b></div>\n  <div class=\"bridge-row total\"><span>= Ending MRR</span><div class=\"bridge-track\"><i style=\"width:90%\"></i></div><b>990 000</b></div>\n</div>\n<p class=\"small\" style=\"margin-top:-4px\">NRR = 99%. The bridge shows that expansion almost offset churn but did not hold revenue. Growth needs either more expansion or less churn.</p>\n<h3>Expansion triggers</h3>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Trigger</th><th>Offer</th><th>Metric</th><th>Guardrail</th></tr></thead>\n<tbody>\n<tr><td>Hit a limit</td><td>Next plan / add-on</td><td>Upgrade rate</td><td>Downgrade, refund</td></tr>\n<tr><td>Added a team</td><td>Seats / roles</td><td>Seat expansion</td><td>Admin friction</td></tr>\n<tr><td>New task</td><td>Bundle / cross-sell</td><td>Attach rate</td><td>Support load</td></tr>\n<tr><td>Annual cycle</td><td>Annual / multi-year</td><td>Annual mix</td><td>Margin, cash</td></tr>\n<tr><td>Proven value</td><td>Premium tier</td><td>ARPU</td><td>30-day churn</td></tr>\n</tbody></table></div>\n\n<h2 id=\"price\">Price increases</h2>\n<p>A price increase is a communication and product operation, not a line in billing. Think through:</p>\n<ul>\n<li>who is affected, which cohorts and contracts;</li>\n<li>grandfathering and timelines;</li>\n<li>what the customer gets in return;</li>\n<li>channels and FAQ;</li>\n<li>guardrails: churn, downgrade, support load, refund.</li>\n</ul>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Phase</th><th>Action</th><th>Metric</th></tr></thead>\n<tbody>\n<tr><td>60 days before</td><td>Cohorts, contracts, segments, communication scenarios</td><td>Affected base, revenue at risk</td></tr>\n<tr><td>30 days before</td><td>FAQ, emails, in-app, support, sales brief</td><td>Open/read, tickets</td></tr>\n<tr><td>Day X</td><td>New price, grandfathering, clear explanation</td><td>Conversion, downgrade</td></tr>\n<tr><td>+30 days</td><td>Review, save scenarios, guardrails</td><td>Churn, refund, NPS</td></tr>\n</tbody></table></div>\n\n<h2 id=\"portfolio\">Offer portfolio by lifecycle</h2>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Stage</th><th>Offer</th><th>Goal</th><th>Metric</th></tr></thead>\n<tbody>\n<tr><td>New</td><td>Trial / first result</td><td>Activation</td><td>Trial → paid, time-to-value</td></tr>\n<tr><td>Habit</td><td>Monthly / annual choice</td><td>Predictability</td><td>Annual mix, renewal</td></tr>\n<tr><td>Expansion</td><td>Upgrade, seats, bundle</td><td>ARPU growth</td><td>Expansion MRR, NRR</td></tr>\n<tr><td>At-risk</td><td>Pause, downgrade, human assist</td><td>Keep the value</td><td>Save rate, revenue saved</td></tr>\n<tr><td>Churned</td><td>Win-back with new terms</td><td>Return</td><td>Return rate, 90-day contribution</td></tr>\n</tbody></table></div>\n\n<div data-lab=\"monetization\"></div>\n\n<h2 id=\"case\">Teardown: annual with a 30% discount</h2>\n<p>The company offered annual with a 30% discount to the whole base. Cash grew, but contribution margin fell, and some customers who would have stayed anyway got a discount with no incremental effect. The cure: targeting segments with high churn risk, a 15–20% discount, a holdout, break-even calculation and no discount for loyal customers. Annual is not always \"better\"; it is a trade-off.</p>\n\n<h2 id=\"checklist\">Module checklist</h2>\n<ul>\n<li>Packaging is clear without a call to sales.</li>\n<li>Trial leads to aha, not just \"14 days\".</li>\n<li>The annual discount is calculated across cash, retention and margin.</li>\n<li>A discount has a segment, term, reason and sunset.</li>\n<li>NRR is decomposed into expansion/contraction/churn.</li>\n<li>A price increase has a communication plan and guardrails.</li>\n</ul>\n",
+      "caseHtml": "<h2 id=\"minicase\">Case: annual with a 20% discount — higher revenue, lower margin</h2>\n<p>1,000 new subscribers, plan ₽1,000 per month, monthly churn 5%. The team proposes annual with a 20% discount: the customer pays ₽9,600 upfront, annual churn in this variant is 18%. Cost to serve is ₽400 per customer per month, margin before the discount is 60%. Forecast for 12 months.</p>\n<div class=\"case-q\"><b>Question.</b> Compare the variants for the year by revenue, cash and contribution. What do you need to know about the second year to decide?</div>\n<details class=\"case-answer\"><summary><span class=\"case-open-txt\">Show solution</span><span class=\"case-close-txt\">Hide solution</span></summary><div class=\"case-body\">\n<p>Monthly: sum of survivors = 1,000 × (1 − 0.95¹²) / 0.05 ≈ 9,193 customer-months, revenue ₽9.19M, contribution at 60% margin — ₽5.52M. Annual: 1,000 × 9,600 = ₽9.60M revenue at once, cost 1,000 × 4,800 = ₽4.80M, contribution — ₽4.80M.</p>\n<p>Year total: annual brings ₽0.41M more revenue and ₽9.6M cash now, but ₽0.72M less contribution: a 20% discount eats margin faster than 5% monthly churn eats customers.</p>\n<p>The decision depends on two things. First — the cost of money and reinvestment: ₽9.6M today at a 15% rate is worth about ₽10.9M in a year, which may cover the margin loss. Second — the second year: annual with 18% churn renews 82% of the base and saves CAC on reacquisition; the monthly cohort loses 46% by year end and requires new traffic spend.</p>\n<p><b>Conclusion.</b> Evaluate annual simultaneously by cash, retention and margin, not \"by the discount\". Compute the discount through the price of money and CAC, check the renewal scenario and set a guardrail on contribution per customer.</p>\n</div></details>\n<p class=\"case-src\">Synthetic example: the numbers are illustrative and are not benchmarks.</p>",
+      "quiz": [
+        {
+          "q": "What is important to calculate before launching an annual plan with a discount?",
+          "options": [
+            "Cash upfront, impact on retention and lost contribution margin",
+            "Only the discount percentage",
+            "Only the number of downloads",
+            "Only NPS"
+          ],
+          "answer": 0,
+          "explanation": "Annual is a trade-off: money now, retention and margin. The discount may cost more than the churn gain."
+        },
+        {
+          "q": "Why is a 30-day trial not always better than 7 days?",
+          "options": [
+            "The moment of reaching the aha value matters, not the length of the term",
+            "Because 30 days is more expensive",
+            "Because trial does not affect conversion",
+            "Because 7 days always gives more revenue"
+          ],
+          "answer": 0,
+          "explanation": "If the customer did not reach value, extra time does not help. Onboarding matters more than trial length."
+        },
+        {
+          "q": "What does expansion mean in NRR?",
+          "options": [
+            "Revenue growth from upgrades, seats, usage and add-ons inside the base",
+            "New customers only",
+            "Only a price increase",
+            "Return of churned customers"
+          ],
+          "answer": 0,
+          "explanation": "Expansion is growth of existing customers. It is not acquisition and does not replace retention."
+        },
+        {
+          "q": "Which discount policy is the most sustainable?",
+          "options": [
+            "A segment, reason, term, sunset and break-even calculation",
+            "A discount to the whole base forever",
+            "A discount without a term so as not to pressure",
+            "Maximum discount for all new customers"
+          ],
+          "answer": 0,
+          "explanation": "A perpetual discount becomes the new price and teaches the base to wait for promos. Boundaries and economics are needed."
+        },
+        {
+          "q": "What is NRR?",
+          "options": [
+            "Revenue of the existing base including expansion, contraction and churn relative to the base at the start of the period",
+            "Number of new customers per month",
+            "Average order value across all orders",
+            "Share of customers who renewed"
+          ],
+          "answer": 0,
+          "explanation": "Net Revenue Retention shows growth or contraction of revenue within the existing base; new customers are not included."
+        },
+        {
+          "q": "What does contraction mean in NRR?",
+          "options": [
+            "A decrease in an existing customer's revenue: downgrade, fewer seats, a discount",
+            "Customer churn",
+            "Acquiring a new customer",
+            "A plan price increase without a product change"
+          ],
+          "answer": 0,
+          "explanation": "Contraction is a negative component inside the base: the customer stayed but pays less than in the previous period."
+        },
+        {
+          "q": "Which guardrail to set when launching a renewal discount?",
+          "options": [
+            "A cap on discount depth and a threshold on refund and contribution",
+            "The number of emails in the series",
+            "The number of segments",
+            "The time of sending"
+          ],
+          "answer": 0,
+          "explanation": "A guardrail limits the price at which renewal is bought: discount depth, refunds, margin per customer."
+        },
+        {
+          "q": "Why can't an annual plan be evaluated by the discount size alone?",
+          "options": [
+            "It changes cash upfront, retention and contribution margin at the same time",
+            "Because a discount cannot be measured",
+            "Because annual is banned in B2C",
+            "Because customers do not read terms"
+          ],
+          "answer": 0,
+          "explanation": "Annual is an exchange: money upfront and higher retention against lost margin. Without all three components the decision is random."
+        }
+      ]
     },
     "leadership": {
       "short": "Leadership & Capstone",
