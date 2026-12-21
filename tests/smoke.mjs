@@ -307,10 +307,26 @@ for (const vp of viewports) {
     h1: document.querySelector(".mod-hero h1").textContent,
     note: (document.querySelector(".i18n-note") || {}).textContent || "",
     content: document.querySelector("#moduleProse").textContent,
+    quiz: document.querySelector("[data-quiz=leadership] .qt") ? document.querySelector("[data-quiz=leadership] .qt").textContent : "",
+    labs: [...document.querySelectorAll("[data-lab]")].filter((x) => x.dataset.mounted).length,
   }));
-  check(/[A-Za-z]{4,}/.test(enLead.h1), "EN: название непереведённого leadership переведено (мета из content.en.js)");
-  check(/not translated yet/.test(enLead.note), "EN: отсутствие перевода модуля leadership явно помечено");
-  check(/[А-Яа-яЁё]/.test(enLead.content), "EN: непереведённый модуль показывает русский оригинал без падения");
+  check(/[A-Za-z]{4,}/.test(enLead.h1) && /Leadership|Capstone/i.test(enLead.h1), "EN: модуль leadership — английский заголовок из content.en.js");
+  check(/Leader vs manager/.test(enLead.content) && /Capstone: what is defended/.test(enLead.content), "EN: контент модуля leadership подключён из файла языка");
+  check(/not translated yet/.test(enLead.note) === false && /Interactive labs/.test(enLead.note), "EN: у переведённого leadership пометка о лабораториях");
+  check(/[A-Za-z]{4,}/.test(enLead.quiz) && !/[А-Яа-яЁё]/.test(enLead.quiz), "EN: вопросы квиза leadership на английском");
+  check(enLead.labs >= 1, "EN: лаборатория leadership смонтирована");
+
+  // Fallback for future modules: drop the content of one module in the live object and re-render it.
+  await page.evaluate(() => { location.hash = "#/overview"; });
+  await page.waitForTimeout(250);
+  await page.evaluate(() => { delete window.COURSE_CONTENT_EN.modules.leadership.content; location.hash = "#/module/leadership"; });
+  await page.waitForTimeout(350);
+  const enFallback = await page.evaluate(() => ({
+    note: (document.querySelector(".i18n-note") || {}).textContent || "",
+    content: document.querySelector("#moduleProse").textContent,
+  }));
+  check(/not translated yet/.test(enFallback.note), "EN: модуль без content в языковом файле помечается как непереведённый (fallback)");
+  check(/[А-Яа-яЁё]/.test(enFallback.content), "EN: fallback показывает русский оригинал без падения");
   check(errors.length === 0, "EN: JS-ошибок 0");
 
   await page.click("#langBtn");
