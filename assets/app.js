@@ -126,7 +126,7 @@
   var reviewFlow = null;
 
   function load() {
-    var base = { completed: {}, quiz: {}, examBest: 0, practice: {}, rubric: {}, manual: {}, quizWrong: {}, quizLast: {}, examWrong: [] };
+    var base = { completed: {}, quiz: {}, examBest: 0, practice: {}, rubric: {}, manual: {}, quizWrong: {}, quizLast: {}, examWrong: [], certName: "" };
     try {
       var raw = localStorage.getItem(STORE);
       if (!raw) return base;
@@ -138,6 +138,7 @@
       if (!st.quizWrong || typeof st.quizWrong !== "object") st.quizWrong = {};
       if (!st.quizLast || typeof st.quizLast !== "object") st.quizLast = {};
       if (!Array.isArray(st.examWrong)) st.examWrong = [];
+      if (typeof st.certName !== "string") st.certName = "";
       // Записи квизов старого формата (без ids/orders) не восстановить: убираем их,
       // а отметку модуля сохраняем как ручную.
       Object.keys(st.quiz).forEach(function (id) {
@@ -224,6 +225,8 @@
     if (navCount) navCount.textContent = MODULES.length + " модулей";
     var examCount = qs("#examNavCount");
     if (examCount) examCount.textContent = "· " + EXAM_SIZE;
+    var certBadge = qs("#certNavBadge");
+    if (certBadge) certBadge.textContent = certEligibility().eligible ? "· готов" : "";
     qs("#sidePct").textContent = p + "%";
     qs("#sideBar").style.width = p + "%";
     qs("#sideProgressNote").textContent = completeCount() + " из " + MODULES.length + " модулей · " + (p === 100 ? "курс пройден" : "продолжайте");
@@ -243,6 +246,8 @@
       crumb = "Ресурсы <b>/ Глоссарий</b>"; document.title = "Глоссарий — CRM & Lifecycle";
     } else if (route.name === "templates") {
       crumb = "Ресурсы <b>/ Шаблоны</b>"; document.title = "Шаблоны — CRM & Lifecycle";
+    } else if (route.name === "certificate") {
+      crumb = "Практика <b>/ Сертификат</b>"; document.title = "Сертификат — CRM & Lifecycle";
     } else {
       document.title = "CRM & Lifecycle Marketing — продвинутый курс";
     }
@@ -266,6 +271,7 @@
         (href === "#/exam" && route.name === "exam") ||
         (href === "#/glossary" && route.name === "glossary") ||
         (href === "#/templates" && route.name === "templates") ||
+        (href === "#/certificate" && route.name === "certificate") ||
         (href === "#/overview" && route.name === "overview");
       if (!a.closest("#moduleNav")) {
         a.classList.toggle("active", active);
@@ -311,11 +317,15 @@
     if (parts[0] === "exam") return { name: "exam" };
     if (parts[0] === "glossary") return { name: "glossary" };
     if (parts[0] === "templates") return { name: "templates" };
+    if (parts[0] === "certificate") return { name: "certificate" };
     return { name: "overview" };
   }
 
   function render() {
     var route = parseRoute();
+    document.body.classList.remove("cert-mode");
+    var certStyleEl = document.getElementById("certPageStyle");
+    if (certStyleEl) certStyleEl.remove();
     var view = qs("#view");
     view.innerHTML = "";
     if (route.name === "module") renderModule(view, byId[route.id]);
@@ -323,6 +333,7 @@
     else if (route.name === "exam") renderExam(view);
     else if (route.name === "glossary") renderGlossary(view);
     else if (route.name === "templates") renderTemplates(view);
+    else if (route.name === "certificate") renderCertificate(view);
     else renderOverview(view);
     updateChrome(route);
     qsa("[data-lab]", view).forEach(function (host) {
@@ -599,7 +610,12 @@
         if (examWrong.indexOf(eid) < 0) examWrong.push(eid);
       }
     }
-    return { data: { completed: completed, quiz: quiz, examBest: examBest, practice: practice, rubric: rubric, manual: manual, quizWrong: quizWrong, quizLast: quizLast, examWrong: examWrong } };
+    var certName = "";
+    if (src.certName !== undefined) {
+      if (typeof src.certName !== "string") return { error: "Поле certName должно быть строкой." };
+      certName = src.certName.slice(0, 120);
+    }
+    return { data: { completed: completed, quiz: quiz, examBest: examBest, practice: practice, rubric: rubric, manual: manual, quizWrong: quizWrong, quizLast: quizLast, examWrong: examWrong, certName: certName } };
   }
 
   function exportProgress() {
@@ -617,7 +633,8 @@
         manual: state.manual || {},
         quizWrong: state.quizWrong || {},
         quizLast: state.quizLast || {},
-        examWrong: state.examWrong || []
+        examWrong: state.examWrong || [],
+        certName: state.certName || ""
       }
     };
     var d = new Date();
@@ -681,6 +698,7 @@
           state.quizWrong = pendingImport.quizWrong || {};
           state.quizLast = pendingImport.quizLast || {};
           state.examWrong = pendingImport.examWrong || [];
+          state.certName = pendingImport.certName || "";
           Object.keys(byId).forEach(function (id) { syncCompletion(id); });
           pendingImport = null;
           save();
@@ -1517,6 +1535,7 @@
           weakHtml +
           '<div class="exam-nav" style="justify-content:center">' +
             '<button class="btn btn-dark" id="examAgain">Пройти заново</button>' +
+            (certEligibility().eligible ? '<a class="btn btn-primary" href="#/certificate" data-link>Открыть сертификат →</a>' : '') +
             '<a class="btn btn-line" href="#/overview" data-link>К обзору</a>' +
           '</div>' +
           '<div class="exam-review">' + exam.paper.map(function (q, i) {
@@ -1545,6 +1564,147 @@
       reviewFlow = null;
       renderExamQuestion(qs("#view"));
     });
+  }
+
+  /* ---------------- Certificate ---------------- */
+  function certEligibility() {
+    var done = MODULES.filter(function (m) { return !!state.completed[m.id]; }).length;
+    var examBest = state.examBest || 0;
+    var examNeed = Math.ceil(EXAM_SIZE * 0.7);
+    var allModules = done === MODULES.length;
+    var examPassed = examBest >= examNeed;
+    return { done: done, total: MODULES.length, allModules: allModules, examBest: examBest, examNeed: examNeed, examPassed: examPassed, eligible: allModules || examPassed };
+  }
+
+  function certQuizStats() {
+    var passed = 0, sumScore = 0, sumTotal = 0, checked = 0;
+    MODULES.forEach(function (m) {
+      var rec = state.quiz[m.id];
+      if (rec && rec.checked && Array.isArray(rec.ids) && rec.ids.length) {
+        checked++;
+        sumScore += rec.score || 0;
+        sumTotal += rec.ids.length;
+        if (isQuizPassed(m.id)) passed++;
+      }
+    });
+    return { passed: passed, checked: checked, pct: sumTotal ? Math.round((sumScore / sumTotal) * 100) : null };
+  }
+
+  function certSummaryString() {
+    var parts = MODULES.map(function (m) {
+      var rec = state.quiz[m.id];
+      if (rec && rec.checked && Array.isArray(rec.ids) && rec.ids.length) return m.id + ":q" + (rec.score || 0) + "/" + rec.ids.length;
+      if (state.manual[m.id]) return m.id + ":m";
+      return m.id + ":0";
+    });
+    return "v1|" + parts.join("|") + "|exam:" + (state.examBest || 0);
+  }
+
+  function certHash(str) {
+    var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (var i = 0; i < str.length; i++) {
+      var ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+  }
+
+  function certId() {
+    var n = certHash(certSummaryString());
+    var alpha = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+    var s = "";
+    for (var i = 0; i < 10; i++) { s = alpha.charAt(n % 32) + s; n = Math.floor(n / 32); }
+    return "CRM-" + s.slice(0, 5) + "-" + s.slice(5);
+  }
+
+  function certDateString(d) {
+    var months = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+    return d.getDate() + " " + months[d.getMonth()] + " " + d.getFullYear();
+  }
+
+  function renderCertificate(view) {
+    var el = certEligibility();
+    if (!el.eligible) {
+      var donePct = Math.round(el.done / el.total * 100);
+      var examPctNow = Math.round((el.examBest / EXAM_SIZE) * 100);
+      view.innerHTML =
+        '<section class="mod-hero"><div class="ghost" aria-hidden="true">C</div><div class="eyebrow">Сертификат · условия</div><h1>Сертификат пока не открыт</h1><p class="mod-lead">Он появляется по результатам: когда пройдены все ' + el.total + ' модулей или сдан экзамен на 70% и выше. Достаточно одного из двух условий.</p></section>' +
+        '<div class="cert-locked">' +
+          '<div class="cert-req' + (el.allModules ? " ok" : "") + '">' +
+            '<div class="cert-req-head"><span class="chip ' + (el.allModules ? "em" : "") + '">' + (el.allModules ? "Выполнено" : "В работе") + '</span><b>Пройти все ' + el.total + ' модулей</b></div>' +
+            '<p>Пройдено <b>' + el.done + ' из ' + el.total + '</b> (' + donePct + '%). Модуль засчитывается квизом (70% и выше) или ручной отметкой «пройдено без проверки».</p>' +
+            '<div class="cert-bar"><i style="width:' + donePct + '%"></i></div>' +
+            '<a class="btn btn-line btn-sm" href="#/module/' + nextModule().id + '" data-link>Продолжить курс →</a>' +
+          '</div>' +
+          '<div class="cert-req' + (el.examPassed ? " ok" : "") + '">' +
+            '<div class="cert-req-head"><span class="chip ' + (el.examPassed ? "em" : "") + '">' + (el.examPassed ? "Выполнено" : "В работе") + '</span><b>Сдать экзамен на 70%</b></div>' +
+            '<p>Порог — <b>' + el.examNeed + ' из ' + EXAM_SIZE + '</b>. Лучший результат: <b>' + el.examBest + ' из ' + EXAM_SIZE + '</b> (' + examPctNow + '%). Вопросы выбираются из банка ' + EXAM.length + '.</p>' +
+            '<div class="cert-bar"><i style="width:' + examPctNow + '%"></i></div>' +
+            '<a class="btn btn-line btn-sm" href="#/exam" data-link>Перейти к экзамену →</a>' +
+          '</div>' +
+        '</div>';
+      return;
+    }
+
+    var stats = certQuizStats();
+    var quizLine = stats.pct === null ? "пока не сдавались" : stats.passed + " из " + MODULES.length + " сдано · " + stats.pct + "%";
+    var examPct = Math.round(((el.examBest || 0) / EXAM_SIZE) * 100);
+    var dateStr = certDateString(new Date());
+    var id = certId();
+
+    var st = document.createElement("style");
+    st.id = "certPageStyle";
+    st.textContent = "@page{size:A4 landscape;margin:0}";
+    document.head.appendChild(st);
+    document.body.classList.add("cert-mode");
+
+    view.innerHTML =
+      '<div class="cert-wrap">' +
+        '<div class="cert-toolbar no-print">' +
+          '<div class="field cert-name-field">' +
+            '<label for="certName">Имя на сертификате</label>' +
+            '<input id="certName" type="text" maxlength="120" placeholder="Имя и фамилия — необязательно" autocomplete="name">' +
+            '<p class="cert-hint">Попадёт на сертификат и в PDF; хранится только в этом браузере.</p>' +
+          '</div>' +
+          '<button type="button" class="btn btn-dark" id="certPrint">Печать / PDF</button>' +
+        '</div>' +
+        '<article class="cert" id="certificate" aria-label="Сертификат о прохождении">' +
+          '<div class="cert-top">' +
+            '<div class="cert-brand"><span class="cert-mark" aria-hidden="true">CL</span><div><b>CRM &amp; Lifecycle</b><span>Advanced course · 2026</span></div></div>' +
+            '<div class="cert-kicker">Сертификат о прохождении</div>' +
+          '</div>' +
+          '<div class="cert-main">' +
+            '<div class="cert-eyebrow">Настоящим подтверждается, что</div>' +
+            '<div class="cert-name" id="certNameOut"></div>' +
+            '<p class="cert-text">прошёл(ла) курс <b>«CRM &amp; Lifecycle Marketing — advanced course»</b>: ' + MODULES.length + ' модулей, ' + LAB_COUNT + ' интерактивных лабораторий, практикум и финальная аттестация по банку из ' + EXAM.length + ' вопросов.</p>' +
+          '</div>' +
+          '<div class="cert-metrics">' +
+            '<div class="cert-m"><span>Квизы по модулям</span><b>' + quizLine + '</b></div>' +
+            '<div class="cert-m"><span>Лучший экзамен</span><b>' + el.examBest + ' из ' + EXAM_SIZE + ' · ' + examPct + '%</b></div>' +
+            '<div class="cert-m"><span>Дата</span><b>' + dateStr + '</b></div>' +
+            '<div class="cert-m"><span>ID сертификата</span><b class="cert-id">' + id + '</b></div>' +
+          '</div>' +
+          '<div class="cert-foot">' +
+            '<div class="cert-sign"><b>Dima Suslov</b><span>автор курса</span></div>' +
+            '<div class="cert-note">ID вычисляется из результатов (модули, квизы, экзамен) и воспроизводится при том же наборе данных.<br>Сертификат сформирован страницей курса по локальному прогрессу браузера · dimkasus.github.io/crm-lifecycle-course</div>' +
+          '</div>' +
+        '</article>' +
+      '</div>';
+
+    var nameInput = qs("#certName", view);
+    var nameOut = qs("#certNameOut", view);
+    nameInput.value = state.certName || "";
+    nameOut.textContent = (state.certName || "").trim() || "Слушатель курса";
+    nameInput.addEventListener("input", function () {
+      var v = nameInput.value.slice(0, 120);
+      state.certName = v;
+      save();
+      nameOut.textContent = v.trim() || "Слушатель курса";
+    });
+    qs("#certPrint", view).addEventListener("click", function () { window.print(); });
   }
 
   /* ---------------- Glossary ---------------- */
