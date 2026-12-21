@@ -1051,7 +1051,106 @@ window.COURSE_CONTENT_EN = {
     "creative": {
       "short": "Creative & CRO",
       "title": "Creative & CRO: idea, message, landing",
-      "lead": "CRO is not endless button A/B tests but a system for finding constraints and testing ideas. Creative is not decoration but a hypothesis about what drives the action."
+      "lead": "CRO is not endless button A/B tests but a system for finding constraints and testing ideas. Creative is not decoration but a hypothesis about what drives the action.",
+      "takeaways": [
+        "Conversion is a function of motivation, clarity, trust and friction; start with diagnosis, not a button.",
+        "One idea per asset; the message must continue the promise, not start a new one.",
+        "Strong concepts matter more than micro-variations: test the idea, then the execution.",
+        "CRO prioritisation without impact/confidence/effort turns into a wish list.",
+        "Guardrails: refund, unsubscribe, complaint, 60-day retention — otherwise local growth kills the economics."
+      ],
+      "content": "<p class=\"lead\">CRO is often reduced to button colour. But if the offer is unclear or the landing does not match the promise, colour will not save it. The task is to find the constraint and test a hypothesis about the cause, not collect \"best practices\".</p>\n\n<h2 id=\"diagnose\">CRO as diagnosis</h2>\n<p>A useful decomposition:</p>\n<div class=\"formula\"><span class=\"fl\">Simplified conversion model</span>Conversion &asymp; Motivation &times; Clarity &times; Trust / Friction</div>\n<ul>\n<li><b>Motivation</b>: the customer understands why they need this and why now.</li>\n<li><b>Clarity</b>: promise, price, next step are read in seconds.</li>\n<li><b>Trust</b>: proof, transparency, risk removal.</li>\n<li><b>Friction</b>: steps, fields, waiting, errors, uncertainty.</li>\n</ul>\n<p>If click-to-purchase falls, the cause may be motivation (wrong segment), clarity (unclear what I'm buying), trust (afraid of being charged) or friction (payment fails). These are four different projects, not one A/B.</p>\n<div class=\"funnel-mini\">\n  <div class=\"funnel-row\"><span>Impression</span><div class=\"funnel-track\"><i style=\"width:100%\"></i></div><span><b>100%</b> · reach</span></div>\n  <div class=\"funnel-row\"><span>Click</span><div class=\"funnel-track\"><i style=\"width:2.4%;background:var(--em-2)\"></i></div><span><b>2.4%</b> · message</span></div>\n  <div class=\"funnel-row\"><span>Landing</span><div class=\"funnel-track\"><i style=\"width:1.7%;background:var(--amber)\"></i></div><span><b>70%</b> of click</span></div>\n  <div class=\"funnel-row\"><span>Add to cart</span><div class=\"funnel-track\"><i style=\"width:0.3%;background:var(--blue);min-width:3px\"></i></div><span><b>18%</b> · offer</span></div>\n  <div class=\"funnel-row\"><span>Purchase</span><div class=\"funnel-track\"><i style=\"width:0.13%;background:var(--coral);min-width:3px\"></i></div><span><b>40%</b> · trust</span></div>\n</div>\n<p class=\"small\" style=\"margin-top:-4px\">Illustrative funnel: each step has its own hypothesis. A drop at click — message/angle; at landing — match and proof; at purchase — trust, price, payment.</p>\n\n<h2 id=\"idea\">One idea per asset</h2>\n<p>A strong message is built as a hierarchy:</p>\n<ol>\n<li><b>Insight</b> — what we know about the customer and their barrier.</li>\n<li><b>Promise</b> — what result they will get.</li>\n<li><b>Mechanism</b> — why it will work.</li>\n<li><b>Proof</b> — why we can be trusted.</li>\n<li><b>CTA</b> — what to do now.</li>\n</ol>\n<div class=\"flow\">\n  <div class=\"flow-step\"><div class=\"n\">01</div><b>Insight</b><small>barrier / motive</small></div><div class=\"flow-arrow\">→</div>\n  <div class=\"flow-step\"><div class=\"n\">02</div><b>Promise</b><small>result</small></div><div class=\"flow-arrow\">→</div>\n  <div class=\"flow-step\"><div class=\"n\">03</div><b>Mechanism</b><small>why it works</small></div><div class=\"flow-arrow\">→</div>\n  <div class=\"flow-step\"><div class=\"n\">04</div><b>Proof</b><small>why to believe</small></div><div class=\"flow-arrow\">→</div>\n  <div class=\"flow-step\"><div class=\"n\">05</div><b>CTA</b><small>one step</small></div>\n</div>\n<p>If an email has three equal ideas, the customer will remember none. One asset — one task: activate, renew, win back, upgrade.</p>\n\n<h2 id=\"angles\">Hook/angle matrix</h2>\n<p>Do not \"come up with creative\" — combine:</p>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Audience / barrier</th><th>Angle</th><th>Proof</th><th>CTA</th></tr></thead>\n<tbody>\n<tr><td>New customer, does not see the value</td><td>Fast first result</td><td>Case in 7 days</td><td>Start with one step</td></tr>\n<tr><td>Pays but does not use</td><td>Missed value</td><td>Personal progress</td><td>Return to the goal</td></tr>\n<tr><td>Doubts the price</td><td>Cost of inaction</td><td>Savings calculation</td><td>Compare plans</td></tr>\n<tr><td>Afraid of being charged</td><td>Transparency and control</td><td>Terms, cancellation in two clicks</td><td>Try safely</td></tr>\n</tbody></table></div>\n<p>An angle is not a headline. It is the reason for the customer to reconsider the decision. A headline is one of its formulations.</p>\n<h3>Creative brief: eight fields</h3>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Field</th><th>Question</th><th>Example</th></tr></thead>\n<tbody>\n<tr><td><b>Audience</b></td><td>Who and at what stage?</td><td>New customer, day 3 of trial</td></tr>\n<tr><td><b>Barrier</b></td><td>What stops the action?</td><td>Does not understand what the plan includes</td></tr>\n<tr><td><b>Insight</b></td><td>What do we know about the cause?</td><td>Afraid of hidden charges</td></tr>\n<tr><td><b>Promise</b></td><td>What result?</td><td>Clear price and cancellation in two clicks</td></tr>\n<tr><td><b>Proof</b></td><td>Why believe?</td><td>Terms, review, example</td></tr>\n<tr><td><b>CTA</b></td><td>One step?</td><td>See the plan</td></tr>\n<tr><td><b>Guardrail</b></td><td>What must not get worse?</td><td>Refund, complaint</td></tr>\n<tr><td><b>Measurement</b></td><td>How will we know it worked?</td><td>Revenue per eligible, holdout</td></tr>\n</tbody></table></div>\n\n<h2 id=\"landing\">Landing: continuing the promise</h2>\n<p>A landing does not start from scratch. It continues what the customer has already read.</p>\n<ul>\n<li><b>Above the fold</b>: clear what it is, for whom, what result and what to click.</li>\n<li><b>Message match</b>: the headline repeats the email/ad promise, not changes the topic.</li>\n<li><b>Proof</b>: numbers, reviews, logos, certificates — next to the point of doubt.</li>\n<li><b>Objections</b>: price, terms, security, \"what if it doesn't fit\".</li>\n<li><b>Risk reversal</b>: guarantee, trial, pause, cancellation.</li>\n<li><b>One CTA</b>: no competing actions.</li>\n<li><b>Form</b>: only necessary fields; clear errors; mobile payment works.</li>\n</ul>\n<div class=\"wireframe\">\n  <div class=\"wf-canvas\">\n    <div class=\"wf-block\"><b>1. Header</b>logo, navigation, sign in</div>\n    <div class=\"wf-block hero\"><b>2. Hero</b>one outcome + for whom + CTA<br><span style=\"color:var(--em)\">\"Pass the exam on the first try\"</span></div>\n    <div class=\"wf-block proof\"><b>3. Proof</b>number / review / logos</div>\n    <div class=\"wf-block\"><b>4. Objections</b>price, terms, security, \"what if it doesn't fit\"</div>\n    <div class=\"wf-block cta\">5. Primary CTA · one step</div>\n    <div class=\"wf-block\"><b>6. Risk reversal</b>guarantee, trial, pause, cancellation</div>\n    <div class=\"wf-block\"><b>7. Footer</b>legal, consent, contacts</div>\n  </div>\n  <div class=\"wf-notes\">\n    <div class=\"wf-note\"><b>1–2.</b> Check message match: the headline continues the promise, not changes the topic.</div>\n    <div class=\"wf-note\"><b>3–4.</b> Proof and objections must sit next to the point of doubt, not in the footer.</div>\n    <div class=\"wf-note\"><b>5.</b> One CTA. Secondary actions must not compete with the primary one.</div>\n    <div class=\"wf-note\"><b>6–7.</b> Risk removal and legal transparency are part of conversion, not a \"formality\".</div>\n  </div>\n</div>\n\n<h2 id=\"research\">Research stack</h2>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Source</th><th>What it gives</th><th>Limitation</th></tr></thead>\n<tbody>\n<tr><td>Funnel analytics</td><td>Where users drop off</td><td>Does not explain why</td></tr>\n<tr><td>Session replay</td><td>Behaviour and errors</td><td>Privacy, selection</td></tr>\n<tr><td>Heatmaps</td><td>Attention and clicks</td><td>Does not show intent</td></tr>\n<tr><td>On-site survey</td><td>Reason for refusal</td><td>Small sample, bias</td></tr>\n<tr><td>Customer interviews</td><td>Language and barriers</td><td>Does not scale, self-report</td></tr>\n<tr><td>Support tickets</td><td>Real friction</td><td>Only those who reached support</td></tr>\n</tbody></table></div>\n<p>Triangulate: analytics shows <i>where</i>, qualitative methods — <i>why</i>, an experiment — <i>what will change</i>.</p>\n\n<h3>B2C and B2B: different constraints</h3>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Aspect</th><th>B2C / low-ticket</th><th>B2B / high-ticket</th></tr></thead>\n<tbody>\n<tr><td>Decision</td><td>Fast, emotional, individual</td><td>Committee, risk, budget, integration</td></tr>\n<tr><td>Main barrier</td><td>Clarity and friction</td><td>Trust, security, ROI, internal approvals</td></tr>\n<tr><td>Proof</td><td>Reviews, numbers, simplicity</td><td>Cases, pilots, SLA, security, references</td></tr>\n<tr><td>CTA</td><td>Buy / try</td><td>Demo / pilot / ROI calculation</td></tr>\n<tr><td>Test cycle</td><td>Days</td><td>Weeks–months</td></tr>\n</tbody></table></div>\n\n<h2 id=\"prioritize\">CRO prioritisation</h2>\n<p>ICE (Impact, Confidence, Effort) is useful if you honestly assess confidence. The mistake is giving high impact to hypotheses that do not change the constraint.</p>\n<div class=\"formula\"><span class=\"fl\">ICE</span>ICE = Impact &times; Confidence / Effort<br><span class=\"cm\">Impact is on the target metric, not on \"engagement\".</span></div>\n<p>Separate <b>big bets</b> (new offer, pricing, onboarding) and <b>quick wins</b> (clarity, proof, form). Big bets need power and time; quick wins can be tested faster, but they rarely save a bad offer.</p>\n\n<h2 id=\"testing\">Creative testing</h2>\n<ul>\n<li><b>Concept vs execution</b>: first test the idea (angle), then the wording/design.</li>\n<li><b>One element</b> at a time if effects do not interact; otherwise factorial with sufficient power.</li>\n<li><b>Do not test 10 variants on a small base</b> without a multiplicity correction.</li>\n<li><b>Look at the long term</b>: novelty can give a short-term lift that disappears.</li>\n<li><b>Guardrails</b>: refund, unsubscribe, complaint, 60-day retention.</li>\n</ul>\n<div class=\"callout trap\"><div class=\"cl\">Trap</div><p>\"The button gave +0.2%\" may be noise. If you did not calculate MDE and fix a horizon, that is not a result but randomness.</p></div>\n\n<h2 id=\"ai\">AI and creative</h2>\n<p>AI lowers the cost of variants but increases the risk of uniform \"average\" content. The winners are those with:</p>\n<ul>\n<li>strong insight and positioning;</li>\n<li>a brand system and taste;</li>\n<li>a process for evaluating variants (evals, brand safety, legal);</li>\n<li>hypotheses, not just text generation.</li>\n</ul>\n\n<div data-lab=\"cro-prioritization\"></div>\n\n<h2 id=\"case\">Teardown: \"the button gave +0.2%, the problem was the offer\"</h2>\n<p>The team spent a month testing CTA colour and text. Conversion did not grow. Interviews showed: customers did not understand what the plan includes and whether they could cancel. The solution — a comparison table, transparent terms and a new trial, not a button. CRO began with diagnosis, not design.</p>\n\n<h2 id=\"checklist\">Module checklist</h2>\n<ul>\n<li>The constraint is named: motivation, clarity, trust or friction.</li>\n<li>One idea per asset; the message matches the landing.</li>\n<li>Proof sits next to the doubt.</li>\n<li>Hypotheses are prioritised by impact/confidence/effort.</li>\n<li>There is MDE, a horizon and guardrails.</li>\n<li>AI creative passes brand/legal/quality review.</li>\n</ul>\n",
+      "caseHtml": "<h2 id=\"minicase\">Case: a button with ICE 26 and an effect that lasted six weeks</h2>\n<p>The CRO team collected 40 hypotheses and scored them by ICE. The leader was \"a new button with different text\": Impact 9, Confidence 9, Ease 8, total 26. A test on 8,000 users per variant: conversion 3.2% → 3.5%, relative lift 9.4%, 95% CI for the difference [0.05; 0.55] p.p. Six weeks after rollout conversion levelled off: 3.22% vs 3.25%.</p>\n<div class=\"case-q\"><b>Question.</b> Why was the ICE score misleading and what did the team miss in the test design?</div>\n<details class=\"case-answer\"><summary><span class=\"case-open-txt\">Show solution</span><span class=\"case-close-txt\">Hide solution</span></summary><div class=\"case-body\">\n<p>Confidence 9 was backed by nothing: before the test there was no data that button text affects conversion at all. In reality confidence in such a hypothesis is 2–3 out of 10. ICE does not forbid high scores, but with honest confidence the \"button\" idea would get about 9×3×8 = 18 and would not beat conceptual landing and offer hypotheses.</p>\n<p>Second: the test checked execution, not concept. A new button did not change the reason for refusal, so the effect turned out to be short-term novelty: by week six it was gone. Statistical significance at a CI boundary of 0.05 p.p. was marginal — the sample barely captured an effect, not a durable mechanism.</p>\n<p>Third: horizon. For six weeks nobody looked at the cohort after rollout, although the novelty effect is a known risk in CRM.</p>\n<p><b>Conclusion.</b> Test conceptual hypotheses on qualitative metrics before launch (concept test), keep execution tests longer than the novelty horizon and look at the effect on repeated cohorts. ICE is useful as a filter when confidence is honest and Ease does not eat the risk.</p>\n</div></details>\n<p class=\"case-src\">Synthetic example: the numbers are illustrative and are not benchmarks.</p>",
+      "quiz": [
+        {
+          "q": "What does \"one idea per asset\" mean?",
+          "options": [
+            "The message has one task and one main meaning, not three equal promises",
+            "An email must have one image",
+            "You can use only one channel",
+            "You should test only one button"
+          ],
+          "answer": 0,
+          "explanation": "Competing ideas dilute attention. One asset — one task and one primary CTA."
+        },
+        {
+          "q": "Where is conversion most often lost after the click?",
+          "options": [
+            "Message match, clarity of terms, trust and payment friction",
+            "Only in button colour",
+            "Only in email length",
+            "In the size of the CRM team"
+          ],
+          "answer": 0,
+          "explanation": "Landing and payment are frequent loss points. The promise must continue, terms be clear, payment work."
+        },
+        {
+          "q": "How does a concept test differ from an execution test?",
+          "options": [
+            "Concept tests the idea/angle, execution — the wording, design or CTA",
+            "Concept is always cheaper",
+            "Execution needs no sample",
+            "They are the same"
+          ],
+          "answer": 0,
+          "explanation": "First test whether the cause/idea works, then how best to execute it."
+        },
+        {
+          "q": "Why is ICE dangerous without honest confidence?",
+          "options": [
+            "It promotes ideas with high impact but low probability of effect",
+            "It ignores effort",
+            "It applies only to email",
+            "It always underestimates impact"
+          ],
+          "answer": 0,
+          "explanation": "Confidence is calibration. Without it priority goes to pretty but unrealistic hypotheses."
+        },
+        {
+          "q": "What is message hierarchy in CRM creative?",
+          "options": [
+            "Order: one main message, then proof and CTA",
+            "Font hierarchy of headlines",
+            "A list of all product benefits",
+            "A schedule for sending a series of emails"
+          ],
+          "answer": 0,
+          "explanation": "Message hierarchy sets what the customer understands first; when the main thing is one, the next step becomes obvious."
+        },
+        {
+          "q": "What parts make a strong value proposition?",
+          "options": [
+            "A promise of the result, the difference from alternatives and proof",
+            "A slogan, emojis and a QR code",
+            "A discount, timer and deadline",
+            "The company name and its mission"
+          ],
+          "answer": 0,
+          "explanation": "The customer must understand what they get, why it is better and why to believe; without any part the proposition sags."
+        },
+        {
+          "q": "What should be checked after rolling out a CRO test winner?",
+          "options": [
+            "Guardrails and persistence of the effect over several weeks to catch novelty",
+            "Only the test p-value",
+            "Only support reviews",
+            "Nothing, the test is over"
+          ],
+          "answer": 0,
+          "explanation": "A short-term lift may be novelty. Check guardrails, long-term metrics and repeated cohorts."
+        },
+        {
+          "q": "Two hypotheses got the same ICE. How to choose the first one?",
+          "options": [
+            "By expected effect on the primary metric with less traffic and time to result",
+            "Alphabetically",
+            "By description length",
+            "By the opinion of the most senior employee"
+          ],
+          "answer": 0,
+          "explanation": "ICE is a rough filter; on a tie, expected value, probability of a false conclusion and cost of the test decide."
+        }
+      ]
     },
     "monetization": {
       "short": "Monetization",

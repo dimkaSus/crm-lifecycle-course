@@ -262,10 +262,25 @@ for (const vp of viewports) {
     h1: document.querySelector(".mod-hero h1").textContent,
     note: (document.querySelector(".i18n-note") || {}).textContent || "",
     content: document.querySelector("#moduleProse").textContent,
+    quiz: document.querySelector("[data-quiz=creative] .qt") ? document.querySelector("[data-quiz=creative] .qt").textContent : "",
+    labs: [...document.querySelectorAll("[data-lab]")].filter((x) => x.dataset.mounted).length,
   }));
-  check(/[A-Za-z]{4,}/.test(enCreative.h1), "EN: название непереведённого creative переведено (мета из content.en.js)");
-  check(/not translated yet/.test(enCreative.note), "EN: отсутствие перевода модуля creative явно помечено");
-  check(/[А-Яа-яЁё]/.test(enCreative.content), "EN: непереведённый модуль показывает русский оригинал без падения");
+  check(/[A-Za-z]{4,}/.test(enCreative.h1) && /Creative|CRO/i.test(enCreative.h1), "EN: модуль creative — английский заголовок из content.en.js");
+  check(/CRO as diagnosis/.test(enCreative.content) && /Landing: continuing the promise/.test(enCreative.content), "EN: контент модуля creative подключён из файла языка");
+  check(/not translated yet/.test(enCreative.note) === false && /Interactive labs/.test(enCreative.note), "EN: у переведённого creative пометка о лабораториях");
+  check(/[A-Za-z]{4,}/.test(enCreative.quiz) && !/[А-Яа-яЁё]/.test(enCreative.quiz), "EN: вопросы квиза creative на английском");
+  check(enCreative.labs >= 1, "EN: лаборатория cro-prioritization модуля creative смонтирована");
+
+  await page.evaluate(() => { location.hash = "#/module/monetization"; });
+  await page.waitForTimeout(350);
+  const enMonet = await page.evaluate(() => ({
+    h1: document.querySelector(".mod-hero h1").textContent,
+    note: (document.querySelector(".i18n-note") || {}).textContent || "",
+    content: document.querySelector("#moduleProse").textContent,
+  }));
+  check(/[A-Za-z]{4,}/.test(enMonet.h1), "EN: название непереведённого monetization переведено (мета из content.en.js)");
+  check(/not translated yet/.test(enMonet.note), "EN: отсутствие перевода модуля monetization явно помечено");
+  check(/[А-Яа-яЁё]/.test(enMonet.content), "EN: непереведённый модуль показывает русский оригинал без падения");
   check(errors.length === 0, "EN: JS-ошибок 0");
 
   await page.click("#langBtn");
