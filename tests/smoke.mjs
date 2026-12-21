@@ -123,7 +123,7 @@ for (const vp of viewports) {
   check(/Channels and their constraints/.test(enCh.h1), "EN: модуль channels — английский заголовок из content.en.js");
   check(/How to choose a channel/.test(enCh.content), "EN: контент модуля channels подключён из отдельного файла языка");
   check(/questions from a bank/.test(enCh.quiz), "EN: интерфейс квиза переведён");
-  check(/Interactive labs/.test(enCh.note), "EN: у переведённого модуля есть пометка о непереведённых виджетах");
+  check(!enCh.note, "EN: у переведённого модуля нет плашки о непереведённом контенте");
 
   await page.evaluate(() => { location.hash = "#/module/metrics"; });
   await page.waitForTimeout(350);
@@ -135,7 +135,7 @@ for (const vp of viewports) {
   }));
   check(/Metrics and retention economics/.test(enMet.h1), "EN: модуль metrics — английский заголовок из content.en.js");
   check(/The metric contract: seven mandatory fields/.test(enMet.content), "EN: контент модуля metrics подключён из файла языка");
-  check(/not translated yet/.test(enMet.note) === false && /Interactive labs/.test(enMet.note), "EN: у переведённого metrics пометка о лабораториях, а не о непереведённом модуле");
+  check(!enMet.note, "EN: у переведённого enMet нет плашки");
   check(/[A-Za-z]{4,}/.test(enMet.quiz) && !/[А-Яа-яЁё]/.test(enMet.quiz), "EN: вопросы квиза metrics на английском");
 
   await page.evaluate(() => { location.hash = "#/module/goals"; });
@@ -148,7 +148,7 @@ for (const vp of viewports) {
   }));
   check(/CRM goals and objectives/.test(enGoals.h1), "EN: модуль goals — английский заголовок из content.en.js");
   check(/Three mandates and one constraint/.test(enGoals.content), "EN: контент модуля goals подключён из файла языка");
-  check(/not translated yet/.test(enGoals.note) === false && /Interactive labs/.test(enGoals.note), "EN: у переведённого goals пометка о лабораториях");
+  check(!enGoals.note, "EN: у переведённого enGoals нет плашки");
   check(/[A-Za-z]{4,}/.test(enGoals.quiz) && !/[А-Яа-яЁё]/.test(enGoals.quiz), "EN: вопросы квиза goals на английском");
 
   await page.evaluate(() => { location.hash = "#/module/stack"; });
@@ -162,7 +162,7 @@ for (const vp of viewports) {
   }));
   check(/Technical setup and data stack/.test(enStack.h1), "EN: модуль stack — английский заголовок из content.en.js");
   check(/Reference architecture/.test(enStack.content) && /Data contracts: who guarantees quality/.test(enStack.content), "EN: контент модуля stack подключён из файла языка");
-  check(/not translated yet/.test(enStack.note) === false && /Interactive labs/.test(enStack.note), "EN: у переведённого stack пометка о лабораториях");
+  check(!enStack.note, "EN: у переведённого enStack нет плашки");
   check(/[A-Za-z]{4,}/.test(enStack.quiz) && !/[А-Яа-яЁё]/.test(enStack.quiz), "EN: вопросы квиза stack на английском");
   check(enStack.labs >= 1, "EN: лаборатория модуля stack смонтирована");
 
@@ -177,7 +177,7 @@ for (const vp of viewports) {
   }));
   check(/[A-Za-z]{4,}/.test(enAnalytics.h1) && /Analytics/.test(enAnalytics.h1), "EN: модуль analytics — английский заголовок из content.en.js");
   check(/Three layers of reporting/.test(enAnalytics.content) && /Cohort analysis/.test(enAnalytics.content), "EN: контент модуля analytics подключён из файла языка");
-  check(/not translated yet/.test(enAnalytics.note) === false && /Interactive labs/.test(enAnalytics.note), "EN: у переведённого analytics пометка о лабораториях");
+  check(!enAnalytics.note, "EN: у переведённого enAnalytics нет плашки");
   check(/[A-Za-z]{4,}/.test(enAnalytics.quiz) && !/[А-Яа-яЁё]/.test(enAnalytics.quiz), "EN: вопросы квиза analytics на английском");
   check(enAnalytics.labs >= 2, "EN: обе лаборатории analytics (experiments, cohorts) смонтированы");
 
@@ -192,7 +192,7 @@ for (const vp of viewports) {
   }));
   check(/[A-Za-z]{4,}/.test(enSegments.h1) && /segment/i.test(enSegments.h1), "EN: модуль segments — английский заголовок из content.en.js");
   check(/Base health: from total to addressable/.test(enSegments.content) && /RFM: how to use it and where it breaks/.test(enSegments.content), "EN: контент модуля segments подключён из файла языка");
-  check(/not translated yet/.test(enSegments.note) === false && /Interactive labs/.test(enSegments.note), "EN: у переведённого segments пометка о лабораториях");
+  check(!enSegments.note, "EN: у переведённого enSegments нет плашки");
   check(/[A-Za-z]{4,}/.test(enSegments.quiz) && !/[А-Яа-яЁё]/.test(enSegments.quiz), "EN: вопросы квиза segments на английском");
   check(enSegments.labs >= 1, "EN: лаборатория rfm модуля segments смонтирована");
 
@@ -207,7 +207,7 @@ for (const vp of viewports) {
   }));
   check(/[A-Za-z]{4,}/.test(enDesign.h1) && /Design/.test(enDesign.h1), "EN: модуль design — английский заголовок из content.en.js");
   check(/Principles that matter more than trends/.test(enDesign.content) && /Email anatomy/.test(enDesign.content), "EN: контент модуля design подключён из файла языка");
-  check(/not translated yet/.test(enDesign.note) === false && /Interactive labs/.test(enDesign.note), "EN: у переведённого design пометка о лабораториях");
+  check(!enDesign.note, "EN: у переведённого enDesign нет плашки");
   check(/[A-Za-z]{4,}/.test(enDesign.quiz) && !/[А-Яа-яЁё]/.test(enDesign.quiz), "EN: вопросы квиза design на английском");
   check(enDesign.labs >= 1, "EN: лаборатория email-anatomy модуля design смонтирована");
 
@@ -222,7 +222,7 @@ for (const vp of viewports) {
   }));
   check(/[A-Za-z]{4,}/.test(enOffers.h1) && /offer|conversion/i.test(enOffers.h1), "EN: модуль offers — английский заголовок из content.en.js");
   check(/An offer is not a discount/.test(enOffers.content) && /The economics of a discount/.test(enOffers.content), "EN: контент модуля offers подключён из файла языка");
-  check(/not translated yet/.test(enOffers.note) === false && /Interactive labs/.test(enOffers.note), "EN: у переведённого offers пометка о лабораториях");
+  check(!enOffers.note, "EN: у переведённого enOffers нет плашки");
   check(/[A-Za-z]{4,}/.test(enOffers.quiz) && !/[А-Яа-яЁё]/.test(enOffers.quiz), "EN: вопросы квиза offers на английском");
   check(enOffers.labs >= 1, "EN: лаборатория offer модуля offers смонтирована");
 
@@ -237,7 +237,7 @@ for (const vp of viewports) {
   }));
   check(/[A-Za-z]{4,}/.test(enMl.h1) && /ML|NBA/.test(enMl.h1), "EN: модуль ml — английский заголовок из content.en.js");
   check(/Where ML is genuinely useful/.test(enMl.content) && /NBA vs NBO: two layers of decision/.test(enMl.content), "EN: контент модуля ml подключён из файла языка");
-  check(/not translated yet/.test(enMl.note) === false && /Interactive labs/.test(enMl.note), "EN: у переведённого ml пометка о лабораториях");
+  check(!enMl.note, "EN: у переведённого enMl нет плашки");
   check(/[A-Za-z]{4,}/.test(enMl.quiz) && !/[А-Яа-яЁё]/.test(enMl.quiz), "EN: вопросы квиза ml на английском");
   check(enMl.labs >= 1, "EN: лаборатория nba модуля ml смонтирована");
 
@@ -252,7 +252,7 @@ for (const vp of viewports) {
   }));
   check(/[A-Za-z]{4,}/.test(enBeh.h1) && /Behavioral/i.test(enBeh.h1), "EN: модуль behavioral — английский заголовок из content.en.js");
   check(/Why a customer does not do what they say/.test(enBeh.content) && /Choice architecture without dark patterns/.test(enBeh.content), "EN: контент модуля behavioral подключён из файла языка");
-  check(/not translated yet/.test(enBeh.note) === false && /Interactive labs/.test(enBeh.note), "EN: у переведённого behavioral пометка о лабораториях");
+  check(!enBeh.note, "EN: у переведённого enBeh нет плашки");
   check(/[A-Za-z]{4,}/.test(enBeh.quiz) && !/[А-Яа-яЁё]/.test(enBeh.quiz), "EN: вопросы квиза behavioral на английском");
   check(enBeh.labs >= 1, "EN: лаборатория behavioral-audit модуля behavioral смонтирована");
 
@@ -267,7 +267,7 @@ for (const vp of viewports) {
   }));
   check(/[A-Za-z]{4,}/.test(enCreative.h1) && /Creative|CRO/i.test(enCreative.h1), "EN: модуль creative — английский заголовок из content.en.js");
   check(/CRO as diagnosis/.test(enCreative.content) && /Landing: continuing the promise/.test(enCreative.content), "EN: контент модуля creative подключён из файла языка");
-  check(/not translated yet/.test(enCreative.note) === false && /Interactive labs/.test(enCreative.note), "EN: у переведённого creative пометка о лабораториях");
+  check(!enCreative.note, "EN: у переведённого enCreative нет плашки");
   check(/[A-Za-z]{4,}/.test(enCreative.quiz) && !/[А-Яа-яЁё]/.test(enCreative.quiz), "EN: вопросы квиза creative на английском");
   check(enCreative.labs >= 1, "EN: лаборатория cro-prioritization модуля creative смонтирована");
 
@@ -282,7 +282,7 @@ for (const vp of viewports) {
   }));
   check(/[A-Za-z]{4,}/.test(enMonet.h1) && /Monetization/i.test(enMonet.h1), "EN: модуль monetization — английский заголовок из content.en.js");
   check(/Monetization as a system/.test(enMonet.content) && /Packaging: plans and boundaries/.test(enMonet.content), "EN: контент модуля monetization подключён из файла языка");
-  check(/not translated yet/.test(enMonet.note) === false && /Interactive labs/.test(enMonet.note), "EN: у переведённого monetization пометка о лабораториях");
+  check(!enMonet.note, "EN: у переведённого enMonet нет плашки");
   check(/[A-Za-z]{4,}/.test(enMonet.quiz) && !/[А-Яа-яЁё]/.test(enMonet.quiz), "EN: вопросы квиза monetization на английском");
   check(enMonet.labs >= 1, "EN: лаборатория monetization смонтирована");
 
@@ -297,7 +297,7 @@ for (const vp of viewports) {
   }));
   check(/[A-Za-z]{4,}/.test(enFuture.h1), "EN: модуль future — английский заголовок из content.en.js");
   check(/What is changing/.test(enFuture.content) && /AI governance: six controls/.test(enFuture.content), "EN: контент модуля future подключён из файла языка");
-  check(/not translated yet/.test(enFuture.note) === false && /Interactive labs/.test(enFuture.note), "EN: у переведённого future пометка о лабораториях");
+  check(!enFuture.note, "EN: у переведённого enFuture нет плашки");
   check(/[A-Za-z]{4,}/.test(enFuture.quiz) && !/[А-Яа-яЁё]/.test(enFuture.quiz), "EN: вопросы квиза future на английском");
   check(enFuture.labs >= 1, "EN: лаборатория career модуля future смонтирована");
 
@@ -312,9 +312,35 @@ for (const vp of viewports) {
   }));
   check(/[A-Za-z]{4,}/.test(enLead.h1) && /Leadership|Capstone/i.test(enLead.h1), "EN: модуль leadership — английский заголовок из content.en.js");
   check(/Leader vs manager/.test(enLead.content) && /Capstone: what is defended/.test(enLead.content), "EN: контент модуля leadership подключён из файла языка");
-  check(/not translated yet/.test(enLead.note) === false && /Interactive labs/.test(enLead.note), "EN: у переведённого leadership пометка о лабораториях");
+  check(!enLead.note, "EN: у переведённого enLead нет плашки");
   check(/[A-Za-z]{4,}/.test(enLead.quiz) && !/[А-Яа-яЁё]/.test(enLead.quiz), "EN: вопросы квиза leadership на английском");
   check(enLead.labs >= 1, "EN: лаборатория leadership смонтирована");
+
+  await page.evaluate(() => { location.hash = "#/module/metrics"; });
+  await page.waitForTimeout(450);
+  const enLab = await page.evaluate(() => {
+    const host = document.querySelector("[data-lab=unit-economics]");
+    const h3 = host ? host.querySelector("h3").textContent : "";
+    const cyr1 = host ? /[А-Яа-яЁё]/.test(host.textContent) : true;
+    const r = host ? host.querySelector("#ue-ret") : null;
+    if (r) { r.value = "95"; r.dispatchEvent(new Event("input")); }
+    return { h3, cyr1, cyr2: host ? /[А-Яа-яЁё]/.test(host.textContent) : true, mounted: host ? !!host.dataset.mounted : false };
+  });
+  check(enLab.mounted && /Build the cohort economics/.test(enLab.h3), "EN: лаборатория unit-economics на английском");
+  check(enLab.cyr1 === false && enLab.cyr2 === false, "EN: лаборатория и пересчёт после ввода без кириллицы");
+
+  await page.evaluate(() => { location.hash = "#/module/analytics"; });
+  await page.waitForTimeout(600);
+  const enDs = await page.evaluate(() => {
+    const w = document.querySelector(".ds-lab[data-ds=cohorts]");
+    if (!w) return { ok: false };
+    const ins = w.querySelectorAll(".ds-fields input");
+    [["81.2"], ["64.0"]].forEach((v, i) => { if (ins[i]) { ins[i].value = v[0]; ins[i].dispatchEvent(new Event("input")); } });
+    w.querySelector("[data-ds-check]").click();
+    const res = w.querySelector(".ds-result");
+    return { ok: true, correct: /Correct:/.test(res.textContent), cyr: /[А-Яа-яЁё]/.test(w.textContent) || /[А-Яа-яЁё]/.test(res.textContent) };
+  });
+  check(enDs.ok && enDs.correct && enDs.cyr === false, "EN: учебное задание с датасетом — ответ на английском, Correct");
 
   await page.evaluate(() => { location.hash = "#/templates"; });
   await page.waitForTimeout(350);

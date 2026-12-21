@@ -417,6 +417,7 @@
   }
 
   function render() {
+    window.__courseLang = state.lang === "en" ? "en" : "ru";
     var route = parseRoute();
     if (route.name !== "review") reviewSession = null;
     document.body.classList.remove("cert-mode");
@@ -996,10 +997,8 @@
     var hs = moduleHeadings(m);
     var hasToc = hs.length >= 2;
     var langNote = "";
-    if (state.lang === "en") {
-      langNote = mv.translated
-        ? enNote("Module text and quiz are translated. Interactive labs, charts and some widget labels remain in Russian for now.")
-        : enNote("This module is not translated yet — module text, quiz and case are shown in Russian. The interface is in English.");
+    if (state.lang === "en" && !mv.translated) {
+      langNote = enNote("This module is not translated yet — module text, quiz and case are shown in Russian. The interface is in English.");
     }
     var links = hasToc ? tocLinks(m, hs) : "";
     var reviewBar = "";
@@ -2309,6 +2308,7 @@
   }
 
   function init() {
+    window.__courseLang = state.lang === "en" ? "en" : "ru";
     buildNav();
     buildSearchIndex();
     validateExamLinks();

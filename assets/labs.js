@@ -35,27 +35,27 @@
      1. UNIT ECONOMICS
      ========================================================= */
   function unitEconomics(host) {
-    shell(host, "01", "Лаборатория · unit economics", "Соберите экономику когорты",
-      "Меняйте удержание, ARPU и CAC — смотрите, как меняются LTV, payback и форма кривой.",
+    shell(host, "01", T("Лаборатория · unit economics"), T("Соберите экономику когорты"),
+      T("Меняйте удержание, ARPU и CAC — смотрите, как меняются LTV, payback и форма кривой."),
       '<div class="lab-grid wide">' +
         '<div class="controls">' +
-          range("ue-n", "Размер когорты", 1000, 100000, 1000, 10000, "10 000") +
-          range("ue-ret", "Удержание в месяц", 70, 99, 0.5, 90, "90%") +
-          range("ue-exp", "Рост ARPU в месяц", 0, 5, 0.1, 1, "+1,0%") +
-          range("ue-arpu", "ARPU, месяц 0", 5, 200, 1, 30, "$30") +
+          range("ue-n", T("Размер когорты"), 1000, 100000, 1000, 10000, "10 000") +
+          range("ue-ret", T("Удержание в месяц"), 70, 99, 0.5, 90, "90%") +
+          range("ue-exp", T("Рост ARPU в месяц"), 0, 5, 0.1, 1, "+1,0%") +
+          range("ue-arpu", T("ARPU, месяц 0"), 5, 200, 1, 30, "$30") +
           range("ue-margin", "Gross margin", 20, 95, 1, 70, "70%") +
           range("ue-cac", "CAC", 10, 500, 5, 60, "$60") +
-          range("ue-disc", "Ставка дисконтирования", 0, 3, 0.1, 1, "1,0%") +
-          '<p class="lab-note">LTV считается как дисконтированная contribution margin на одного клиента из стартовой когорты. Payback — месяц, когда накопленная contribution покрывает CAC.</p>' +
+          range("ue-disc", T("Ставка дисконтирования"), 0, 3, 0.1, 1, "1,0%") +
+          T('<p class="lab-note">LTV считается как дисконтированная contribution margin на одного клиента из стартовой когорты. Payback — месяц, когда накопленная contribution покрывает CAC.</p>') +
         '</div>' +
         '<div>' +
           '<div class="results" id="ue-results"></div>' +
           '<div class="tabs" id="ue-tabs">' +
-            '<button class="on" data-tab="ret">Удержание</button>' +
+            T('<button class="on" data-tab="ret">Удержание</button>') +
             '<button data-tab="rev">Contribution</button>' +
           '</div>' +
-          '<div class="tab-panel on" id="ue-panel-ret"><div class="viz" id="ue-chart-ret"></div><div class="chart-caption">Остаток когорты по месяцам. Площадь — для акцента на скорости оттока.</div></div>' +
-          '<div class="tab-panel" id="ue-panel-rev"><div class="viz" id="ue-chart-rev"></div><div class="chart-caption">Месячная contribution margin когорты после маржи и дисконтирования.</div></div>' +
+          T('<div class="tab-panel on" id="ue-panel-ret"><div class="viz" id="ue-chart-ret"></div><div class="chart-caption">Остаток когорты по месяцам. Площадь — для акцента на скорости оттока.</div></div>') +
+          T('<div class="tab-panel" id="ue-panel-rev"><div class="viz" id="ue-chart-rev"></div><div class="chart-caption">Месячная contribution margin когорты после маржи и дисконтирования.</div></div>') +
         '</div>' +
       '</div>');
 
@@ -114,14 +114,14 @@
       var v = values();
       updateLabels(v);
       var r = calc(v);
-      var pay = r.payback === null ? "&gt; 24 мес." : r.payback + " мес.";
+      var pay = r.payback === null ? T("&gt; 24 мес.") : r.payback + T(" мес.");
       var cards = [
         ["LTV", F.money(r.ltv, 1), "contribution, discounted"],
-        ["LTV / CAC", r.ltvCac.toFixed(2) + "×", r.ltvCac >= 3 ? "здоровый запас" : r.ltvCac >= 1.5 ? "умеренный" : "риск"],
-        ["Payback", pay, "возврат CAC"],
-        ["Retention M12", F.pct(r.m12ret * 100, 1), "от стартовой когорты"],
-        ["Revenue M12", F.money(r.m12rev), "месячная выручка"],
-        ["Cohort revenue retention", F.pct(r.revRet12 * 100, 1), "M12 к выручке M0"]
+        ["LTV / CAC", r.ltvCac.toFixed(2) + "×", r.ltvCac >= 3 ? T("здоровый запас") : r.ltvCac >= 1.5 ? T("умеренный") : T("риск")],
+        ["Payback", pay, T("возврат CAC")],
+        ["Retention M12", F.pct(r.m12ret * 100, 1), T("от стартовой когорты")],
+        ["Revenue M12", F.money(r.m12rev), T("месячная выручка")],
+        ["Cohort revenue retention", F.pct(r.revRet12 * 100, 1), T("M12 к выручке M0")]
       ];
       qs("#ue-results", host).innerHTML = cards.map(function (c, i) {
         var cls = i === 1 ? (r.ltvCac >= 3 ? " good" : r.ltvCac < 1.5 ? " bad" : "") : "";
@@ -131,9 +131,9 @@
       var labels = r.customers.map(function (_, i) { return "M" + i; });
       window.Charts.line(qs("#ue-chart-ret", host), {
         labels: labels,
-        series: [{ name: "Остаток когорты", values: r.customers, color: "#0B6B53", area: true }],
+        series: [{ name: T("Остаток когорты"), values: r.customers, color: "#0B6B53", area: true }],
         yFormat: function (x) { return F.short(x); },
-        tipFormat: function (x) { return F.num(x, 0) + " чел."; },
+        tipFormat: function (x) { return F.num(x, 0) + T(" чел."); },
         height: 240,
         xEvery: 3
       });
@@ -166,15 +166,15 @@
      ========================================================= */
   function lifecycle(host) {
     var stages = [
-      { id: "new", t: "New", s: "первый контакт", goal: "Довести до первого результата, а не до покупки любой ценой.", trigger: "Регистрация / первый лид / старт триала.", offer: "Быстрый win, onboarding-чек-лист, помощь человеком.", channel: "Email + in-app + push", metric: "Activation rate, time-to-first-value", guard: "Не перегружать шагами; не продавать до ценности." },
-      { id: "active", t: "Activated", s: "есть первый результат", goal: "Сформировать привычку и второй результат.", trigger: "Ключевое действие выполнено 1–2 раза.", offer: "Серия, план, напоминание, социальное доказательство.", channel: "Email + push + in-app", metric: "D7/D30 retention, 2-я покупка", guard: "Частота; не подменять продукт коммуникацией." },
-      { id: "habit", t: "Habit", s: "регулярное использование", goal: "Удержать и расширить ценность.", trigger: "Регулярная активность / повторная покупка.", offer: "Апгрейд, bundle, annual plan, cross-sell.", channel: "Email + in-app + WhatsApp", metric: "NRR, ARPU, expansion", guard: "Не делать upsell до подтверждённой ценности." },
-      { id: "risk", t: "At-risk", s: "сигнал снижения", goal: "Предотвратить уход, поняв причину.", trigger: "Падение активности / конец периода / тикет.", offer: "Pause, downgrade, human assist, релевантная помощь.", channel: "Email + push + call", metric: "Renewal, saved revenue", guard: "Не спамить; не давать скидку без причины." },
-      { id: "churn", t: "Churned", s: "нет оплаты/активности", goal: "Понять причину и вернуть, если есть fit.", trigger: "Истечение периода / отмена.", offer: "Reactivation, новый старт, изменённые условия.", channel: "Email + WhatsApp + SMS", metric: "Return rate, reactivation ROI", guard: "Не возвращать любой ценой; consent." },
-      { id: "win", t: "Win-back", s: "ушедший, но reachable", goal: "Вернуть с релевантным оффером или отпустить.", trigger: "Окно после churn / сигнал изменения.", offer: "Причина ухода + новый сценарий; скидка — последний рычаг.", channel: "Email + WhatsApp + paid retargeting", metric: "Return rate, 90-day retained contribution", guard: "Sunset после N попыток; не обучать ждать промо." }
+      { id: "new", t: "New", s: T("первый контакт"), goal: T("Довести до первого результата, а не до покупки любой ценой."), trigger: T("Регистрация / первый лид / старт триала."), offer: T("Быстрый win, onboarding-чек-лист, помощь человеком."), channel: "Email + in-app + push", metric: "Activation rate, time-to-first-value", guard: T("Не перегружать шагами; не продавать до ценности.") },
+      { id: "active", t: "Activated", s: T("есть первый результат"), goal: T("Сформировать привычку и второй результат."), trigger: T("Ключевое действие выполнено 1–2 раза."), offer: T("Серия, план, напоминание, социальное доказательство."), channel: "Email + push + in-app", metric: T("D7/D30 retention, 2-я покупка"), guard: T("Частота; не подменять продукт коммуникацией.") },
+      { id: "habit", t: "Habit", s: T("регулярное использование"), goal: T("Удержать и расширить ценность."), trigger: T("Регулярная активность / повторная покупка."), offer: T("Апгрейд, bundle, annual plan, cross-sell."), channel: "Email + in-app + WhatsApp", metric: "NRR, ARPU, expansion", guard: T("Не делать upsell до подтверждённой ценности.") },
+      { id: "risk", t: "At-risk", s: T("сигнал снижения"), goal: T("Предотвратить уход, поняв причину."), trigger: T("Падение активности / конец периода / тикет."), offer: T("Pause, downgrade, human assist, релевантная помощь."), channel: "Email + push + call", metric: "Renewal, saved revenue", guard: T("Не спамить; не давать скидку без причины.") },
+      { id: "churn", t: "Churned", s: T("нет оплаты/активности"), goal: T("Понять причину и вернуть, если есть fit."), trigger: T("Истечение периода / отмена."), offer: T("Reactivation, новый старт, изменённые условия."), channel: "Email + WhatsApp + SMS", metric: "Return rate, reactivation ROI", guard: T("Не возвращать любой ценой; consent.") },
+      { id: "win", t: "Win-back", s: T("ушедший, но reachable"), goal: T("Вернуть с релевантным оффером или отпустить."), trigger: T("Окно после churn / сигнал изменения."), offer: T("Причина ухода + новый сценарий; скидка — последний рычаг."), channel: "Email + WhatsApp + paid retargeting", metric: "Return rate, 90-day retained contribution", guard: T("Sunset после N попыток; не обучать ждать промо.") }
     ];
-    shell(host, "02", "Лаборатория · lifecycle", "Соберите сценарий по стадии",
-      "Выберите стадию — получите цель, триггер, оффер, канал, метрику и ограничение.",
+    shell(host, "02", T("Лаборатория · lifecycle"), T("Соберите сценарий по стадии"),
+      T("Выберите стадию — получите цель, триггер, оффер, канал, метрику и ограничение."),
       '<div class="life-grid" id="life-grid">' + stages.map(function (s, i) {
         return '<button class="life-step' + (i === 0 ? " on" : "") + '" data-stage="' + s.id + '"><div class="n">0' + (i + 1) + '</div><div class="t">' + s.t + '</div><div class="s">' + s.s + '</div></button>';
       }).join("") + '</div>' +
@@ -185,13 +185,13 @@
       qsa(".life-step", host).forEach(function (b) { b.classList.toggle("on", b.dataset.stage === id); });
       qs("#life-detail", host).innerHTML =
         '<h4>' + s.t + ' — ' + s.s + '</h4>' +
-        '<p><b>Цель:</b> ' + s.goal + '</p>' +
+        T('<p><b>Цель:</b> ') + s.goal + '</p>' +
         '<div class="kv">' +
-          '<div>Триггер<b>' + s.trigger + '</b></div>' +
-          '<div>Оффер<b>' + s.offer + '</b></div>' +
-          '<div>Канал<b>' + s.channel + '</b></div>' +
-          '<div>Метрика<b>' + s.metric + '</b></div>' +
-          '<div>Ограничение<b>' + s.guard + '</b></div>' +
+          T('<div>Триггер<b>') + s.trigger + '</b></div>' +
+          T('<div>Оффер<b>') + s.offer + '</b></div>' +
+          T('<div>Канал<b>') + s.channel + '</b></div>' +
+          T('<div>Метрика<b>') + s.metric + '</b></div>' +
+          T('<div>Ограничение<b>') + s.guard + '</b></div>' +
         '</div>';
     }
     qsa(".life-step", host).forEach(function (b) {
@@ -205,18 +205,18 @@
      ========================================================= */
   function stack(host) {
     var layers = [
-      { t: "Sources", s: "web / app / backend", what: "События, транзакции, профили, обращения в поддержку, офлайн-данные.", fail: "Событие не отправлено или отправлено с другим смыслом.", diag: "Сверка объёма с продуктовой аналитикой; схема и владелец источника." },
-      { t: "Ingestion", s: "SDK / API / batch", what: "Приём, валидация, идемпотентность, dead-letter, задержка.", fail: "Потеря 2–5% событий; дубли; поздние данные.", diag: "Event volume, lag, DLQ, schema errors." },
-      { t: "Identity", s: "merge / unmerge", what: "Связывание cookie, email, phone, user_id; B2B-иерархия.", fail: "Дубли, один клиент — несколько профилей.", diag: "Match rate, доля профилей с >1 id, unmerge-аудит." },
-      { t: "Profile", s: "customer 360", what: "Атрибуты, consent, подписки, скоры, история.", fail: "Устаревшие поля; consent расходится с каналом.", diag: "Freshness, completeness, consent mismatch." },
-      { t: "Decisioning", s: "segments / NBA", what: "Eligibility, приоритет, частота, выбор действия/оффера.", fail: "Конфликт кампаний; модель обходит правила.", diag: "Arbitration log, pressure budget, rule violations." },
-      { t: "Orchestration", s: "journeys / triggers", what: "Триггеры, ожидания, ветвления, stop rules, fallback.", fail: "Джорни не останавливается после покупки.", diag: "Journey state, duplicate touches, stop-rule audit." },
-      { t: "Channels", s: "email / push / WA / SMS", what: "Доставка, шаблоны, политика, провайдеры.", fail: "Блокировка домена/номера; шаблон отклонён.", diag: "Deliverability, quality rating, bounce/complaint." },
-      { t: "Measurement", s: "exposure / holdout", what: "Exposure, конверсии, варианты, инкрементальность.", fail: "Нет связи exposure и outcome; SRM.", diag: "Join rate, SRM, holdout integrity." },
-      { t: "Governance", s: "schema / PII / QA", what: "Контракты, доступ, retention, аудит, инциденты.", fail: "PII в логах; удаление не доходит до вендоров.", diag: "Access review, deletion SLA, audit trail." }
+      { t: "Sources", s: "web / app / backend", what: T("События, транзакции, профили, обращения в поддержку, офлайн-данные."), fail: T("Событие не отправлено или отправлено с другим смыслом."), diag: T("Сверка объёма с продуктовой аналитикой; схема и владелец источника.") },
+      { t: "Ingestion", s: "SDK / API / batch", what: T("Приём, валидация, идемпотентность, dead-letter, задержка."), fail: T("Потеря 2–5% событий; дубли; поздние данные."), diag: "Event volume, lag, DLQ, schema errors." },
+      { t: "Identity", s: "merge / unmerge", what: T("Связывание cookie, email, phone, user_id; B2B-иерархия."), fail: T("Дубли, один клиент — несколько профилей."), diag: T("Match rate, доля профилей с >1 id, unmerge-аудит.") },
+      { t: "Profile", s: "customer 360", what: T("Атрибуты, consent, подписки, скоры, история."), fail: T("Устаревшие поля; consent расходится с каналом."), diag: "Freshness, completeness, consent mismatch." },
+      { t: "Decisioning", s: "segments / NBA", what: T("Eligibility, приоритет, частота, выбор действия/оффера."), fail: T("Конфликт кампаний; модель обходит правила."), diag: "Arbitration log, pressure budget, rule violations." },
+      { t: "Orchestration", s: "journeys / triggers", what: T("Триггеры, ожидания, ветвления, stop rules, fallback."), fail: T("Джорни не останавливается после покупки."), diag: "Journey state, duplicate touches, stop-rule audit." },
+      { t: "Channels", s: "email / push / WA / SMS", what: T("Доставка, шаблоны, политика, провайдеры."), fail: T("Блокировка домена/номера; шаблон отклонён."), diag: "Deliverability, quality rating, bounce/complaint." },
+      { t: "Measurement", s: "exposure / holdout", what: T("Exposure, конверсии, варианты, инкрементальность."), fail: T("Нет связи exposure и outcome; SRM."), diag: "Join rate, SRM, holdout integrity." },
+      { t: "Governance", s: "schema / PII / QA", what: T("Контракты, доступ, retention, аудит, инциденты."), fail: T("PII в логах; удаление не доходит до вендоров."), diag: "Access review, deletion SLA, audit trail." }
     ];
-    shell(host, "03", "Лаборатория · архитектура", "Найдите слабое звено",
-      "Кликните по слою: что он делает, как ломается и что мониторить.",
+    shell(host, "03", T("Лаборатория · архитектура"), T("Найдите слабое звено"),
+      T("Кликните по слою: что он делает, как ломается и что мониторить."),
       '<div class="stack" id="stack-grid">' + layers.map(function (l, i) {
         return '<button class="stack-layer' + (i === 2 ? " on" : "") + '" data-layer="' + i + '"><div class="n">0' + (i + 1) + '</div><div class="t">' + l.t + '</div><div class="s">' + l.s + '</div></button>';
       }).join("") + '</div><div class="stack-detail" id="stack-detail"></div>');
@@ -226,8 +226,8 @@
       qs("#stack-detail", host).innerHTML =
         '<h4>' + l.t + ' <span style="font-weight:400;color:var(--muted);font-size:11px">/ ' + l.s + '</span></h4>' +
         '<p>' + l.what + '</p>' +
-        '<p style="margin-top:6px"><b>Как ломается:</b> ' + l.fail + '</p>' +
-        '<div class="diag"><b>Мониторить:</b> ' + l.diag + '</div>';
+        T('<p style="margin-top:6px"><b>Как ломается:</b> ') + l.fail + '</p>' +
+        T('<div class="diag"><b>Мониторить:</b> ') + l.diag + '</div>';
     }
     qsa(".stack-layer", host).forEach(function (b) {
       b.addEventListener("click", function () { show(+b.dataset.layer); });
@@ -307,26 +307,26 @@
      4. EXPERIMENTS
      ========================================================= */
   function experiments(host) {
-    shell(host, "04", "Лаборатория · эксперименты", "Выборка, результат, holdout",
-      "Три инструмента: расчёт размера выборки, чтение A/B-результата и симуляция holdout.",
+    shell(host, "04", T("Лаборатория · эксперименты"), T("Выборка, результат, holdout"),
+      T("Три инструмента: расчёт размера выборки, чтение A/B-результата и симуляция holdout."),
       '<div class="tabs" id="exp-tabs">' +
-        '<button class="on" data-tab="size">Размер выборки</button>' +
-        '<button data-tab="result">Результат</button>' +
+        T('<button class="on" data-tab="size">Размер выборки</button>') +
+        T('<button data-tab="result">Результат</button>') +
         '<button data-tab="holdout">Holdout</button>' +
       '</div>' +
       '<div class="tab-panel on" id="exp-size">' +
         '<div class="lab-grid">' +
           '<div class="controls">' +
-            range("ex-base", "Базовая конверсия", 0.2, 20, 0.1, 3, "3,0%") +
-            range("ex-mde", "Относительный MDE", 2, 50, 1, 10, "10%") +
+            range("ex-base", T("Базовая конверсия"), 0.2, 20, 0.1, 3, "3,0%") +
+            range("ex-mde", T("Относительный MDE"), 2, 50, 1, 10, "10%") +
             range("ex-alpha", "Alpha", 1, 10, 1, 5, "5%") +
             range("ex-power", "Power", 60, 95, 5, 80, "80%") +
-            range("ex-traffic", "Eligible в месяц", 10000, 2000000, 10000, 200000, "200 000") +
+            range("ex-traffic", T("Eligible в месяц"), 10000, 2000000, 10000, 200000, "200 000") +
           '</div>' +
           '<div>' +
             '<div class="results" id="ex-size-results"></div>' +
             '<div class="viz" id="ex-size-chart" style="margin-top:12px"></div>' +
-            '<div class="chart-caption">Чувствительность выборки к MDE. Малый эффект требует непропорционально большой выборки.</div>' +
+            T('<div class="chart-caption">Чувствительность выборки к MDE. Малый эффект требует непропорционально большой выборки.</div>') +
           '</div>' +
         '</div>' +
       '</div>' +
@@ -334,33 +334,33 @@
         '<div class="lab-grid">' +
           '<div class="controls">' +
             '<div class="inline-fields">' +
-              '<div class="field"><label for="ex-cn">Контроль, пользователи</label><input id="ex-cn" type="number" value="24000" min="100"></div>' +
-              '<div class="field"><label for="ex-cc">Контроль, конверсии</label><input id="ex-cc" type="number" value="720" min="0"></div>' +
-              '<div class="field"><label for="ex-tn">Treatment, пользователи</label><input id="ex-tn" type="number" value="24200" min="100"></div>' +
-              '<div class="field"><label for="ex-tc">Treatment, конверсии</label><input id="ex-tc" type="number" value="822" min="0"></div>' +
+              T('<div class="field"><label for="ex-cn">Контроль, пользователи</label><input id="ex-cn" type="number" value="24000" min="100"></div>') +
+              T('<div class="field"><label for="ex-cc">Контроль, конверсии</label><input id="ex-cc" type="number" value="720" min="0"></div>') +
+              T('<div class="field"><label for="ex-tn">Treatment, пользователи</label><input id="ex-tn" type="number" value="24200" min="100"></div>') +
+              T('<div class="field"><label for="ex-tc">Treatment, конверсии</label><input id="ex-tc" type="number" value="822" min="0"></div>') +
             '</div>' +
-            '<p class="lab-note">Двухвыборочный z-тест для пропорций; 95% CI для абсолютной разницы. Для малых выборок лучше точный тест.</p>' +
+            T('<p class="lab-note">Двухвыборочный z-тест для пропорций; 95% CI для абсолютной разницы. Для малых выборок лучше точный тест.</p>') +
           '</div>' +
           '<div>' +
             '<div class="results" id="ex-result-results"></div>' +
             '<div class="viz" id="ex-result-chart" style="margin-top:12px"></div>' +
-            '<div class="chart-caption">Сравнение конверсий. Значимость — не то же самое, что экономическая ценность.</div>' +
+            T('<div class="chart-caption">Сравнение конверсий. Значимость — не то же самое, что экономическая ценность.</div>') +
           '</div>' +
         '</div>' +
       '</div>' +
       '<div class="tab-panel" id="exp-holdout">' +
         '<div class="lab-grid">' +
           '<div class="controls">' +
-            range("ex-hn", "Eligible, всего", 10000, 1000000, 10000, 200000, "200 000") +
-            range("ex-hbase", "Базовая конверсия", 0.5, 10, 0.1, 2, "2,0%") +
-            range("ex-hlift", "Истинный относительный lift", 0, 40, 1, 15, "15%") +
-            range("ex-hhold", "Размер holdout", 2, 30, 1, 10, "10%") +
-            '<p class="lab-note">300 симуляций. Распределение измеренного lift; красная линия — истина. Маленький holdout экономит охват, но делает оценку шумной.</p>' +
+            range("ex-hn", T("Eligible, всего"), 10000, 1000000, 10000, 200000, "200 000") +
+            range("ex-hbase", T("Базовая конверсия"), 0.5, 10, 0.1, 2, "2,0%") +
+            range("ex-hlift", T("Истинный относительный lift"), 0, 40, 1, 15, "15%") +
+            range("ex-hhold", T("Размер holdout"), 2, 30, 1, 10, "10%") +
+            T('<p class="lab-note">300 симуляций. Распределение измеренного lift; красная линия — истина. Маленький holdout экономит охват, но делает оценку шумной.</p>') +
           '</div>' +
           '<div>' +
             '<div class="results" id="ex-hold-results"></div>' +
             '<div class="viz" id="ex-hold-chart" style="margin-top:12px"></div>' +
-            '<div class="chart-caption">Ширина распределения — неопределённость. Сравнивайте не только среднее, но и CI.</div>' +
+            T('<div class="chart-caption">Ширина распределения — неопределённость. Сравнивайте не только среднее, но и CI.</div>') +
           '</div>' +
         '</div>' +
       '</div>');
@@ -394,12 +394,12 @@
       var days = traffic ? (total / traffic) * 30 : 0;
       var perDay = traffic / 30;
       var cards = [
-        ["На вариант", F.num(r.n), "участников"],
-        ["Всего", F.num(total), "при 50/50"],
-        ["Длительность", days < 1 ? "&lt; 1 дня" : Math.ceil(days) + " дн.", "при текущем трафике"],
-        ["Ожидаемая конверсия B", F.pct(r.p2 * 100, 2), "при MDE"],
-        ["Участников в день", F.num(perDay), "eligible / 30"],
-        ["Минимум конверсий", F.num(Math.ceil(r.n * base)), "на вариант"]
+        [T("На вариант"), F.num(r.n), T("участников")],
+        [T("Всего"), F.num(total), T("при 50/50")],
+        [T("Длительность"), days < 1 ? T("&lt; 1 дня") : Math.ceil(days) + T(" дн."), T("при текущем трафике")],
+        [T("Ожидаемая конверсия B"), F.pct(r.p2 * 100, 2), T("при MDE")],
+        [T("Участников в день"), F.num(perDay), "eligible / 30"],
+        [T("Минимум конверсий"), F.num(Math.ceil(r.n * base)), T("на вариант")]
       ];
       qs("#ex-size-results", host).innerHTML = cards.map(function (c) {
         return '<div class="result"><div class="k">' + c[0] + '</div><div class="v">' + c[1] + '</div><div class="m">' + c[2] + '</div></div>';
@@ -424,14 +424,14 @@
       var tC = clamp(+qs("#ex-tc", host).value, 0, tN);
       var r = zTest(cN, cC, tN, tC);
       var sig = r.p < 0.05;
-      var decision = sig && r.ci[0] > 0 ? "Значимый рост" : sig && r.ci[1] < 0 ? "Значимое падение" : "Недостаточно доказательств";
+      var decision = sig && r.ci[0] > 0 ? T("Значимый рост") : sig && r.ci[1] < 0 ? T("Значимое падение") : T("Недостаточно доказательств");
       var cards = [
-        ["Контроль", F.pct(r.pc * 100, 2), F.num(cC) + " / " + F.num(cN)],
+        [T("Контроль"), F.pct(r.pc * 100, 2), F.num(cC) + " / " + F.num(cN)],
         ["Treatment", F.pct(r.pt * 100, 2), F.num(tC) + " / " + F.num(tN)],
-        ["Относительный lift", (r.rel >= 0 ? "+" : "") + F.pct(r.rel * 100, 1), "к контролю"],
+        [T("Относительный lift"), (r.rel >= 0 ? "+" : "") + F.pct(r.rel * 100, 1), T("к контролю")],
         ["p-value", r.p < 0.001 ? "&lt; 0,001" : r.p.toFixed(3).replace(".", ","), sig ? "&lt; 0,05" : "&ge; 0,05"],
-        ["95% CI разницы", "[" + (r.ci[0] * 100).toFixed(2).replace(".", ",") + "; " + (r.ci[1] * 100).toFixed(2).replace(".", ",") + "] п.п.", "абсолютная"],
-        ["Решение", decision, sig ? "статистически" : "недостаточно"]
+        [T("95% CI разницы"), "[" + (r.ci[0] * 100).toFixed(2).replace(".", ",") + "; " + (r.ci[1] * 100).toFixed(2).replace(".", ",") + T("] п.п."), T("абсолютная")],
+        [T("Решение"), decision, sig ? T("статистически") : T("недостаточно")]
       ];
       qs("#ex-result-results", host).innerHTML = cards.map(function (c, i) {
         var cls = i === 2 ? (r.rel > 0 ? " good" : " bad") : i === 5 ? (sig && r.ci[0] > 0 ? " good" : sig && r.ci[1] < 0 ? " bad" : "") : "";
@@ -439,7 +439,7 @@
       }).join("");
       window.Charts.bars(qs("#ex-result-chart", host), {
         data: [
-          { label: "Контроль", value: r.pc * 100, color: "#9AA198" },
+          { label: T("Контроль"), value: r.pc * 100, color: "#9AA198" },
           { label: "Treatment", value: r.pt * 100, color: "#0B6B53" }
         ],
         valueFormat: function (v) { return F.pct(v, 2); },
@@ -479,12 +479,12 @@
       var sd = Math.sqrt(vals.reduce(function (a, b) { return a + (b - mean) * (b - mean); }, 0) / vals.length);
       var avgW = widths.reduce(function (a, b) { return a + b; }, 0) / widths.length;
       var cards = [
-        ["Средний измеренный lift", F.pct(mean, 1), "истина " + F.pct(lift * 100, 0)],
-        ["Стандартное отклонение", F.pct(sd, 1), "шум оценки"],
-        ["Средняя ширина 95% CI", F.pct(avgW, 1), "п.п."],
-        ["Покрытие CI", F.pct((cover / sims) * 100, 0), "должно быть ~95%"],
-        ["Мощность (p &lt; 0,05)", F.pct((positiveSig / sims) * 100, 0), "рост обнаружен"],
-        ["Holdout", F.num(nC), "контроль"]
+        [T("Средний измеренный lift"), F.pct(mean, 1), T("истина ") + F.pct(lift * 100, 0)],
+        [T("Стандартное отклонение"), F.pct(sd, 1), T("шум оценки")],
+        [T("Средняя ширина 95% CI"), F.pct(avgW, 1), T("п.п.")],
+        [T("Покрытие CI"), F.pct((cover / sims) * 100, 0), T("должно быть ~95%")],
+        [T("Мощность (p &lt; 0,05)"), F.pct((positiveSig / sims) * 100, 0), T("рост обнаружен")],
+        ["Holdout", F.num(nC), T("контроль")]
       ];
       qs("#ex-hold-results", host).innerHTML = cards.map(function (c, i) {
         var cls = i === 3 ? (cover / sims > 0.9 ? " good" : " bad") : i === 4 ? (positiveSig / sims > 0.7 ? " good" : " bad") : "";
@@ -494,7 +494,7 @@
         values: vals,
         bins: 18,
         trueValue: lift * 100,
-        trueLabel: "истина",
+        trueLabel: T("истина"),
         min: Math.min.apply(null, vals),
         max: Math.max.apply(null, vals),
         height: 230
@@ -517,15 +517,15 @@
      5. COHORTS
      ========================================================= */
   function cohorts(host) {
-    shell(host, "05", "Лаборатория · когорты", "Прочитайте треугольник",
-      "Меняйте кривую удержания и смотрите, как выглядит матрица. Кликните по ячейке для расшифровки.",
+    shell(host, "05", T("Лаборатория · когорты"), T("Прочитайте треугольник"),
+      T("Меняйте кривую удержания и смотрите, как выглядит матрица. Кликните по ячейке для расшифровки."),
       '<div class="lab-grid">' +
         '<div class="controls">' +
-          range("co-ret", "Удержание M1", 55, 95, 1, 82, "82%") +
-          range("co-shape", "Форма кривой", 0.6, 1.2, 0.05, 0.9, "0,90") +
+          range("co-ret", T("Удержание M1"), 55, 95, 1, 82, "82%") +
+          range("co-shape", T("Форма кривой"), 0.6, 1.2, 0.05, 0.9, "0,90") +
           range("co-arpu", "ARPU", 5, 200, 1, 30, "$30") +
-          '<div class="field"><label>Показатель</label><div class="seg" id="co-mode"><button class="on" data-mode="ret">Retention</button><button data-mode="rev">Revenue</button></div></div>' +
-          '<p class="lab-note">8 когорт по 1 000 клиентов. Последние когорты «моложе» — у них меньше наблюдений. Это цензурирование, а не пропуск данных.</p>' +
+          T('<div class="field"><label>Показатель</label><div class="seg" id="co-mode"><button class="on" data-mode="ret">Retention</button><button data-mode="rev">Revenue</button></div></div>') +
+          T('<p class="lab-note">8 когорт по 1 000 клиентов. Последние когорты «моложе» — у них меньше наблюдений. Это цензурирование, а не пропуск данных.</p>') +
         '</div>' +
         '<div>' +
           '<div class="results" id="co-results" style="margin-bottom:10px"></div>' +
@@ -569,11 +569,11 @@
     function render() {
       var arpu = +qs("#co-arpu", host).value;
       var table = qs("#co-table", host);
-      var html = '<thead><tr><th>Когорта</th>';
+      var html = T('<thead><tr><th>Когорта</th>');
       for (var m = 0; m < M; m++) html += '<th class="num">M' + m + '</th>';
       html += '</tr></thead><tbody>';
       for (var c = 0; c < C; c++) {
-        html += '<tr><td><b>К' + (c + 1) + '</b></td>';
+        html += T('<tr><td><b>К') + (c + 1) + '</b></td>';
         for (var m = 0; m < M; m++) {
           var v = data[c][m];
           if (v === null) {
@@ -583,7 +583,7 @@
             var display = mode === "ret" ? F.pct(pct, 0) : F.money(N0 * v * arpu);
             var a = pct <= 55 ? 0.06 + clamp((pct - 20) / 35, 0, 1) * 0.60 : 0.86 + clamp((pct - 55) / 45, 0, 1) * 0.10;
             var color = pct > 55 ? "#fff" : "#10201B";
-            html += '<td class="num" data-c="' + c + '" data-m="' + m + '" data-tip="<b>К' + (c + 1) + ' · M' + m + '</b><br>Retention ' + F.pct(pct, 1) + '<br>Revenue ' + F.money(N0 * v * arpu) + '" style="cursor:pointer;background:rgba(11,107,83,' + a.toFixed(2) + ');color:' + color + ';font-variant-numeric:tabular-nums">' + display + '</td>';
+            html += '<td class="num" data-c="' + c + '" data-m="' + m + T('" data-tip="<b>К') + (c + 1) + ' · M' + m + '</b><br>Retention ' + F.pct(pct, 1) + '<br>Revenue ' + F.money(N0 * v * arpu) + '" style="cursor:pointer;background:rgba(11,107,83,' + a.toFixed(2) + ');color:' + color + ';font-variant-numeric:tabular-nums">' + display + '</td>';
           }
         }
         html += '</tr>';
@@ -597,10 +597,10 @@
       var totalRev = 0;
       data.forEach(function (row) { row.forEach(function (v) { if (v !== null) totalRev += N0 * v * arpu; }); });
       var cards = [
-        ["Средний M1", F.pct(avg(m1) * 100, 1), "по доступным когортам"],
-        ["Средний M3", F.pct(avg(m3) * 100, 1), "по доступным когортам"],
-        ["Всего revenue", F.money(totalRev), "в матрице"],
-        ["Когорт", C, "наблюдений"]
+        [T("Средний M1"), F.pct(avg(m1) * 100, 1), T("по доступным когортам")],
+        [T("Средний M3"), F.pct(avg(m3) * 100, 1), T("по доступным когортам")],
+        [T("Всего revenue"), F.money(totalRev), T("в матрице")],
+        [T("Когорт"), C, T("наблюдений")]
       ];
       qs("#co-results", host).innerHTML = cards.map(function (c) {
         return '<div class="result"><div class="k">' + c[0] + '</div><div class="v">' + c[1] + '</div><div class="m">' + c[2] + '</div></div>';
@@ -610,10 +610,10 @@
         selected = { c: c, m: m };
         var v = data[c][m];
         if (v === null) return;
-        qs("#co-detail", host).innerHTML = '<div class="k">Когорта ' + (c + 1) + ' · месяц ' + m + '</div><h4>' +
-          (mode === "ret" ? F.pct(v * 100, 1) + " удержания" : F.money(N0 * v * arpu) + " выручки") + '</h4>' +
-          '<p>Осталось ' + F.num(N0 * v, 0) + ' клиентов из 1 000. ' +
-          (m === 0 ? "M0 — база когорты, 100%." : "Сравните эту ячейку по горизонтали (возраст) и по диагонали (календарь).") + '</p>';
+        qs("#co-detail", host).innerHTML = T('<div class="k">Когорта ') + (c + 1) + T(' · месяц ') + m + '</div><h4>' +
+          (mode === "ret" ? F.pct(v * 100, 1) + T(" удержания") : F.money(N0 * v * arpu) + T(" выручки")) + '</h4>' +
+          T('<p>Осталось ') + F.num(N0 * v, 0) + T(' клиентов из 1 000. ') +
+          (m === 0 ? T("M0 — база когорты, 100%.") : T("Сравните эту ячейку по горизонтали (возраст) и по диагонали (календарь).")) + '</p>';
       }
 
       qsa("td[data-c]", host).forEach(function (td) {
@@ -644,15 +644,15 @@
      ========================================================= */
   function rfm(host) {
     var segs = {
-      "Champions": { color: "#0B6B53", action: "Reward & advocacy", offer: "Early access, referral bonus, community", channel: "Email + in-app", risk: "Не давать скидку — обесценивает." },
-      "Loyal": { color: "#2E9E7E", action: "Expand", offer: "Bundle, annual plan, cross-sell", channel: "Email + in-app", risk: "Не перегружать upsell." },
-      "Potential": { color: "#7CC9B3", action: "Develop", offer: "Education, second purchase, plan comparison", channel: "Email + push", risk: "Слишком ранний upsell." },
-      "New": { color: "#D9F26B", action: "Activate", offer: "First value, onboarding, quick win", channel: "Email + in-app", risk: "Не продавать до ценности." },
-      "Need attention": { color: "#E8C97A", action: "Re-engage", offer: "Survey, relevant content, human check-in", channel: "Email + push", risk: "Не спамить." },
-      "At risk": { color: "#E09A7E", action: "Retain", offer: "Pause, downgrade, human assist", channel: "Email + call", risk: "Скидка без причины ухода." },
-      "Can't lose": { color: "#B0452F", action: "Save", offer: "Dedicated support, pause, custom terms", channel: "Human + email", risk: "Высокая цена ошибки." },
-      "Hibernating": { color: "#B9B2A2", action: "Low-cost reactivation", offer: "Content, new feature, one last nudge", channel: "Email", risk: "Sunset после N попыток." },
-      "Lost": { color: "#8E8A80", action: "Suppress / sunset", offer: "Ничего или редкий nurture", channel: "—", risk: "Не тратить бюджет." }
+      "Champions": { color: "#0B6B53", action: "Reward & advocacy", offer: "Early access, referral bonus, community", channel: "Email + in-app", risk: T("Не давать скидку — обесценивает.") },
+      "Loyal": { color: "#2E9E7E", action: "Expand", offer: "Bundle, annual plan, cross-sell", channel: "Email + in-app", risk: T("Не перегружать upsell.") },
+      "Potential": { color: "#7CC9B3", action: "Develop", offer: "Education, second purchase, plan comparison", channel: "Email + push", risk: T("Слишком ранний upsell.") },
+      "New": { color: "#D9F26B", action: "Activate", offer: "First value, onboarding, quick win", channel: "Email + in-app", risk: T("Не продавать до ценности.") },
+      "Need attention": { color: "#E8C97A", action: "Re-engage", offer: "Survey, relevant content, human check-in", channel: "Email + push", risk: T("Не спамить.") },
+      "At risk": { color: "#E09A7E", action: "Retain", offer: "Pause, downgrade, human assist", channel: "Email + call", risk: T("Скидка без причины ухода.") },
+      "Can't lose": { color: "#B0452F", action: "Save", offer: "Dedicated support, pause, custom terms", channel: "Human + email", risk: T("Высокая цена ошибки.") },
+      "Hibernating": { color: "#B9B2A2", action: "Low-cost reactivation", offer: "Content, new feature, one last nudge", channel: "Email", risk: T("Sunset после N попыток.") },
+      "Lost": { color: "#8E8A80", action: "Suppress / sunset", offer: T("Ничего или редкий nurture"), channel: "—", risk: T("Не тратить бюджет.") }
     };
     var matrix = [
       ["New", "New", "Potential", "Loyal", "Champions"],
@@ -677,10 +677,10 @@
     var totalRevW = 0;
     revWeights.forEach(function (row) { row.forEach(function (w) { totalRevW += w; }); });
 
-    shell(host, "06", "Лаборатория · сегментация", "RFM: 25 клеток, 9 решений",
-      "Кликните по клетке: размер, доля выручки, действие, оффер, канал и риск.",
+    shell(host, "06", T("Лаборатория · сегментация"), T("RFM: 25 клеток, 9 решений"),
+      T("Кликните по клетке: размер, доля выручки, действие, оффер, канал и риск."),
       '<div class="rfm-wrap">' +
-        '<div><div class="rfm-grid" id="rfm-grid"></div><p class="lab-note">R — recency (сверху свежие), FM — среднее frequency/monetary (слева низкое, справа высокое). Сетка — эвристика, не причинная модель.</p></div>' +
+        T('<div><div class="rfm-grid" id="rfm-grid"></div><p class="lab-note">R — recency (сверху свежие), FM — среднее frequency/monetary (слева низкое, справа высокое). Сетка — эвристика, не причинная модель.</p></div>') +
         '<div class="rfm-detail" id="rfm-detail"></div>' +
       '</div>');
 
@@ -695,7 +695,7 @@
         var revShare = revWeights[r][f2] / totalRevW * 100;
         var bg = segs[seg].color;
         var darkText = seg !== "Champions" && seg !== "Can't lose";
-        html += '<button class="rfm-cell" data-r="' + (5 - r) + '" data-fm="' + (f2 + 1) + '" data-seg="' + seg + '" style="background:' + bg + ';color:' + (darkText ? "#10201B" : "#fff") + '" data-tip="<b>' + seg + '</b><br>' + F.num(count) + ' клиентов · ' + F.pct(share, 1) + '<br>Выручка: ' + F.pct(revShare, 1) + '">' +
+        html += '<button class="rfm-cell" data-r="' + (5 - r) + '" data-fm="' + (f2 + 1) + '" data-seg="' + seg + '" style="background:' + bg + ';color:' + (darkText ? "#10201B" : "#fff") + '" data-tip="<b>' + seg + '</b><br>' + F.num(count) + T(' клиентов · ') + F.pct(share, 1) + T('<br>Выручка: ') + F.pct(revShare, 1) + '">' +
           '<span class="rn">' + seg + '</span><span class="rv">' + F.pct(share, 0) + '</span></button>';
       }
     }
@@ -715,12 +715,12 @@
         '<div class="k">R' + r + ' · FM' + fm + '</div><h4>' + seg + '</h4>' +
         '<p>' + info.action + ': ' + info.offer + '</p>' +
         '<div class="kv">' +
-          '<div>Клиентов<b>' + F.num(count) + '</b></div>' +
-          '<div>Доля базы<b>' + F.pct(share, 1) + '</b></div>' +
-          '<div>Доля выручки<b>' + F.pct(revShare, 1) + '</b></div>' +
-          '<div>Канал<b>' + info.channel + '</b></div>' +
+          T('<div>Клиентов<b>') + F.num(count) + '</b></div>' +
+          T('<div>Доля базы<b>') + F.pct(share, 1) + '</b></div>' +
+          T('<div>Доля выручки<b>') + F.pct(revShare, 1) + '</b></div>' +
+          T('<div>Канал<b>') + info.channel + '</b></div>' +
         '</div>' +
-        '<p style="margin-top:8px;color:var(--coral)"><b>Риск:</b> ' + info.risk + '</p>';
+        T('<p style="margin-top:8px;color:var(--coral)"><b>Риск:</b> ') + info.risk + '</p>';
     }
     qsa(".rfm-cell", host).forEach(function (b) {
       b.addEventListener("click", function () { show(+b.dataset.r, +b.dataset.fm); });
@@ -733,31 +733,31 @@
      ========================================================= */
   function channels(host) {
     var data = [
-      { name: "Email", reach: 5, cost: 5, speed: 2, rich: 5, consent: 4, risk: 4, role: "Масштаб, lifecycle, сложные сценарии" },
-      { name: "Mobile push", reach: 4, cost: 5, speed: 5, rich: 3, consent: 2, risk: 3, role: "Immediacy, возврат в приложение" },
-      { name: "Web push", reach: 3, cost: 5, speed: 4, rich: 2, consent: 2, risk: 3, role: "Возврат на сайт, дешёвый re-engage" },
-      { name: "WhatsApp", reach: 3, cost: 2, speed: 5, rich: 4, consent: 2, risk: 2, role: "Высокий отклик, сервис, high-value" },
-      { name: "SMS", reach: 5, cost: 2, speed: 5, rich: 1, consent: 3, risk: 3, role: "Критичное, универсальное, fallback" },
-      { name: "In-app", reach: 3, cost: 5, speed: 4, rich: 4, consent: 5, risk: 5, role: "Контекст, onboarding, adoption" },
-      { name: "Pop-up", reach: 4, cost: 4, speed: 4, rich: 4, consent: 3, risk: 2, role: "Захват намерения, lead capture" }
+      { name: "Email", reach: 5, cost: 5, speed: 2, rich: 5, consent: 4, risk: 4, role: T("Масштаб, lifecycle, сложные сценарии") },
+      { name: "Mobile push", reach: 4, cost: 5, speed: 5, rich: 3, consent: 2, risk: 3, role: T("Immediacy, возврат в приложение") },
+      { name: "Web push", reach: 3, cost: 5, speed: 4, rich: 2, consent: 2, risk: 3, role: T("Возврат на сайт, дешёвый re-engage") },
+      { name: "WhatsApp", reach: 3, cost: 2, speed: 5, rich: 4, consent: 2, risk: 2, role: T("Высокий отклик, сервис, high-value") },
+      { name: "SMS", reach: 5, cost: 2, speed: 5, rich: 1, consent: 3, risk: 3, role: T("Критичное, универсальное, fallback") },
+      { name: "In-app", reach: 3, cost: 5, speed: 4, rich: 4, consent: 5, risk: 5, role: T("Контекст, onboarding, adoption") },
+      { name: "Pop-up", reach: 4, cost: 4, speed: 4, rich: 4, consent: 3, risk: 2, role: T("Захват намерения, lead capture") }
     ];
-    shell(host, "07", "Лаборатория · каналы", "Соберите свой channel mix",
-      "Задайте веса критериев — рейтинг пересчитается. Это фреймворк приоритизации, а не прогноз.",
+    shell(host, "07", T("Лаборатория · каналы"), T("Соберите свой channel mix"),
+      T("Задайте веса критериев — рейтинг пересчитается. Это фреймворк приоритизации, а не прогноз."),
       '<div class="lab-grid wide">' +
         '<div class="controls">' +
-          range("ch-reach", "Охват", 0, 5, 1, 4, "4") +
-          range("ch-cost", "Экономичность", 0, 5, 1, 3, "3") +
-          range("ch-speed", "Скорость", 0, 5, 1, 3, "3") +
+          range("ch-reach", T("Охват"), 0, 5, 1, 4, "4") +
+          range("ch-cost", T("Экономичность"), 0, 5, 1, 3, "3") +
+          range("ch-speed", T("Скорость"), 0, 5, 1, 3, "3") +
           range("ch-rich", "Richness", 0, 5, 1, 3, "3") +
-          range("ch-consent", "Простота consent", 0, 5, 1, 2, "2") +
-          range("ch-risk", "Безопасность", 0, 5, 1, 3, "3") +
-          '<p class="lab-note">Веса 0–5. Оценки каналов 1–5 — экспертные, не универсальные. Для своего рынка замените их на свои.</p>' +
+          range("ch-consent", T("Простота consent"), 0, 5, 1, 2, "2") +
+          range("ch-risk", T("Безопасность"), 0, 5, 1, 3, "3") +
+          T('<p class="lab-note">Веса 0–5. Оценки каналов 1–5 — экспертные, не универсальные. Для своего рынка замените их на свои.</p>') +
         '</div>' +
         '<div>' +
           '<div class="results" id="ch-results" style="margin-bottom:10px"></div>' +
           '<div class="viz" id="ch-chart"></div>' +
           '<div class="table-wrap" style="margin-top:12px"><table id="ch-table" style="min-width:620px"></table></div>' +
-          '<p class="lab-note">Профиль: охват · экономичность · скорость · richness · простота consent · безопасность. Оценки 1–5.</p>' +
+          T('<p class="lab-note">Профиль: охват · экономичность · скорость · richness · простота consent · безопасность. Оценки 1–5.</p>') +
         '</div>' +
       '</div>');
 
@@ -783,9 +783,9 @@
       }).sort(function (a, b) { return b.score - a.score; });
       var top = scored.slice(0, 3);
       qs("#ch-results", host).innerHTML =
-        '<div class="result" style="grid-column:span 2"><div class="k">Ядро стека</div><div class="v" style="font-size:15px;white-space:normal">' + top.map(function (d) { return d.name; }).join(" + ") + '</div><div class="m">по вашим весам</div></div>' +
-        '<div class="result"><div class="k">Лидер</div><div class="v">' + scored[0].name + '</div><div class="m">' + F.pct(scored[0].score, 0) + ' score</div></div>' +
-        '<div class="result"><div class="k">Нижний приоритет</div><div class="v">' + scored[scored.length - 1].name + '</div><div class="m">при ваших весах</div></div>';
+        T('<div class="result" style="grid-column:span 2"><div class="k">Ядро стека</div><div class="v" style="font-size:15px;white-space:normal">') + top.map(function (d) { return d.name; }).join(" + ") + T('</div><div class="m">по вашим весам</div></div>') +
+        T('<div class="result"><div class="k">Лидер</div><div class="v">') + scored[0].name + '</div><div class="m">' + F.pct(scored[0].score, 0) + ' score</div></div>' +
+        T('<div class="result"><div class="k">Нижний приоритет</div><div class="v">') + scored[scored.length - 1].name + T('</div><div class="m">при ваших весах</div></div>');
       window.Charts.bars(qs("#ch-chart", host), {
         horizontal: true,
         labelWidth: 92,
@@ -797,7 +797,7 @@
       });
       var table = qs("#ch-table", host);
       table.style.minWidth = "0";
-      table.innerHTML = '<thead><tr><th>Канал</th><th title="Охват · Цена · Скорость · Richness · Consent · Риск">Профиль</th><th class="num">Score</th><th>Роль</th></tr></thead><tbody>' +
+      table.innerHTML = T('<thead><tr><th>Канал</th><th title="Охват · Цена · Скорость · Richness · Consent · Риск">Профиль</th><th class="num">Score</th><th>Роль</th></tr></thead><tbody>') +
         scored.map(function (d) {
           return '<tr><td><b>' + d.name + '</b></td><td><span class="tag">' + d.reach + '·' + d.cost + '·' + d.speed + '·' + d.rich + '·' + d.consent + '·' + d.risk + '</span></td><td class="num"><b>' + Math.round(d.score) + '</b></td><td>' + d.role + '</td></tr>';
         }).join("") + '</tbody>';
@@ -811,15 +811,15 @@
      ========================================================= */
   function emailAnatomy(host) {
     var notes = [
-      { t: "Отправитель и preheader", d: "Sender name — понятный бренд, не no-reply. Preheader продолжает обещание темы, а не дублирует её." },
-      { t: "Header и логотип", d: "Компактно. В dark mode проверьте контраст и прозрачность PNG; логотип не должен исчезать." },
-      { t: "Hero-визуал", d: "Один акцент. Смысл не должен зависеть от картинки: при images-off остаётся текст и alt." },
-      { t: "Заголовок", d: "Конкретный результат или задача. Без кликбейта и игры слов, которая ломает доверие." },
-      { t: "Primary CTA", d: "Один, контрастный, с глаголом и результатом. Tap target — минимум 44 px." },
-      { t: "Footer", d: "Отписка, preference center, legal и адрес. Не прячьте выход — это риск жалоб и регуляторики." }
+      { t: T("Отправитель и preheader"), d: T("Sender name — понятный бренд, не no-reply. Preheader продолжает обещание темы, а не дублирует её.") },
+      { t: T("Header и логотип"), d: T("Компактно. В dark mode проверьте контраст и прозрачность PNG; логотип не должен исчезать.") },
+      { t: T("Hero-визуал"), d: T("Один акцент. Смысл не должен зависеть от картинки: при images-off остаётся текст и alt.") },
+      { t: T("Заголовок"), d: T("Конкретный результат или задача. Без кликбейта и игры слов, которая ломает доверие.") },
+      { t: "Primary CTA", d: T("Один, контрастный, с глаголом и результатом. Tap target — минимум 44 px.") },
+      { t: "Footer", d: T("Отписка, preference center, legal и адрес. Не прячьте выход — это риск жалоб и регуляторики.") }
     ];
-    shell(host, "08", "Лаборатория · дизайн", "Разберите письмо по слоям",
-      "Кликайте по маркерам и переключайте режимы. Хороший дизайн выживает в dark mode и без картинок.",
+    shell(host, "08", T("Лаборатория · дизайн"), T("Разберите письмо по слоям"),
+      T("Кликайте по маркерам и переключайте режимы. Хороший дизайн выживает в dark mode и без картинок."),
       '<div class="email-lab">' +
         '<div class="email-stage">' +
           '<div class="email-toolbar">' +
@@ -829,13 +829,13 @@
           '<div class="email-preview" id="emailPreview">' +
             '<div class="em-top"><span>Northstar · 09:41</span><span>Inbox</span></div>' +
             '<div class="em-brand"><span class="em-logo">N</span><b>NORTHSTAR</b></div>' +
-            '<div class="em-hero"><span>Ваш прогресс за месяц</span></div>' +
+            T('<div class="em-hero"><span>Ваш прогресс за месяц</span></div>') +
             '<div class="em-body">' +
-              '<div class="em-kicker">Ежемесячный итог</div>' +
-              '<div class="em-h">7 из 10 целей закрыты</div>' +
-              '<div class="em-p">Вы близко к результату. Осталось три шага — и следующий займёт 12 минут.</div>' +
-              '<a class="em-btn">Забрать следующий шаг</a>' +
-              '<div class="em-note">Вы получаете это письмо, потому что включили ежемесячные итоги. Отписаться или изменить частоту — в настройках.</div>' +
+              T('<div class="em-kicker">Ежемесячный итог</div>') +
+              T('<div class="em-h">7 из 10 целей закрыты</div>') +
+              T('<div class="em-p">Вы близко к результату. Осталось три шага — и следующий займёт 12 минут.</div>') +
+              T('<a class="em-btn">Забрать следующий шаг</a>') +
+              T('<div class="em-note">Вы получаете это письмо, потому что включили ежемесячные итоги. Отписаться или изменить частоту — в настройках.</div>') +
             '</div>' +
             '<button class="hotspot" data-note="0" style="top:7px;left:12px">1</button>' +
             '<button class="hotspot" data-note="1" style="top:38px;right:12px">2</button>' +
@@ -905,17 +905,17 @@
      9. OFFER SCORECARD
      ========================================================= */
   function offer(host) {
-    shell(host, "09", "Лаборатория · оффер", "Оцените силу оффера",
-      "Семь критериев, радиар и рекомендации. Ниже — калькулятор точки безубыточности скидки.",
+    shell(host, "09", T("Лаборатория · оффер"), T("Оцените силу оффера"),
+      T("Семь критериев, радиар и рекомендации. Ниже — калькулятор точки безубыточности скидки."),
       '<div class="lab-grid">' +
         '<div class="controls">' +
-          range("of-rel", "Релевантность сегменту", 1, 10, 1, 7, "7") +
-          range("of-clar", "Ясность обещания", 1, 10, 1, 8, "8") +
-          range("of-val", "Воспринимаемая ценность", 1, 10, 1, 7, "7") +
-          range("of-proof", "Доказательство", 1, 10, 1, 6, "6") +
-          range("of-urg", "Срочность (реальная)", 1, 10, 1, 4, "4") +
-          range("of-risk", "Снятие риска", 1, 10, 1, 6, "6") +
-          range("of-fric", "Лёгкость (10 = нет трения)", 1, 10, 1, 7, "7") +
+          range("of-rel", T("Релевантность сегменту"), 1, 10, 1, 7, "7") +
+          range("of-clar", T("Ясность обещания"), 1, 10, 1, 8, "8") +
+          range("of-val", T("Воспринимаемая ценность"), 1, 10, 1, 7, "7") +
+          range("of-proof", T("Доказательство"), 1, 10, 1, 6, "6") +
+          range("of-urg", T("Срочность (реальная)"), 1, 10, 1, 4, "4") +
+          range("of-risk", T("Снятие риска"), 1, 10, 1, 6, "6") +
+          range("of-fric", T("Лёгкость (10 = нет трения)"), 1, 10, 1, 7, "7") +
         '</div>' +
         '<div>' +
           '<div class="lab-grid" style="grid-template-columns:1fr 1fr;gap:14px">' +
@@ -924,37 +924,37 @@
           '</div>' +
           '<div class="hr" style="margin:16px 0"></div>' +
           '<div class="inline-fields">' +
-            '<div class="field"><label for="of-margin">Маржа до скидки, %</label><input id="of-margin" type="number" value="70" min="1" max="99"></div>' +
-            '<div class="field"><label for="of-discount">Скидка, %</label><input id="of-discount" type="number" value="10" min="0" max="90"></div>' +
+            T('<div class="field"><label for="of-margin">Маржа до скидки, %</label><input id="of-margin" type="number" value="70" min="1" max="99"></div>') +
+            T('<div class="field"><label for="of-discount">Скидка, %</label><input id="of-discount" type="number" value="10" min="0" max="90"></div>') +
           '</div>' +
           '<div class="result" id="of-breakeven" style="margin-top:10px"></div>' +
-          '<p class="lab-note">Если требуемый рост конверсии выше реалистичного — скидка не окупается, даже если кампания выглядит успешной.</p>' +
+          T('<p class="lab-note">Если требуемый рост конверсии выше реалистичного — скидка не окупается, даже если кампания выглядит успешной.</p>') +
         '</div>' +
       '</div>');
 
     function render() {
       var keys = ["of-rel", "of-clar", "of-val", "of-proof", "of-urg", "of-risk", "of-fric"];
-      var labels = ["Релевантность", "Ясность", "Ценность", "Доказательство", "Срочность", "Снятие риска", "Лёгкость"];
+      var labels = [T("Релевантность"), T("Ясность"), T("Ценность"), T("Доказательство"), T("Срочность"), T("Снятие риска"), T("Лёгкость")];
       var vals = keys.map(function (k) { var el = qs("#" + k, host); qs("#" + k + "-v", host).textContent = el.value; return +el.value; });
       var weights = [0.2, 0.2, 0.2, 0.15, 0.1, 0.1, 0.05];
       var score = vals.reduce(function (a, v, i) { return a + v * weights[i]; }, 0) * 10;
-      var label = score >= 90 ? "Очень сильный" : score >= 75 ? "Сильный" : score >= 55 ? "Средний" : "Слабый";
+      var label = score >= 90 ? T("Очень сильный") : score >= 75 ? T("Сильный") : score >= 55 ? T("Средний") : T("Слабый");
       qs("#of-results", host).innerHTML =
         '<div class="result ' + (score >= 75 ? "good" : score < 55 ? "bad" : "") + '"><div class="k">Offer score</div><div class="v">' + Math.round(score) + '/100</div><div class="m">' + label + '</div></div>' +
-        '<div class="result"><div class="k">Слабое звено</div><div class="v" style="font-size:14px;white-space:normal">' + labels[vals.indexOf(Math.min.apply(null, vals))] + '</div><div class="m">минимальный критерий</div></div>';
+        T('<div class="result"><div class="k">Слабое звено</div><div class="v" style="font-size:14px;white-space:normal">') + labels[vals.indexOf(Math.min.apply(null, vals))] + T('</div><div class="m">минимальный критерий</div></div>');
       var recs = [];
-      if (vals[0] < 6) recs.push("Проверьте stage-offer fit: оффер не соответствует стадии.");
-      if (vals[1] < 6) recs.push("Сократите обещание до одного результата и одного действия.");
-      if (vals[2] < 6) recs.push("Усильте ценность: результат, скорость, доказательство — не только цена.");
-      if (vals[3] < 6) recs.push("Добавьте доказательство: цифра, кейс, отзыв, гарантия.");
-      if (vals[4] < 5) recs.push("Не добавляйте ложную срочность; используйте реальный дедлайн или не используйте вовсе.");
-      if (vals[5] < 6) recs.push("Снимите риск: возврат, пауза, отмена, прозрачные условия.");
-      if (vals[6] < 6) recs.push("Уберите шаги: предзаполнение, one-click, меньше полей.");
-      if (!recs.length) recs.push("Оффер сбалансирован. Следующий шаг — тест одного элемента и guardrails.");
+      if (vals[0] < 6) recs.push(T("Проверьте stage-offer fit: оффер не соответствует стадии."));
+      if (vals[1] < 6) recs.push(T("Сократите обещание до одного результата и одного действия."));
+      if (vals[2] < 6) recs.push(T("Усильте ценность: результат, скорость, доказательство — не только цена."));
+      if (vals[3] < 6) recs.push(T("Добавьте доказательство: цифра, кейс, отзыв, гарантия."));
+      if (vals[4] < 5) recs.push(T("Не добавляйте ложную срочность; используйте реальный дедлайн или не используйте вовсе."));
+      if (vals[5] < 6) recs.push(T("Снимите риск: возврат, пауза, отмена, прозрачные условия."));
+      if (vals[6] < 6) recs.push(T("Уберите шаги: предзаполнение, one-click, меньше полей."));
+      if (!recs.length) recs.push(T("Оффер сбалансирован. Следующий шаг — тест одного элемента и guardrails."));
       qs("#of-recs", host).innerHTML = recs.slice(0, 3).map(function (r) { return "• " + r; }).join("<br>");
       window.Charts.radar(qs("#of-radar", host), {
-        axes: ["Релевантность", "Ясность", "Ценность", "Доказательство", "Срочность", "Риск", "Лёгкость"],
-        series: [{ name: "Оффер", values: vals, color: "#0B6B53" }],
+        axes: [T("Релевантность"), T("Ясность"), T("Ценность"), T("Доказательство"), T("Срочность"), T("Риск"), T("Лёгкость")],
+        series: [{ name: T("Оффер"), values: vals, color: "#0B6B53" }],
         max: 10
       });
 
@@ -963,11 +963,11 @@
       var be = qs("#of-breakeven", host);
       if (disc >= margin) {
         be.className = "result bad";
-        be.innerHTML = '<div class="k">Точка безубыточности</div><div class="v" style="font-size:15px">Скидка ≥ маржи</div><div class="m">contribution отрицательная</div>';
+        be.innerHTML = T('<div class="k">Точка безубыточности</div><div class="v" style="font-size:15px">Скидка ≥ маржи</div><div class="m">contribution отрицательная</div>');
       } else {
         var req = margin / (margin - disc) - 1;
         be.className = "result " + (req > 0.3 ? "bad" : "");
-        be.innerHTML = '<div class="k">Требуемый рост конверсии</div><div class="v">+' + F.pct(req * 100, 1) + '</div><div class="m">чтобы сохранить contribution</div>';
+        be.innerHTML = T('<div class="k">Требуемый рост конверсии</div><div class="v">+') + F.pct(req * 100, 1) + T('</div><div class="m">чтобы сохранить contribution</div>');
       }
     }
     qsa("input", host).forEach(function (x) { x.addEventListener("input", render); });
@@ -978,14 +978,14 @@
      10. NBA / NBO
      ========================================================= */
   function nba(host) {
-    shell(host, "10", "Лаборатория · decisioning", "Соберите NBA и NBO",
-      "Задайте профиль клиента — эвристика выберет действие, оффер и покажет expected value альтернатив.",
+    shell(host, "10", T("Лаборатория · decisioning"), T("Соберите NBA и NBO"),
+      T("Задайте профиль клиента — эвристика выберет действие, оффер и покажет expected value альтернатив."),
       '<div class="nba-grid">' +
         '<div class="nba-left">' +
-          '<div class="field"><label for="nb-stage">Стадия</label><select id="nb-stage"><option value="new">New</option><option value="active">Active</option><option value="risk" selected>At-risk</option><option value="churned">Churned</option><option value="lapsed">Lapsed</option></select></div>' +
+          T('<div class="field"><label for="nb-stage">Стадия</label><select id="nb-stage"><option value="new">New</option><option value="active">Active</option><option value="risk" selected>At-risk</option><option value="churned">Churned</option><option value="lapsed">Lapsed</option></select></div>') +
           range("nb-risk", "Churn risk", 0, 100, 1, 68, "68") +
-          range("nb-prop", "Propensity к покупке", 0, 100, 1, 35, "35") +
-          range("nb-margin", "Маржа с заказа", 20, 500, 10, 120, "$120") +
+          range("nb-prop", T("Propensity к покупке"), 0, 100, 1, 35, "35") +
+          range("nb-margin", T("Маржа с заказа"), 20, 500, 10, 120, "$120") +
           range("nb-ltv", "LTV contribution", 200, 6000, 100, 1400, "$1 400") +
           range("nb-fatigue", "Fatigue", 0, 100, 1, 30, "30") +
           '<div class="field"><label>Consent</label><label class="check"><input type="checkbox" id="nb-email" checked> Email</label><label class="check"><input type="checkbox" id="nb-push" checked> Push</label><label class="check"><input type="checkbox" id="nb-wa"> WhatsApp</label></div>' +
@@ -993,18 +993,18 @@
         '<div>' +
           '<div id="nb-action"></div>' +
           '<div class="table-wrap" style="margin-top:10px"><table class="cand-table" id="nb-table"></table></div>' +
-          '<p class="lab-note">Это прозрачная эвристика для обучения логике, а не обученная модель. В продакшене P(success) должна быть инкрементальной и откалиброванной.</p>' +
+          T('<p class="lab-note">Это прозрачная эвристика для обучения логике, а не обученная модель. В продакшене P(success) должна быть инкрементальной и откалиброванной.</p>') +
         '</div>' +
       '</div>');
 
     var stageMap = { new: "New", active: "Active", risk: "At-risk", churned: "Churned", lapsed: "Lapsed" };
     var offers = {
-      onboard: "Onboarding-чек-лист + быстрый первый результат",
-      nurture: "Кейс / контент под барьер",
-      retain: "Pause plan или human assist; скидка — только при подтверждённой цене",
-      winback: "Новый старт с изменёнными условиями; скидка — последний рычаг",
-      upsell: "Annual plan / bundle с расчётом выгоды",
-      crosssell: "Комплементарный продукт под задачу",
+      onboard: T("Onboarding-чек-лист + быстрый первый результат"),
+      nurture: T("Кейс / контент под барьер"),
+      retain: T("Pause plan или human assist; скидка — только при подтверждённой цене"),
+      winback: T("Новый старт с изменёнными условиями; скидка — последний рычаг"),
+      upsell: T("Annual plan / bundle с расчётом выгоды"),
+      crosssell: T("Комплементарный продукт под задачу"),
       suppress: "—"
     };
 
@@ -1027,26 +1027,26 @@
       var fatiguePenalty = fatigue * 18;
       var consentFactor = consentCount ? 1 : 0;
       var acts = [
-        { id: "suppress", name: "Не беспокоить", p: 0, value: 0, cost: 0, pen: 0, note: "Нет положительного EV или высокий риск." },
-        { id: "onboard", name: "Onboarding", p: (stage === "new" ? 0.32 : 0.06) * consentFactor, value: margin * 1.2, cost: 3, pen: 2, note: "Первый результат важнее продажи." },
-        { id: "nurture", name: "Nurture / контент", p: (0.07 + prop * 0.08) * consentFactor, value: margin * 0.8, cost: 2, pen: 2, note: "Низкое давление, долгий горизонт." },
-        { id: "retain", name: "Удержание", p: risk * 0.38 * consentFactor, value: ltv * 0.45, cost: ltv * 0.10, pen: 3, note: "Спасаем ценность, но тратим инцентив." },
-        { id: "winback", name: "Win-back", p: (stage === "churned" || stage === "lapsed" ? risk * 0.28 : 0.02) * consentFactor, value: ltv * 0.30, cost: ltv * 0.12, pen: 4, note: "Работает только при причине, которую можно снять." },
-        { id: "upsell", name: "Upsell", p: prop * 0.35 * consentFactor, value: margin * 1.5, cost: margin * 0.12, pen: 3, note: "Только при подтверждённой ценности." },
-        { id: "crosssell", name: "Cross-sell", p: prop * 0.22 * consentFactor, value: margin * 0.9, cost: margin * 0.08, pen: 2, note: "Комплементарный продукт, не случайный." }
+        { id: "suppress", name: T("Не беспокоить"), p: 0, value: 0, cost: 0, pen: 0, note: T("Нет положительного EV или высокий риск.") },
+        { id: "onboard", name: "Onboarding", p: (stage === "new" ? 0.32 : 0.06) * consentFactor, value: margin * 1.2, cost: 3, pen: 2, note: T("Первый результат важнее продажи.") },
+        { id: "nurture", name: T("Nurture / контент"), p: (0.07 + prop * 0.08) * consentFactor, value: margin * 0.8, cost: 2, pen: 2, note: T("Низкое давление, долгий горизонт.") },
+        { id: "retain", name: T("Удержание"), p: risk * 0.38 * consentFactor, value: ltv * 0.45, cost: ltv * 0.10, pen: 3, note: T("Спасаем ценность, но тратим инцентив.") },
+        { id: "winback", name: "Win-back", p: (stage === "churned" || stage === "lapsed" ? risk * 0.28 : 0.02) * consentFactor, value: ltv * 0.30, cost: ltv * 0.12, pen: 4, note: T("Работает только при причине, которую можно снять.") },
+        { id: "upsell", name: "Upsell", p: prop * 0.35 * consentFactor, value: margin * 1.5, cost: margin * 0.12, pen: 3, note: T("Только при подтверждённой ценности.") },
+        { id: "crosssell", name: "Cross-sell", p: prop * 0.22 * consentFactor, value: margin * 0.9, cost: margin * 0.08, pen: 2, note: T("Комплементарный продукт, не случайный.") }
       ];
       acts.forEach(function (a) {
         a.ev = a.p * a.value - a.cost - a.pen * (1 + fatigue);
       });
       // stage constraints
       if (stage === "new") {
-        acts.forEach(function (a) { if (a.id === "retain" || a.id === "winback") a.constraint = "не для New"; });
+        acts.forEach(function (a) { if (a.id === "retain" || a.id === "winback") a.constraint = T("не для New"); });
       }
       if (stage === "churned") {
-        acts.forEach(function (a) { if (a.id === "upsell" || a.id === "onboard") a.constraint = "не для Churned"; });
+        acts.forEach(function (a) { if (a.id === "upsell" || a.id === "onboard") a.constraint = T("не для Churned"); });
       }
       if (!consentCount) {
-        acts.forEach(function (a) { if (a.id !== "suppress") a.constraint = "нет consent"; });
+        acts.forEach(function (a) { if (a.id !== "suppress") a.constraint = T("нет consent"); });
       }
       acts.forEach(function (a) {
         if (a.constraint) a.ev = -Infinity;
@@ -1062,7 +1062,7 @@
       var best = r.best;
       var offer = offers[best.id] || "—";
       var why = best.note;
-      if (r.consentCount === 0) why = "Нет ни одного consent — единственное допустимое действие: не беспокоить.";
+      if (r.consentCount === 0) why = T("Нет ни одного consent — единственное допустимое действие: не беспокоить.");
       qs("#nb-action", host).innerHTML =
         '<div class="nba-action">' +
           '<div class="k">Action layer · NBA</div>' +
@@ -1072,7 +1072,7 @@
         '</div>';
 
       var table = qs("#nb-table", host);
-      table.innerHTML = '<thead><tr><th>Действие</th><th class="num">P</th><th class="num">Value</th><th class="num">Cost</th><th class="num">EV</th><th>Ограничение</th></tr></thead><tbody>' +
+      table.innerHTML = T('<thead><tr><th>Действие</th><th class="num">P</th><th class="num">Value</th><th class="num">Cost</th><th class="num">EV</th><th>Ограничение</th></tr></thead><tbody>') +
         r.acts.map(function (a) {
           var ev = isFinite(a.ev) ? F.money(a.ev) : "—";
           return '<tr class="' + (a.id === best.id ? "pick" : "") + '"><td>' + a.name + '</td><td class="num">' + F.pct(a.p * 100, 1) + '</td><td class="num">' + F.money(a.value) + '</td><td class="num">' + F.money(a.cost) + '</td><td class="num">' + ev + '</td><td>' + (a.constraint || "—") + '</td></tr>';
@@ -1087,19 +1087,19 @@
      ========================================================= */
   function career(host) {
     var roles = [
-      { id: "lead", t: "CRM / Lifecycle Lead", mission: "Отвечает за экономику базы и систему lifecycle-программ.", skills: ["Unit economics и P&L базы", "Эксперименты и holdout", "Операционная модель и люди"], plan: ["Аудит метрик и top-5 потерь", "Один holdout-эксперимент с incremental эффектом", "Playbook и развитие команды"], proof: "Рост retained contribution с доказанным вкладом." },
-      { id: "strat", t: "Lifecycle Strategist", mission: "Проектирует сценарии и офферы по стадиям и сегментам.", skills: ["JTBD и journey mapping", "Offer architecture", "Копирайт и UX"], plan: ["Карта стадий и барьеров", "3 сценария с stage-offer fit", "Библиотека офферов и stop rules"], proof: "Конверсия и удержание в сценариях." },
-      { id: "ds", t: "Marketing Data Scientist", mission: "Строит модели, uplift и причинное измерение.", skills: ["Python/SQL", "Causal inference", "Калибровка и Qini"], plan: ["Аудит данных и leakage", "Uplift-модель + Qini", "Мониторинг и model card"], proof: "Incremental lift, а не только AUC." },
-      { id: "arch", t: "MarTech / CRM Architect", mission: "Проектирует стек, данные и интеграции.", skills: ["CDP/ESP/API", "Identity и consent", "Security и cost"], plan: ["Карта потоков и SLA", "Identity merge/unmerge", "Наблюдаемость и data contracts"], proof: "Надёжность, latency, стоимость владения." },
-      { id: "exp", t: "Experimentation Lead", mission: "Строит культуру валидных экспериментов.", skills: ["Дизайн и power", "Sequential и CUPED", "Guardrails"], plan: ["Аудит текущих тестов", "Шаблон брифа и SRM-чек", "Портфель экспериментов"], proof: "Доля валидных тестов и incremental impact." },
-      { id: "ai", t: "AI Ops / Agent Orchestrator", mission: "Автоматизирует CRM-операции с контролем риска.", skills: ["LLM и evals", "Guardrails", "Observability"], plan: ["Карта задач для автоматизации", "Пилот с human-in-the-loop", "Evals и audit log"], proof: "Скорость + отсутствие инцидентов." },
-      { id: "conv", t: "Conversation Designer", mission: "Проектирует диалоги в мессенджерах и in-app.", skills: ["UX writing", "Policy WhatsApp", "Branching"], plan: ["Аудит текущих диалогов", "Сценарий с fallback", "Метрики resolution/opt-out"], proof: "Resolution rate и CSAT." },
-      { id: "analytics", t: "CRM Analytics Lead", mission: "Делает метрики и отчётность управляемыми.", skills: ["Metric contracts", "Cohorts", "BI и storytelling"], plan: ["Словарь метрик", "Дашборд решений", "QA и lineage"], proof: "Одно число, которому доверяют." },
-      { id: "pm", t: "Retention Product Manager", mission: "Соединяет продукт и lifecycle для удержания.", skills: ["Product discovery", "Activation", "Эксперименты"], plan: ["Карта ага-момента", "Onboarding-эксперимент", "Retention roadmap"], proof: "Рост activation и retention." },
-      { id: "privacy", t: "Privacy / Consent Ops", mission: "Обеспечивает consent, suppression и удаление.", skills: ["GDPR/CCPA", "Preference center", "Аудит"], plan: ["Карта consent по каналам", "Suppression-аудит", "Процесс удаления"], proof: "Ноль нарушений и быстрый DSAR." }
+      { id: "lead", t: "CRM / Lifecycle Lead", mission: T("Отвечает за экономику базы и систему lifecycle-программ."), skills: [T("Unit economics и P&L базы"), T("Эксперименты и holdout"), T("Операционная модель и люди")], plan: [T("Аудит метрик и top-5 потерь"), T("Один holdout-эксперимент с incremental эффектом"), T("Playbook и развитие команды")], proof: T("Рост retained contribution с доказанным вкладом.") },
+      { id: "strat", t: "Lifecycle Strategist", mission: T("Проектирует сценарии и офферы по стадиям и сегментам."), skills: [T("JTBD и journey mapping"), "Offer architecture", T("Копирайт и UX")], plan: [T("Карта стадий и барьеров"), T("3 сценария с stage-offer fit"), T("Библиотека офферов и stop rules")], proof: T("Конверсия и удержание в сценариях.") },
+      { id: "ds", t: "Marketing Data Scientist", mission: T("Строит модели, uplift и причинное измерение."), skills: ["Python/SQL", "Causal inference", T("Калибровка и Qini")], plan: [T("Аудит данных и leakage"), T("Uplift-модель + Qini"), T("Мониторинг и model card")], proof: T("Incremental lift, а не только AUC.") },
+      { id: "arch", t: "MarTech / CRM Architect", mission: T("Проектирует стек, данные и интеграции."), skills: ["CDP/ESP/API", T("Identity и consent"), T("Security и cost")], plan: [T("Карта потоков и SLA"), "Identity merge/unmerge", T("Наблюдаемость и data contracts")], proof: T("Надёжность, latency, стоимость владения.") },
+      { id: "exp", t: "Experimentation Lead", mission: T("Строит культуру валидных экспериментов."), skills: [T("Дизайн и power"), T("Sequential и CUPED"), "Guardrails"], plan: [T("Аудит текущих тестов"), T("Шаблон брифа и SRM-чек"), T("Портфель экспериментов")], proof: T("Доля валидных тестов и incremental impact.") },
+      { id: "ai", t: "AI Ops / Agent Orchestrator", mission: T("Автоматизирует CRM-операции с контролем риска."), skills: [T("LLM и evals"), "Guardrails", "Observability"], plan: [T("Карта задач для автоматизации"), T("Пилот с human-in-the-loop"), T("Evals и audit log")], proof: T("Скорость + отсутствие инцидентов.") },
+      { id: "conv", t: "Conversation Designer", mission: T("Проектирует диалоги в мессенджерах и in-app."), skills: ["UX writing", "Policy WhatsApp", "Branching"], plan: [T("Аудит текущих диалогов"), T("Сценарий с fallback"), T("Метрики resolution/opt-out")], proof: T("Resolution rate и CSAT.") },
+      { id: "analytics", t: "CRM Analytics Lead", mission: T("Делает метрики и отчётность управляемыми."), skills: ["Metric contracts", "Cohorts", T("BI и storytelling")], plan: [T("Словарь метрик"), T("Дашборд решений"), T("QA и lineage")], proof: T("Одно число, которому доверяют.") },
+      { id: "pm", t: "Retention Product Manager", mission: T("Соединяет продукт и lifecycle для удержания."), skills: ["Product discovery", "Activation", T("Эксперименты")], plan: [T("Карта ага-момента"), T("Onboarding-эксперимент"), "Retention roadmap"], proof: T("Рост activation и retention.") },
+      { id: "privacy", t: "Privacy / Consent Ops", mission: T("Обеспечивает consent, suppression и удаление."), skills: ["GDPR/CCPA", "Preference center", T("Аудит")], plan: [T("Карта consent по каналам"), T("Suppression-аудит"), T("Процесс удаления")], proof: T("Ноль нарушений и быстрый DSAR.") }
     ];
-    shell(host, "11", "Лаборатория · карьера", "Выберите роль и 90-дневный план",
-      "Роль, миссия, навыки, первые 90 дней и доказательство работы.",
+    shell(host, "11", T("Лаборатория · карьера"), T("Выберите роль и 90-дневный план"),
+      T("Роль, миссия, навыки, первые 90 дней и доказательство работы."),
       '<div class="chips" id="career-chips">' + roles.map(function (r, i) {
         return '<button class="' + (i === 0 ? "on" : "") + '" data-role="' + r.id + '">' + r.t + '</button>';
       }).join("") + '</div>' +
@@ -1111,10 +1111,10 @@
       qs("#career-detail", host).innerHTML =
         '<h4>' + r.t + '</h4><p>' + r.mission + '</p>' +
         '<div class="kv">' +
-          '<div>Навыки<b>' + r.skills.join(" · ") + '</b></div>' +
-          '<div>Доказательство<b>' + r.proof + '</b></div>' +
+          T('<div>Навыки<b>') + r.skills.join(" · ") + '</b></div>' +
+          T('<div>Доказательство<b>') + r.proof + '</b></div>' +
         '</div>' +
-        '<p style="margin-top:9px"><b>90 дней:</b></p><ol style="margin:4px 0 0 18px;font-size:11px;color:var(--ink-2);line-height:1.55">' +
+        T('<p style="margin-top:9px"><b>90 дней:</b></p><ol style="margin:4px 0 0 18px;font-size:11px;color:var(--ink-2);line-height:1.55">') +
           r.plan.map(function (p) { return '<li>' + p + '</li>'; }).join("") + '</ol>';
     }
     qsa("#career-chips button", host).forEach(function (b) {
@@ -1129,38 +1129,38 @@
      ========================================================= */
   function behavioralAudit(host) {
     var stages = [
-      { id: "awareness", label: "Awareness", prompt: "Клиент впервые видит ценность. Барьер — непонимание, зачем это ему, и отсутствие доверия. Не начинайте с давления." },
-      { id: "consideration", label: "Consideration", prompt: "Клиент сравнивает варианты. Барьер — непрозрачная цена, непонятный состав плана, страх обязательства." },
-      { id: "purchase", label: "Purchase", prompt: "Клиент готов действовать. Барьер — форма, оплата, скрытые условия, предвыбранные допы." },
-      { id: "onboarding", label: "Onboarding", prompt: "Клиент уже заплатил. Барьер — длинная экскурсия и отсутствие быстрого первого результата." },
-      { id: "habit", label: "Habit", prompt: "Клиент возвращается. Барьер — нет своевременного prompt, слишком много или слишком мало касаний." },
-      { id: "renewal", label: "Renewal / cancel", prompt: "Клиент решает, продлевать ли. Барьер — сложная отмена, скрытое автопродление, потеря доверия." }
+      { id: "awareness", label: "Awareness", prompt: T("Клиент впервые видит ценность. Барьер — непонимание, зачем это ему, и отсутствие доверия. Не начинайте с давления.") },
+      { id: "consideration", label: "Consideration", prompt: T("Клиент сравнивает варианты. Барьер — непрозрачная цена, непонятный состав плана, страх обязательства.") },
+      { id: "purchase", label: "Purchase", prompt: T("Клиент готов действовать. Барьер — форма, оплата, скрытые условия, предвыбранные допы.") },
+      { id: "onboarding", label: "Onboarding", prompt: T("Клиент уже заплатил. Барьер — длинная экскурсия и отсутствие быстрого первого результата.") },
+      { id: "habit", label: "Habit", prompt: T("Клиент возвращается. Барьер — нет своевременного prompt, слишком много или слишком мало касаний.") },
+      { id: "renewal", label: "Renewal / cancel", prompt: T("Клиент решает, продлевать ли. Барьер — сложная отмена, скрытое автопродление, потеря доверия.") }
     ];
     var items = [
-      { id: "f1", type: "friction", label: "Слишком много шагов или полей", detail: "Сократите путь до одного действия; предзаполните известное; уберите необязательные вопросы." },
-      { id: "f2", type: "friction", label: "Непонятно, что входит и сколько стоит", detail: "Покажите состав, цену, период и условия до CTA. Одна цена — один смысл." },
-      { id: "f3", type: "friction", label: "Нет доказательства или доверия", detail: "Добавьте проверяемое proof рядом с точкой сомнения: цифра, кейс, гарантия, отзыв." },
-      { id: "f4", type: "friction", label: "Техническое трение: ошибка, ожидание, неудобно", detail: "Почините оплату, загрузку, deep link и мобильный ввод. Это не «креатив», это база." },
-      { id: "p1", type: "pressure", label: "Ложная срочность или дефицит", detail: "Уберите таймеры, которые перезапускаются. Оставьте только реальный дедлайн с причиной." },
-      { id: "p2", type: "pressure", label: "Скрытые условия или предвыбранные опции", detail: "Сделайте условия видимыми, допы — выключенными по умолчанию, отказ — равноправным." },
-      { id: "p3", type: "pressure", label: "Сложная отмена или удержание любой ценой", detail: "Отмена должна быть простой. Pause и downgrade — альтернатива, а не ловушка." },
-      { id: "p4", type: "pressure", label: "Слишком частые касания и давление", detail: "Введите общий pressure budget и приоритет критичных сообщений." }
+      { id: "f1", type: "friction", label: T("Слишком много шагов или полей"), detail: T("Сократите путь до одного действия; предзаполните известное; уберите необязательные вопросы.") },
+      { id: "f2", type: "friction", label: T("Непонятно, что входит и сколько стоит"), detail: T("Покажите состав, цену, период и условия до CTA. Одна цена — один смысл.") },
+      { id: "f3", type: "friction", label: T("Нет доказательства или доверия"), detail: T("Добавьте проверяемое proof рядом с точкой сомнения: цифра, кейс, гарантия, отзыв.") },
+      { id: "f4", type: "friction", label: T("Техническое трение: ошибка, ожидание, неудобно"), detail: T("Почините оплату, загрузку, deep link и мобильный ввод. Это не «креатив», это база.") },
+      { id: "p1", type: "pressure", label: T("Ложная срочность или дефицит"), detail: T("Уберите таймеры, которые перезапускаются. Оставьте только реальный дедлайн с причиной.") },
+      { id: "p2", type: "pressure", label: T("Скрытые условия или предвыбранные опции"), detail: T("Сделайте условия видимыми, допы — выключенными по умолчанию, отказ — равноправным.") },
+      { id: "p3", type: "pressure", label: T("Сложная отмена или удержание любой ценой"), detail: T("Отмена должна быть простой. Pause и downgrade — альтернатива, а не ловушка.") },
+      { id: "p4", type: "pressure", label: T("Слишком частые касания и давление"), detail: T("Введите общий pressure budget и приоритет критичных сообщений.") }
     ];
     var selected = { f1: true, f2: true, p1: false, f3: false, f4: false, p2: false, p3: false, p4: false };
     var stage = "purchase";
 
-    shell(host, "B", "Лаборатория · поведение", "Проведите behavioral-аудит",
-      "Выберите стадию и отметьте барьеры. Лаборатория покажет friction, давление и риск для доверия.",
+    shell(host, "B", T("Лаборатория · поведение"), T("Проведите behavioral-аудит"),
+      T("Выберите стадию и отметьте барьеры. Лаборатория покажет friction, давление и риск для доверия."),
       '<div class="audit-stage" id="bh-stages">' + stages.map(function (s) {
         return '<button data-bh-stage="' + s.id + '"' + (s.id === stage ? ' class="on"' : '') + '>' + s.label + '</button>';
       }).join("") + '</div>' +
       '<div class="audit-prompt" id="bh-prompt"></div>' +
       '<div class="audit-cols">' +
-        '<div class="audit-col"><div class="k">Friction — уберите или упростите</div>' +
+        T('<div class="audit-col"><div class="k">Friction — уберите или упростите</div>') +
           items.filter(function (x) { return x.type === "friction"; }).map(function (x) {
             return '<label class="check"><input type="checkbox" data-bh="' + x.id + '"' + (selected[x.id] ? " checked" : "") + '> ' + x.label + '</label>';
           }).join("") + '</div>' +
-        '<div class="audit-col"><div class="k">Pressure — проверьте этику</div>' +
+        T('<div class="audit-col"><div class="k">Pressure — проверьте этику</div>') +
           items.filter(function (x) { return x.type === "pressure"; }).map(function (x) {
             return '<label class="check"><input type="checkbox" data-bh="' + x.id + '"' + (selected[x.id] ? " checked" : "") + '> ' + x.label + '</label>';
           }).join("") + '</div>' +
@@ -1189,17 +1189,17 @@
       var quality = Math.round(Math.max(0, Math.min(100, 100 - friction * 0.55 - pressure * 0.7)));
       var trust = Math.round(Math.max(0, Math.min(100, pressure * 0.8 + (friction > 50 ? 15 : 0))));
       qs("#bh-results", host).innerHTML =
-        '<div class="result ' + (friction > 50 ? "bad" : friction === 0 ? "good" : "") + '"><div class="k">Friction</div><div class="v">' + friction + '/100</div><div class="m">' + f + ' из 4 барьеров</div></div>' +
-        '<div class="result ' + (pressure > 25 ? "bad" : "good") + '"><div class="k">Pressure</div><div class="v">' + pressure + '/100</div><div class="m">' + p + ' из 4 практик</div></div>' +
-        '<div class="result ' + (quality < 50 ? "bad" : "good") + '"><div class="k">Behavioral quality</div><div class="v">' + quality + '/100</div><div class="m">ясность + доверие</div></div>' +
-        '<div class="result ' + (trust > 50 ? "bad" : "good") + '"><div class="k">Trust risk</div><div class="v">' + trust + '/100</div><div class="m">риск жалоб и оттока</div></div>';
+        '<div class="result ' + (friction > 50 ? "bad" : friction === 0 ? "good" : "") + '"><div class="k">Friction</div><div class="v">' + friction + '/100</div><div class="m">' + f + T(' из 4 барьеров</div></div>') +
+        '<div class="result ' + (pressure > 25 ? "bad" : "good") + '"><div class="k">Pressure</div><div class="v">' + pressure + '/100</div><div class="m">' + p + T(' из 4 практик</div></div>') +
+        '<div class="result ' + (quality < 50 ? "bad" : "good") + '"><div class="k">Behavioral quality</div><div class="v">' + quality + T('/100</div><div class="m">ясность + доверие</div></div>') +
+        '<div class="result ' + (trust > 50 ? "bad" : "good") + '"><div class="k">Trust risk</div><div class="v">' + trust + T('/100</div><div class="m">риск жалоб и оттока</div></div>');
 
       var recs = items.filter(function (x) { return selected[x.id]; }).slice(0, 3).map(function (x) {
         return '<div style="margin-bottom:6px"><b>' + x.label + ':</b> ' + x.detail + '</div>';
       }).join("");
-      if (!recs) recs = '<p>Барьеры не отмечены. Проверьте стадию по данным: аналитика, интервью, тикеты поддержки.</p>';
-      if (p > 0) recs += '<p style="color:var(--coral);margin-top:8px"><b>Этика:</b> давление без прозрачности и обратимости — это не рост, а перенос проблемы в жалобы, refund и churn.</p>';
-      qs("#bh-recs", host).innerHTML = '<div class="k">Что делать</div>' + recs;
+      if (!recs) recs = T('<p>Барьеры не отмечены. Проверьте стадию по данным: аналитика, интервью, тикеты поддержки.</p>');
+      if (p > 0) recs += T('<p style="color:var(--coral);margin-top:8px"><b>Этика:</b> давление без прозрачности и обратимости — это не рост, а перенос проблемы в жалобы, refund и churn.</p>');
+      qs("#bh-recs", host).innerHTML = T('<div class="k">Что делать</div>') + recs;
     }
 
     qsa("[data-bh-stage]", host).forEach(function (b) {
@@ -1215,17 +1215,17 @@
      ========================================================= */
   function croPrioritization(host) {
     var ideas = [
-      { title: "Переписать above-the-fold", note: "Один outcome + для кого + CTA", i: 4, c: 4, e: 2 },
-      { title: "Social proof рядом с CTA", note: "Отзыв/цифра в точке сомнения", i: 3, c: 4, e: 1 },
-      { title: "Сократить форму", note: "7 полей → 3, prefill", i: 4, c: 5, e: 2 },
-      { title: "Annual anchor на pricing", note: "Показать экономию annual", i: 4, c: 3, e: 2 },
-      { title: "Comparison table", note: "Снять страх непонятного состава", i: 3, c: 4, e: 2 },
-      { title: "Упростить отмену", note: "Этичный quick win", i: 3, c: 5, e: 2 },
-      { title: "Новый hook для cold traffic", note: "Angle, не микровариация", i: 5, c: 2, e: 4 },
-      { title: "Перестроить pricing page", note: "Packaging + proof + FAQ", i: 5, c: 2, e: 5 }
+      { title: T("Переписать above-the-fold"), note: T("Один outcome + для кого + CTA"), i: 4, c: 4, e: 2 },
+      { title: T("Social proof рядом с CTA"), note: T("Отзыв/цифра в точке сомнения"), i: 3, c: 4, e: 1 },
+      { title: T("Сократить форму"), note: T("7 полей → 3, prefill"), i: 4, c: 5, e: 2 },
+      { title: T("Annual anchor на pricing"), note: T("Показать экономию annual"), i: 4, c: 3, e: 2 },
+      { title: "Comparison table", note: T("Снять страх непонятного состава"), i: 3, c: 4, e: 2 },
+      { title: T("Упростить отмену"), note: T("Этичный quick win"), i: 3, c: 5, e: 2 },
+      { title: T("Новый hook для cold traffic"), note: T("Angle, не микровариация"), i: 5, c: 2, e: 4 },
+      { title: T("Перестроить pricing page"), note: "Packaging + proof + FAQ", i: 5, c: 2, e: 5 }
     ];
-    shell(host, "C", "Лаборатория · CRO", "Приоритизируйте CRO-гипотезы",
-      "Меняйте Impact, Confidence и Effort — рейтинг пересчитается. Это фильтр, а не замена эксперименту.",
+    shell(host, "C", T("Лаборатория · CRO"), T("Приоритизируйте CRO-гипотезы"),
+      T("Меняйте Impact, Confidence и Effort — рейтинг пересчитается. Это фильтр, а не замена эксперименту."),
       '<div class="cro-list" id="cro-list">' + ideas.map(function (d, idx) {
         return '<div class="cro-row" data-cro="' + idx + '">' +
           '<div class="cro-title"><b>' + d.title + '</b><span>' + d.note + '</span></div>' +
@@ -1240,7 +1240,7 @@
       }).join("") + '</div>' +
       '<div class="results" id="cro-results" style="margin-top:12px"></div>' +
       '<div class="viz" id="cro-chart" style="margin-top:10px"></div>' +
-      '<p class="lab-note">ICE = Impact × Confidence / Effort. Высокий impact без confidence — это big bet, а не quick win.</p>');
+      T('<p class="lab-note">ICE = Impact × Confidence / Effort. Высокий impact без confidence — это big bet, а не quick win.</p>'));
 
     function compute() {
       var rows = qsa(".cro-row", host).map(function (row, idx) {
@@ -1259,10 +1259,10 @@
       var quick = sorted.filter(function (r) { return r.e <= 2 && r !== sorted[0]; })[0] || sorted.filter(function (r) { return r.e <= 2; })[0] || sorted[0];
       var big = sorted.filter(function (r) { return r.i >= 4 && r.e >= 4; })[0];
       qs("#cro-results", host).innerHTML =
-        '<div class="result"><div class="k">Лучший следующий тест</div><div class="v" style="font-size:13px;white-space:normal">' + sorted[0].title + '</div><div class="m">ICE ' + sorted[0].score.toFixed(1) + '</div></div>' +
+        T('<div class="result"><div class="k">Лучший следующий тест</div><div class="v" style="font-size:13px;white-space:normal">') + sorted[0].title + '</div><div class="m">ICE ' + sorted[0].score.toFixed(1) + '</div></div>' +
         '<div class="result"><div class="k">Quick win</div><div class="v" style="font-size:13px;white-space:normal">' + quick.title + '</div><div class="m">effort ' + quick.e + '/5</div></div>' +
-        '<div class="result"><div class="k">Big bet</div><div class="v" style="font-size:13px;white-space:normal">' + (big ? big.title : 'Нет явного big bet') + '</div><div class="m">' + (big ? 'impact ' + big.i + ' · effort ' + big.e : 'ищите идею с impact ≥ 4 и effort ≥ 4') + '</div></div>' +
-        '<div class="result"><div class="k">Проверить сначала</div><div class="v" style="font-size:13px;white-space:normal">' + sorted[sorted.length - 1].title + '</div><div class="m">ICE ' + sorted[sorted.length - 1].score.toFixed(1) + '</div></div>';
+        '<div class="result"><div class="k">Big bet</div><div class="v" style="font-size:13px;white-space:normal">' + (big ? big.title : T('Нет явного big bet')) + '</div><div class="m">' + (big ? 'impact ' + big.i + ' · effort ' + big.e : T('ищите идею с impact ≥ 4 и effort ≥ 4')) + '</div></div>' +
+        T('<div class="result"><div class="k">Проверить сначала</div><div class="v" style="font-size:13px;white-space:normal">') + sorted[sorted.length - 1].title + '</div><div class="m">ICE ' + sorted[sorted.length - 1].score.toFixed(1) + '</div></div>';
       window.Charts.bars(qs("#cro-chart", host), {
         horizontal: true,
         labelWidth: 180,
@@ -1282,8 +1282,8 @@
      14. SUBSCRIPTION MONETIZATION
      ========================================================= */
   function monetizationLab(host) {
-    shell(host, "M", "Лаборатория · монетизация", "Соберите экономику планов",
-      "Сравните monthly и annual: cash, 12-месячную выручку, break-even скидки и retention.",
+    shell(host, "M", T("Лаборатория · монетизация"), T("Соберите экономику планов"),
+      T("Сравните monthly и annual: cash, 12-месячную выручку, break-even скидки и retention."),
       '<div class="lab-grid">' +
         '<div class="controls">' +
           range("mn-price", "Monthly price", 10, 200, 1, 30, "$30") +
@@ -1298,7 +1298,7 @@
         '<div>' +
           '<div class="results" id="mn-results"></div>' +
           '<div class="viz" id="mn-chart" style="margin-top:12px"></div>' +
-          '<div class="chart-caption">Накопленный cash на одного клиента: annual платит upfront, monthly — по месяцам. Сравнение cash, не признанной выручки.</div>' +
+          T('<div class="chart-caption">Накопленный cash на одного клиента: annual платит upfront, monthly — по месяцам. Сравнение cash, не признанной выручки.</div>') +
         '</div>' +
       '</div>');
 
@@ -1336,14 +1336,14 @@
       var blended = mix * annualPrice / 12 + (1 - mix) * p;
       var cohortCash = newC * trial * mix * annualPrice;
       var cards = [
-        ["Annual / мес.", F.money(annualPrice / 12, 1), "эффективная цена"],
-        ["Annual cash", F.money(annualPrice), "на клиента upfront"],
-        ["12m monthly", F.money(monthly12), "выручка на клиента"],
-        ["12m annual", F.money(annualPrice), "cash на клиента"],
-        ["Break-even discount", be <= 0 ? "0%*" : F.pct(be * 100, 1), be <= 0 ? "monthly выигрывает" : "annual = monthly"],
+        [T("Annual / мес."), F.money(annualPrice / 12, 1), T("эффективная цена")],
+        ["Annual cash", F.money(annualPrice), T("на клиента upfront")],
+        ["12m monthly", F.money(monthly12), T("выручка на клиента")],
+        ["12m annual", F.money(annualPrice), T("cash на клиента")],
+        ["Break-even discount", be <= 0 ? "0%*" : F.pct(be * 100, 1), be <= 0 ? T("monthly выигрывает") : "annual = monthly"],
         ["Revenue retention M12", F.pct(revRet12 * 100, 1), "churn + expansion"],
         ["Blended ARPU", F.money(blended, 1), "monthly equivalent"],
-        ["Contribution from new cohort", F.money(cohortCash * margin), "annual only · после margin"]
+        ["Contribution from new cohort", F.money(cohortCash * margin), T("annual only · после margin")]
       ];
       qs("#mn-results", host).innerHTML = cards.map(function (x, i) {
         return '<div class="result' + (i === 4 && be <= 0 ? " good" : "") + '"><div class="k">' + x[0] + '</div><div class="v">' + x[1] + '</div><div class="m">' + x[2] + '</div></div>';
@@ -1369,24 +1369,24 @@
      ========================================================= */
   function leadershipLab(host) {
     var rubrics = [
-      "Проблема и контекст",
-      "Сегмент и барьер",
-      "Механика и оффер",
-      "Экономика и incremental value",
-      "Измерение и holdout",
-      "Этика и governance",
-      "90-дневный план"
+      T("Проблема и контекст"),
+      T("Сегмент и барьер"),
+      T("Механика и оффер"),
+      T("Экономика и incremental value"),
+      T("Измерение и holdout"),
+      T("Этика и governance"),
+      T("90-дневный план")
     ];
-    shell(host, "L", "Лаборатория · лидерство", "Соберите operating model",
-      "Настройте мандат, команду и зрелость данных. Внизу — рубрика capstone.",
+    shell(host, "L", T("Лаборатория · лидерство"), T("Соберите operating model"),
+      T("Настройте мандат, команду и зрелость данных. Внизу — рубрика capstone."),
       '<div class="lead-grid">' +
         '<div class="controls">' +
-          '<div class="field"><label for="ld-mandate">Мандат</label><select id="ld-mandate"><option value="retention">Retention</option><option value="revenue">Revenue</option><option value="pnl">Full P&L</option><option value="activation">Activation</option></select></div>' +
-          range("ld-team", "Команда, человек", 1, 20, 1, 5, "5") +
-          '<div class="field"><label for="ld-data">Зрелость данных</label><select id="ld-data"><option value="low">Низкая</option><option value="mid" selected>Средняя</option><option value="high">Высокая</option></select></div>' +
-          '<div class="field"><label for="ld-scope">Скоуп</label><select id="ld-scope"><option value="single" selected>Один продукт / рынок</option><option value="multi">Несколько рынков</option></select></div>' +
-          '<div class="field"><label for="ld-budget">Бюджет</label><select id="ld-budget"><option value="low">Низкий</option><option value="mid" selected>Средний</option><option value="high">Высокий</option></select></div>' +
-          '<div class="field"><label for="ld-ai">AI-зрелость</label><select id="ld-ai"><option value="low">Низкая</option><option value="mid" selected>Средняя</option><option value="high">Высокая</option></select></div>' +
+          T('<div class="field"><label for="ld-mandate">Мандат</label><select id="ld-mandate"><option value="retention">Retention</option><option value="revenue">Revenue</option><option value="pnl">Full P&L</option><option value="activation">Activation</option></select></div>') +
+          range("ld-team", T("Команда, человек"), 1, 20, 1, 5, "5") +
+          T('<div class="field"><label for="ld-data">Зрелость данных</label><select id="ld-data"><option value="low">Низкая</option><option value="mid" selected>Средняя</option><option value="high">Высокая</option></select></div>') +
+          T('<div class="field"><label for="ld-scope">Скоуп</label><select id="ld-scope"><option value="single" selected>Один продукт / рынок</option><option value="multi">Несколько рынков</option></select></div>') +
+          T('<div class="field"><label for="ld-budget">Бюджет</label><select id="ld-budget"><option value="low">Низкий</option><option value="mid" selected>Средний</option><option value="high">Высокий</option></select></div>') +
+          T('<div class="field"><label for="ld-ai">AI-зрелость</label><select id="ld-ai"><option value="low">Низкая</option><option value="mid" selected>Средняя</option><option value="high">Высокая</option></select></div>') +
         '</div>' +
         '<div>' +
           '<div class="lead-summary" id="ld-summary"></div>' +
@@ -1409,13 +1409,13 @@
       var model, modelText;
       if (team <= 3 || budget === "low") {
         model = "Central";
-        modelText = "Небольшая команда и ограниченный бюджет: один центр компетенций, минимальный стек, максимум переиспользования.";
+        modelText = T("Небольшая команда и ограниченный бюджет: один центр компетенций, минимальный стек, максимум переиспользования.");
       } else if (scope === "multi" || team >= 8) {
         model = "Hub-and-spoke";
-        modelText = "Центр задаёт данные, инструменты, policy и measurement; споки запускают кампании в своих рынках.";
+        modelText = T("Центр задаёт данные, инструменты, policy и measurement; споки запускают кампании в своих рынках.");
       } else {
         model = "Embedded + central";
-        modelText = "Средняя команда: CRM-специалисты в продуктах, центральная функция — стандарты, данные и эксперименты.";
+        modelText = T("Средняя команда: CRM-специалисты в продуктах, центральная функция — стандарты, данные и эксперименты.");
       }
       var roles = ["CRM Lead", "Analytics", "Lifecycle Manager", "Designer"];
       if (team >= 5 || data === "high") roles.push("Experimentation / Data Scientist");
@@ -1423,28 +1423,28 @@
       if (ai !== "low") roles.push("AI Ops / Automation");
       if (team <= 3) roles = ["T-shaped CRM generalist", "Analytics", "Lifecycle Manager"];
       var plans = {
-        retention: ["Аудит churn и top-5 причин ухода", "Один save-сценарий с holdout", "Guardrails: refund, discount depth, 60-day churn"],
-        revenue: ["Аудит expansion и pricing", "Один upsell/annual тест", "Guardrails: 30-day churn, margin"],
-        pnl: ["Unit economics и карта P&L базы", "Портфель H1/H2/H3", "Budget и vendor review"],
-        activation: ["Карта aha-момента", "Onboarding-эксперимент", "D1/D7 и time-to-value"]
+        retention: [T("Аудит churn и top-5 причин ухода"), T("Один save-сценарий с holdout"), "Guardrails: refund, discount depth, 60-day churn"],
+        revenue: [T("Аудит expansion и pricing"), T("Один upsell/annual тест"), "Guardrails: 30-day churn, margin"],
+        pnl: [T("Unit economics и карта P&L базы"), T("Портфель H1/H2/H3"), T("Budget и vendor review")],
+        activation: [T("Карта aha-момента"), T("Onboarding-эксперимент"), T("D1/D7 и time-to-value")]
       };
       var risks = [];
-      if (data === "low") risks.push("Сначала identity и event contract, потом сложная оркестрация.");
-      if (budget === "low") risks.push("Не распыляйте бюджет: 1–2 программы, остальное — в данные и QA.");
-      if (scope === "multi") risks.push("Риск фрагментации каналов и бренда; нужен общий pressure budget.");
-      if (team <= 3) risks.push("Capacity — главное ограничение; автоматизируйте рутину, не стратегию.");
-      if (ai !== "low") risks.push("AI без evals и audit log масштабирует ошибки.");
-      if (!risks.length) risks.push("Риск — переоптимизация локальных метрик без holdout.");
-      qs("#ld-summary", host).innerHTML = '<div class="k">Рекомендуемая модель</div><h4>' + model + '</h4><p>' + modelText + '</p>';
+      if (data === "low") risks.push(T("Сначала identity и event contract, потом сложная оркестрация."));
+      if (budget === "low") risks.push(T("Не распыляйте бюджет: 1–2 программы, остальное — в данные и QA."));
+      if (scope === "multi") risks.push(T("Риск фрагментации каналов и бренда; нужен общий pressure budget."));
+      if (team <= 3) risks.push(T("Capacity — главное ограничение; автоматизируйте рутину, не стратегию."));
+      if (ai !== "low") risks.push(T("AI без evals и audit log масштабирует ошибки."));
+      if (!risks.length) risks.push(T("Риск — переоптимизация локальных метрик без holdout."));
+      qs("#ld-summary", host).innerHTML = T('<div class="k">Рекомендуемая модель</div><h4>') + model + '</h4><p>' + modelText + '</p>';
       qs("#ld-blocks", host).innerHTML =
-        '<div class="lead-block"><div class="k">Функции (могут совмещаться)</div><p>' + roles.join(" · ") + '</p></div>' +
-        '<div class="lead-block"><div class="k">90 дней</div><p>' + plans[mandate].join(" → ") + '</p></div>' +
-        '<div class="lead-block"><div class="k">Ритмы</div><p>Weekly ops · Monthly portfolio · Quarterly strategy' + (ai !== "low" ? " · AI evals" : "") + '</p></div>' +
-        '<div class="lead-block"><div class="k">Риски</div><p>' + risks.join(" ") + '</p></div>';
+        T('<div class="lead-block"><div class="k">Функции (могут совмещаться)</div><p>') + roles.join(" · ") + '</p></div>' +
+        T('<div class="lead-block"><div class="k">90 дней</div><p>') + plans[mandate].join(" → ") + '</p></div>' +
+        T('<div class="lead-block"><div class="k">Ритмы</div><p>Weekly ops · Monthly portfolio · Quarterly strategy') + (ai !== "low" ? " · AI evals" : "") + '</p></div>' +
+        T('<div class="lead-block"><div class="k">Риски</div><p>') + risks.join(" ") + '</p></div>';
 
       var checked = qsa("[data-rub]", host).filter(function (x) { return x.checked; }).length;
       qs("#ld-score", host).textContent = checked + "/7";
-      qs("#ld-feedback", host).textContent = checked >= 6 ? "Capstone готов к защите. Проверьте, что экономика и holdout выдерживают вопросы." : checked >= 4 ? "Есть основа. Добавьте недостающие блоки — особенно экономику и измерение." : "Пока это идея, а не capstone. Начните с проблемы, сегмента и барьера.";
+      qs("#ld-feedback", host).textContent = checked >= 6 ? T("Capstone готов к защите. Проверьте, что экономика и holdout выдерживают вопросы.") : checked >= 4 ? T("Есть основа. Добавьте недостающие блоки — особенно экономику и измерение.") : T("Пока это идея, а не capstone. Начните с проблемы, сегмента и барьера.");
     }
 
     qsa("input,select", host).forEach(function (x) { x.addEventListener("input", render); x.addEventListener("change", render); });
@@ -1457,16 +1457,16 @@
      ========================================================= */
   function priorityMatrix(host) {
     var items = [
-      { code: "OB", title: "Onboarding redesign", i: 5, e: 3, why: "Активация — ранний рычаг retention: чем быстрее первый результат, тем выше D30.", next: "Один first-value шаг + holdout 10%; primary — activation, guardrail — support load.", risk: "Длинный онбординг может снизить завершение." },
-      { code: "AS", title: "At-risk human assist", i: 5, e: 2, why: "Высокая ценность на клиента, низкое усилие: точечный контакт вместо массовой скидки.", next: "Триггер за 14 дней до конца периода + call/WhatsApp для high-value.", risk: "Ёмкость команды и качество скрипта." },
-      { code: "WB", title: "Win-back со скидкой 30%", i: 2, e: 2, why: "Быстро запускается, но легко каннибализирует маржу и обучает ждать промо.", next: "Сначала причина ухода; скидку тестировать против pause/downgrade.", risk: "Contribution margin и repeat churn." },
-      { code: "WA", title: "WhatsApp pilot", i: 3, e: 4, why: "Высокий отклик в отдельных сценариях, но требует opt-in, шаблонов и policy.", next: "Пилот на сервисных сценариях, не на массовом промо.", risk: "Quality rating, блокировки, стоимость." },
-      { code: "DQ", title: "Data cleanup / identity", i: 5, e: 5, why: "Без единого профиля и событий остальные программы измеряются неправильно.", next: "Event contract, merge/unmerge, match rate, 30 дней.", risk: "Долгий payback, нужен спонсор." },
-      { code: "RF", title: "Referral program", i: 3, e: 3, why: "Может дать дешёвый acquisition, но эффект зависит от продукта и мотивации.", next: "Тест на лояльном сегменте, учёт fraud и CAC.", risk: "Каннибализация и качество лидов." },
-      { code: "AA", title: "Annual plan anchor", i: 4, e: 2, why: "Меняет выбор на pricing page, улучшает cash и retention без нового продукта.", next: "A/B на pricing: annual рядом с monthly, прозрачная экономия.", risk: "Скидка съедает margin; нужен break-even." }
+      { code: "OB", title: "Onboarding redesign", i: 5, e: 3, why: T("Активация — ранний рычаг retention: чем быстрее первый результат, тем выше D30."), next: T("Один first-value шаг + holdout 10%; primary — activation, guardrail — support load."), risk: T("Длинный онбординг может снизить завершение.") },
+      { code: "AS", title: "At-risk human assist", i: 5, e: 2, why: T("Высокая ценность на клиента, низкое усилие: точечный контакт вместо массовой скидки."), next: T("Триггер за 14 дней до конца периода + call/WhatsApp для high-value."), risk: T("Ёмкость команды и качество скрипта.") },
+      { code: "WB", title: T("Win-back со скидкой 30%"), i: 2, e: 2, why: T("Быстро запускается, но легко каннибализирует маржу и обучает ждать промо."), next: T("Сначала причина ухода; скидку тестировать против pause/downgrade."), risk: T("Contribution margin и repeat churn.") },
+      { code: "WA", title: "WhatsApp pilot", i: 3, e: 4, why: T("Высокий отклик в отдельных сценариях, но требует opt-in, шаблонов и policy."), next: T("Пилот на сервисных сценариях, не на массовом промо."), risk: T("Quality rating, блокировки, стоимость.") },
+      { code: "DQ", title: "Data cleanup / identity", i: 5, e: 5, why: T("Без единого профиля и событий остальные программы измеряются неправильно."), next: T("Event contract, merge/unmerge, match rate, 30 дней."), risk: T("Долгий payback, нужен спонсор.") },
+      { code: "RF", title: "Referral program", i: 3, e: 3, why: T("Может дать дешёвый acquisition, но эффект зависит от продукта и мотивации."), next: T("Тест на лояльном сегменте, учёт fraud и CAC."), risk: T("Каннибализация и качество лидов.") },
+      { code: "AA", title: "Annual plan anchor", i: 4, e: 2, why: T("Меняет выбор на pricing page, улучшает cash и retention без нового продукта."), next: T("A/B на pricing: annual рядом с monthly, прозрачная экономия."), risk: T("Скидка съедает margin; нужен break-even.") }
     ];
-    shell(host, "P", "Лаборатория · приоритеты", "Расставьте инициативы по impact и effort",
-      "Кликните по bubbles: quicks wins, big bets, fill-ins и money pit. Это фильтр для портфеля, а не замена расчёту EV.",
+    shell(host, "P", T("Лаборатория · приоритеты"), T("Расставьте инициативы по impact и effort"),
+      T("Кликните по bubbles: quicks wins, big bets, fill-ins и money pit. Это фильтр для портфеля, а не замена расчёту EV."),
       '<div class="pm-wrap">' +
         '<div>' +
           '<div class="pm-legend"><span><i style="background:rgba(217,242,107,.9)"></i>Quick wins</span><span><i style="background:rgba(46,158,126,.55)"></i>Big bets</span><span><i style="background:rgba(16,32,27,.25)"></i>Fill-ins</span><span><i style="background:rgba(195,79,59,.4)"></i>Money pit</span></div>' +
@@ -1488,9 +1488,9 @@
       var q = d.i >= 3 && d.e <= 3 ? "Quick win" : d.i >= 3 && d.e > 3 ? "Big bet" : d.i < 3 && d.e <= 3 ? "Fill-in" : "Money pit";
       qs("#pm-detail", host).innerHTML =
         '<div class="k">' + q + '</div><h4>' + d.title + '</h4>' +
-        '<p><b>Почему:</b> ' + d.why + '</p>' +
-        '<p><b>Следующий шаг:</b> ' + d.next + '</p>' +
-        '<p style="color:var(--coral)"><b>Риск:</b> ' + d.risk + '</p>' +
+        T('<p><b>Почему:</b> ') + d.why + '</p>' +
+        T('<p><b>Следующий шаг:</b> ') + d.next + '</p>' +
+        T('<p style="color:var(--coral)"><b>Риск:</b> ') + d.risk + '</p>' +
         '<div class="pm-meta"><span class="tag em">Impact ' + d.i + '/5</span><span class="tag">Effort ' + d.e + '/5</span></div>';
     }
     qsa(".pm-bubble", host).forEach(function (b) {
@@ -1546,47 +1546,47 @@
   var DATASET_TASKS = {
     cohorts: {
       datasetKey: "cohorts",
-      kicker: "Лаборатория · учебные данные",
-      title: "Средние по выгрузке когорт",
-      intro: "В выгрузке — удержание по месяцам для 5 когорт, в процентах. Пустая ячейка значит, что месяц ещё не наблюдался. Посчитайте средние арифметические по когортам, где значение есть (без взвешивания). Допуск — ±0,2 п.п.",
+      kicker: T("Лаборатория · учебные данные"),
+      title: T("Средние по выгрузке когорт"),
+      intro: T("В выгрузке — удержание по месяцам для 5 когорт, в процентах. Пустая ячейка значит, что месяц ещё не наблюдался. Посчитайте средние арифметические по когортам, где значение есть (без взвешивания). Допуск — ±0,2 п.п."),
       fields: [
-        { id: "ds-coh-m1", label: "Средний M1, %", tol: 0.2, digits: 1, compute: function (d) { return dsMeanCol(d.rows, 1); }, hint: "M1 наблюдался у всех 5 когорт." },
-        { id: "ds-coh-m3", label: "Средний M3, %", tol: 0.2, digits: 1, compute: function (d) { return dsMeanCol(d.rows, 3); }, hint: "M3 есть только у части когорт — пустые ячейки в среднее не входят." }
+        { id: "ds-coh-m1", label: T("Средний M1, %"), tol: 0.2, digits: 1, compute: function (d) { return dsMeanCol(d.rows, 1); }, hint: T("M1 наблюдался у всех 5 когорт.") },
+        { id: "ds-coh-m3", label: T("Средний M3, %"), tol: 0.2, digits: 1, compute: function (d) { return dsMeanCol(d.rows, 3); }, hint: T("M3 есть только у части когорт — пустые ячейки в среднее не входят.") }
       ],
       explain: function (d) {
         var n3 = d.rows.filter(function (r) { return r[3] !== null && r[3] !== undefined; }).length;
-        return "M3 посчитан по " + n3 + " когортам из " + d.rows.length + ": остальные ещё не дожили до третьего месяца. Если включить пустые ячейки как нули или делить на 5, среднее занизится — типичная ошибка чтения треугольника.";
+        return T("M3 посчитан по ") + n3 + T(" когортам из ") + d.rows.length + T(": остальные ещё не дожили до третьего месяца. Если включить пустые ячейки как нули или делить на 5, среднее занизится — типичная ошибка чтения треугольника.");
       }
     },
     experiments: {
       datasetKey: "ab_srm",
-      kicker: "Лаборатория · учебные данные",
-      title: "A/B-выгрузка с SRM",
-      intro: "В файле — 14 дней A/B-теста: пользователи и конверсии по вариантам. Рандомизация планировалась 50/50. Посчитайте χ² для проверки SRM по числу пользователей и относительный lift конверсии treatment к control. Допуск: ±0,3 для χ², ±0,5 п.п. для lift.",
+      kicker: T("Лаборатория · учебные данные"),
+      title: T("A/B-выгрузка с SRM"),
+      intro: T("В файле — 14 дней A/B-теста: пользователи и конверсии по вариантам. Рандомизация планировалась 50/50. Посчитайте χ² для проверки SRM по числу пользователей и относительный lift конверсии treatment к control. Допуск: ±0,3 для χ², ±0,5 п.п. для lift."),
       fields: [
-        { id: "ds-ab-chi", label: "χ² SRM (пользователи)", tol: 0.3, digits: 2, compute: dsAbChi2, hint: "Ожидание для каждого варианта — половина всех пользователей; χ² = Σ (наблюдение − ожидание)² / ожидание." },
-        { id: "ds-ab-lift", label: "Относительный lift, %", tol: 0.5, digits: 1, compute: dsAbLift, hint: "Сначала сложите пользователей и конверсии по дням, потом считайте ставки." }
+        { id: "ds-ab-chi", label: T("χ² SRM (пользователи)"), tol: 0.3, digits: 2, compute: dsAbChi2, hint: T("Ожидание для каждого варианта — половина всех пользователей; χ² = Σ (наблюдение − ожидание)² / ожидание.") },
+        { id: "ds-ab-lift", label: T("Относительный lift, %"), tol: 0.5, digits: 1, compute: dsAbLift, hint: T("Сначала сложите пользователей и конверсии по дням, потом считайте ставки.") }
       ],
       explain: function (d) {
         var t = dsAbTotals(d);
         var chi2 = dsAbChi2(d);
         var p = 1 - erf(Math.sqrt(chi2 / 2));
         var lift = dsAbLift(d);
-        return "Пользователей: " + F.num(t.cu, 0) + " в контроле и " + F.num(t.tu, 0) + " в treatment (" + dsNum(t.cu / (t.cu + t.tu) * 100, 1) + "% / " + dsNum(t.tu / (t.cu + t.tu) * 100, 1) + "%). χ² = " + dsNum(chi2, 2) + ", p ≈ " + dsNum(p, 3) + " < 0,05 — это SRM: тест сломан на этапе рандомизации. Lift " + dsNum(lift, 1) + "% читать нельзя: часть разницы может быть артефактом дисбаланса. Действие — найти причину SRM и перезапустить, а не масштабировать победителя.";
+        return T("Пользователей: ") + F.num(t.cu, 0) + T(" в контроле и ") + F.num(t.tu, 0) + T(" в treatment (") + dsNum(t.cu / (t.cu + t.tu) * 100, 1) + "% / " + dsNum(t.tu / (t.cu + t.tu) * 100, 1) + "%). χ² = " + dsNum(chi2, 2) + ", p ≈ " + dsNum(p, 3) + T(" < 0,05 — это SRM: тест сломан на этапе рандомизации. Lift ") + dsNum(lift, 1) + T("% читать нельзя: часть разницы может быть артефактом дисбаланса. Действие — найти причину SRM и перезапустить, а не масштабировать победителя.");
       }
     },
     rfm: {
       datasetKey: "rfm",
-      kicker: "Лаборатория · учебные данные",
-      title: "RFM-выгрузка: концентрация выручки",
-      intro: "В файле — 20 клиентов с давностью визита, числом заказов и выручкой. Посчитайте, какую долю составляет группа с frequency ≥ 4: по числу клиентов и по выручке. Допуск ±0,5 п.п.",
+      kicker: T("Лаборатория · учебные данные"),
+      title: T("RFM-выгрузка: концентрация выручки"),
+      intro: T("В файле — 20 клиентов с давностью визита, числом заказов и выручкой. Посчитайте, какую долю составляет группа с frequency ≥ 4: по числу клиентов и по выручке. Допуск ±0,5 п.п."),
       fields: [
-        { id: "ds-rfm-cust", label: "Доля клиентов с frequency ≥ 4, %", tol: 0.5, digits: 1, compute: function (d) { return dsRfmStats(d).custShare; }, hint: "Знаменатель — все 20 клиентов." },
-        { id: "ds-rfm-rev", label: "Доля выручки с frequency ≥ 4, %", tol: 0.5, digits: 1, compute: function (d) { return dsRfmStats(d).revShare; }, hint: "Знаменатель — сумма monetary по всем 20 клиентам." }
+        { id: "ds-rfm-cust", label: T("Доля клиентов с frequency ≥ 4, %"), tol: 0.5, digits: 1, compute: function (d) { return dsRfmStats(d).custShare; }, hint: T("Знаменатель — все 20 клиентов.") },
+        { id: "ds-rfm-rev", label: T("Доля выручки с frequency ≥ 4, %"), tol: 0.5, digits: 1, compute: function (d) { return dsRfmStats(d).revShare; }, hint: T("Знаменатель — сумма monetary по всем 20 клиентам.") }
       ],
       explain: function (d) {
         var s = dsRfmStats(d);
-        return "Клиентов с frequency ≥ 4: " + s.hiCount + " из " + s.n + " (" + dsNum(s.custShare, 1) + "%), их выручка — " + dsNum(s.revShare, 1) + "% от " + F.num(s.total, 0) + " ₽. Порог ≥ 4 взят как пример: в реальной работе границу задаёт распределение и экономика удержания.";
+        return T("Клиентов с frequency ≥ 4: ") + s.hiCount + T(" из ") + s.n + " (" + dsNum(s.custShare, 1) + T("%), их выручка — ") + dsNum(s.revShare, 1) + T("% от ") + F.num(s.total, 0) + T(" ₽. Порог ≥ 4 взят как пример: в реальной работе границу задаёт распределение и экономика удержания.");
       }
     }
   };
@@ -1612,21 +1612,21 @@
     wrap.innerHTML =
       '<div class="lab-head">' +
         '<div class="lab-ico">D</div>' +
-        '<div><div class="k">' + esc(cfg.kicker) + '</div><h3>' + esc(cfg.title) + '</h3><p>' + esc(ds.description) + '</p></div>' +
+        '<div><div class="k">' + esc(cfg.kicker) + '</div><h3>' + esc(cfg.title) + '</h3><p>' + esc(T(ds.description)) + '</p></div>' +
       '</div>' +
       '<div class="lab-body">' +
         '<p class="ds-intro">' + esc(cfg.intro) + '</p>' +
         renderDatasetTable(ds) +
-        '<div class="ds-actions"><a class="btn btn-line btn-sm" href="data/' + cfg.datasetKey + '.csv" download>Скачать CSV</a>' +
-          '<span class="ds-note">Те же строки лежат в файле; эталон считается из данных, а не задан числом.</span></div>' +
+        '<div class="ds-actions"><a class="btn btn-line btn-sm" href="data/' + cfg.datasetKey + T('.csv" download>Скачать CSV</a>') +
+          T('<span class="ds-note">Те же строки лежат в файле; эталон считается из данных, а не задан числом.</span></div>') +
         '<div class="ds-fields">' +
           cfg.fields.map(function (f) {
             return '<div class="field"><label for="' + f.id + '">' + esc(f.label) + ' <span class="ds-tol">±' + dsNum(f.tol, 1) + '</span></label>' +
               '<input id="' + f.id + '" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"></div>';
           }).join("") +
         '</div>' +
-        '<div class="ds-row"><button class="btn btn-dark btn-sm" type="button" data-ds-check>Проверить</button>' +
-          '<span class="ds-hint">Введите ответ с запятой или точкой.</span></div>' +
+        T('<div class="ds-row"><button class="btn btn-dark btn-sm" type="button" data-ds-check>Проверить</button>') +
+          T('<span class="ds-hint">Введите ответ с запятой или точкой.</span></div>') +
         '<div class="ds-result" aria-live="polite"></div>' +
       '</div>';
     host.appendChild(wrap);
@@ -1644,20 +1644,20 @@
         var row;
         if (!isFinite(val)) {
           allOk = false;
-          row = '<div class="ds-line"><b class="ds-no">Нужно число:</b> ' + esc(f.label) + '</div>';
+          row = T('<div class="ds-line"><b class="ds-no">Нужно число:</b> ') + esc(f.label) + '</div>';
           input.setAttribute("aria-invalid", "true");
         } else if (Math.abs(val - ref) <= f.tol + 1e-9) {
-          row = '<div class="ds-line"><b class="ds-ok">Верно:</b> ' + esc(f.label) + ' = ' + dsNum(ref, f.digits) + '</div>';
+          row = T('<div class="ds-line"><b class="ds-ok">Верно:</b> ') + esc(f.label) + ' = ' + dsNum(ref, f.digits) + '</div>';
           input.removeAttribute("aria-invalid");
         } else {
           allOk = false;
-          row = '<div class="ds-line"><b class="ds-no">Не совпало:</b> ' + esc(f.label) + '. ' + esc(f.hint) + '</div>';
+          row = T('<div class="ds-line"><b class="ds-no">Не совпало:</b> ') + esc(f.label) + '. ' + esc(f.hint) + '</div>';
           input.setAttribute("aria-invalid", "true");
         }
         lines.push(row);
       });
       var html = lines.join("");
-      if (allOk) html += '<div class="ds-explain"><b>Разбор.</b> ' + esc(cfg.explain(ds)) + '</div>';
+      if (allOk) html += T('<div class="ds-explain"><b>Разбор.</b> ') + esc(cfg.explain(ds)) + '</div>';
       resultBox.innerHTML = html;
       resultBox.classList.toggle("solved", allOk);
     }
@@ -1694,6 +1694,19 @@
     "leadership": leadershipLab
   };
 
+  function localizeDatasetTask(cfg) {
+    return {
+      datasetKey: cfg.datasetKey,
+      kicker: T(cfg.kicker),
+      title: T(cfg.title),
+      intro: T(cfg.intro),
+      fields: cfg.fields.map(function (f) {
+        return { id: f.id, label: T(f.label), tol: f.tol, digits: f.digits, compute: f.compute, hint: T(f.hint) };
+      }),
+      explain: cfg.explain
+    };
+  }
+
   window.Labs = {
     mount: function (host) {
       var name = host.getAttribute("data-lab");
@@ -1701,10 +1714,10 @@
         try { map[name](host); }
         catch (e) {
           console.error("Lab error:", name, e);
-          host.innerHTML = '<div class="lab"><div class="lab-body"><b>Не удалось загрузить лабораторию.</b><br><span style="font-size:11px;color:var(--muted)">' + esc(e.message) + '</span></div></div>';
+          host.innerHTML = T('<div class="lab"><div class="lab-body"><b>Не удалось загрузить лабораторию.</b><br><span style="font-size:11px;color:var(--muted)">') + esc(e.message) + '</span></div></div>';
         }
         if (DATASET_TASKS[name] && host.querySelector(".lab")) {
-          try { appendDatasetTask(host, DATASET_TASKS[name]); }
+          try { appendDatasetTask(host, localizeDatasetTask(DATASET_TASKS[name])); }
           catch (e) { console.error("Dataset task error:", name, e); }
         }
       }
