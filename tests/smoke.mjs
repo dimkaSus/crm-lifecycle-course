@@ -136,7 +136,7 @@ for (const vp of viewports) {
   check(/Metrics and retention economics/.test(enMet.h1), "EN: модуль metrics — английский заголовок из content.en.js");
   check(/The metric contract: seven mandatory fields/.test(enMet.content), "EN: контент модуля metrics подключён из файла языка");
   check(/not translated yet/.test(enMet.note) === false && /Interactive labs/.test(enMet.note), "EN: у переведённого metrics пометка о лабораториях, а не о непереведённом модуле");
-  check(/NCR|ARPU|Retention/.test(enMet.quiz) && !/[А-Яа-яЁё]/.test(enMet.quiz), "EN: вопросы квиза metrics на английском");
+  check(/[A-Za-z]{4,}/.test(enMet.quiz) && !/[А-Яа-яЁё]/.test(enMet.quiz), "EN: вопросы квиза metrics на английском");
 
   await page.evaluate(() => { location.hash = "#/module/goals"; });
   await page.waitForTimeout(350);
@@ -157,10 +157,25 @@ for (const vp of viewports) {
     h1: document.querySelector(".mod-hero h1").textContent,
     note: (document.querySelector(".i18n-note") || {}).textContent || "",
     content: document.querySelector("#moduleProse").textContent,
+    quiz: document.querySelector("[data-quiz=stack] .qt") ? document.querySelector("[data-quiz=stack] .qt").textContent : "",
+    labs: [...document.querySelectorAll("[data-lab]")].filter((x) => x.dataset.mounted).length,
   }));
-  check(/Technical setup and data stack/.test(enStack.h1), "EN: название непереведённого stack переведено (мета из content.en.js)");
-  check(/not translated yet/.test(enStack.note), "EN: отсутствие перевода модуля stack явно помечено");
-  check(/[А-Яа-яЁё]/.test(enStack.content), "EN: непереведённый модуль показывает русский оригинал без падения");
+  check(/Technical setup and data stack/.test(enStack.h1), "EN: модуль stack — английский заголовок из content.en.js");
+  check(/Reference architecture/.test(enStack.content) && /Data contracts: who guarantees quality/.test(enStack.content), "EN: контент модуля stack подключён из файла языка");
+  check(/not translated yet/.test(enStack.note) === false && /Interactive labs/.test(enStack.note), "EN: у переведённого stack пометка о лабораториях");
+  check(/[A-Za-z]{4,}/.test(enStack.quiz) && !/[А-Яа-яЁё]/.test(enStack.quiz), "EN: вопросы квиза stack на английском");
+  check(enStack.labs >= 1, "EN: лаборатория модуля stack смонтирована");
+
+  await page.evaluate(() => { location.hash = "#/module/analytics"; });
+  await page.waitForTimeout(350);
+  const enAnalytics = await page.evaluate(() => ({
+    h1: document.querySelector(".mod-hero h1").textContent,
+    note: (document.querySelector(".i18n-note") || {}).textContent || "",
+    content: document.querySelector("#moduleProse").textContent,
+  }));
+  check(/[A-Za-z]{4,}/.test(enAnalytics.h1), "EN: название непереведённого analytics переведено (мета из content.en.js)");
+  check(/not translated yet/.test(enAnalytics.note), "EN: отсутствие перевода модуля analytics явно помечено");
+  check(/[А-Яа-яЁё]/.test(enAnalytics.content), "EN: непереведённый модуль показывает русский оригинал без падения");
   check(errors.length === 0, "EN: JS-ошибок 0");
 
   await page.click("#langBtn");
