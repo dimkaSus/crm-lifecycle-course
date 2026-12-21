@@ -174,6 +174,16 @@
     }
     return q;
   }
+  var EN_TEMPLATES = (window.COURSE_CONTENT_EN && window.COURSE_CONTENT_EN.templates) || [];
+  function localizedTemplates() {
+    if (state.lang === "en" && EN_TEMPLATES.length === TEMPLATES.length) return EN_TEMPLATES;
+    return TEMPLATES;
+  }
+  var EN_PRACTICE = (window.COURSE_CONTENT_EN && window.COURSE_CONTENT_EN.practice) || null;
+  function localizedPractice() {
+    if (state.lang === "en" && EN_PRACTICE && EN_PRACTICE.models && EN_PRACTICE.goals && EN_PRACTICE.constraints && EN_PRACTICE.rubric) return EN_PRACTICE;
+    return { models: PRACTICE.models, goals: PRACTICE.goals, constraints: PRACTICE.constraints, rubric: PRACTICE_RUBRIC };
+  }
 
   var state = load();
   var exam = { active: false, index: 0, answers: {}, submitted: false, score: 0, paper: [] };
@@ -1316,7 +1326,15 @@
   ];
 
   function renderPractice(view) {
-    var FIELDS = [
+    var PR = localizedPractice();
+    var isEn = state.lang === "en";
+    function L(ru, en) { return isEn ? en : ru; }
+    var FIELDS = isEn ? [
+      { id: "segment", label: "Segment", ph: "Who exactly, what barrier and why this segment" },
+      { id: "mechanics", label: "Mechanics and offer", ph: "What we change, which offer and why it should work" },
+      { id: "metrics", label: "Metrics", ph: "Primary metric, guardrails, holdout design and SRM check" },
+      { id: "risks", label: "Risks and stop rules", ph: "What can go wrong and at which numbers we stop" }
+    ] : [
       { id: "segment", label: "Сегмент", ph: "Кто именно, какой барьер и почему этот сегмент выбран" },
       { id: "mechanics", label: "Механика и оффер", ph: "Что меняем, какой оффер и почему это должно сработать" },
       { id: "metrics", label: "Метрики", ph: "Primary-метрика, guardrails, дизайн holdout и проверка SRM" },
@@ -1326,11 +1344,10 @@
 
     view.innerHTML =
       '<section class="mod-hero"><div class="ghost" aria-hidden="true">P</div><div class="eyebrow">Практикум · capstone</div><h1>Соберите lifecycle-программу</h1><p class="mod-lead">Выберите бизнес-модель, цель и ограничение — получите черновик программы с сегментами, сценарием, каналами, метриками, holdout и рисками. Это не генератор «идеального плана», а тренажёр решений.</p></section>' +
-      (state.lang === "en" ? enNote("The program builder's generated content and rubric wording are still in Russian; interface labels are translated.") : "") +
       '<div class="grid-3">' +
-        '<div class="field"><label for="pr-model">Бизнес-модель</label><select id="pr-model">' + Object.keys(PRACTICE.models).map(function (k) { return '<option value="' + k + '">' + PRACTICE.models[k].name + '</option>'; }).join("") + '</select></div>' +
-        '<div class="field"><label for="pr-goal">Главная цель</label><select id="pr-goal">' + Object.keys(PRACTICE.goals).map(function (k) { return '<option value="' + k + '">' + PRACTICE.goals[k].name + '</option>'; }).join("") + '</select></div>' +
-        '<div class="field"><label for="pr-constraint">Ключевое ограничение</label><select id="pr-constraint">' + Object.keys(PRACTICE.constraints).map(function (k) { return '<option value="' + k + '">' + PRACTICE.constraints[k].name + '</option>'; }).join("") + '</select></div>' +
+        '<div class="field"><label for="pr-model">Бизнес-модель</label><select id="pr-model">' + Object.keys(PR.models).map(function (k) { return '<option value="' + k + '">' + esc(PR.models[k].name) + '</option>'; }).join("") + '</select></div>' +
+        '<div class="field"><label for="pr-goal">Главная цель</label><select id="pr-goal">' + Object.keys(PR.goals).map(function (k) { return '<option value="' + k + '">' + esc(PR.goals[k].name) + '</option>'; }).join("") + '</select></div>' +
+        '<div class="field"><label for="pr-constraint">Ключевое ограничение</label><select id="pr-constraint">' + Object.keys(PR.constraints).map(function (k) { return '<option value="' + k + '">' + esc(PR.constraints[k].name) + '</option>'; }).join("") + '</select></div>' +
       '</div>' +
       '<div class="pr-inputs">' +
         '<div class="pr-inputs-head">' +
@@ -1339,7 +1356,7 @@
         '</div>' +
         '<div class="grid-2">' +
           FIELDS.map(function (f) {
-            return '<div class="field"><label for="pr-' + f.id + '">' + f.label + '</label>' +
+            return '<div class="field"><label for="pr-' + f.id + '">' + esc(f.label) + '</label>' +
               '<textarea id="pr-' + f.id + '" rows="3" placeholder="' + esc(f.ph) + '"></textarea></div>';
           }).join("") +
         '</div>' +
@@ -1350,7 +1367,7 @@
         '<div class="k">Самопроверка · рубрика capstone</div>' +
         '<p class="pr-rubric-lead">Отметьте пункты, которые в вашем плане уже есть. Рубрика согласована с лабораторией leadership.</p>' +
         '<div class="rubric" id="prRubric">' +
-          PRACTICE_RUBRIC.map(function (c) {
+          PR.rubric.map(function (c) {
             return '<label class="check" title="' + esc(c.hint) + '"><input type="checkbox" data-prub="' + c.id + '"> ' + esc(c.label) + '</label>';
           }).join("") +
         '</div>' +
@@ -1363,16 +1380,14 @@
     var out = qs("#practiceOut");
     var savedTimer = null;
 
-    // restore selects
     function restoreSelect(id, val, keys) {
       var el = qs("#" + id);
       if (val && keys.indexOf(val) >= 0) el.value = val;
     }
-    restoreSelect("pr-model", pr.model, Object.keys(PRACTICE.models));
-    restoreSelect("pr-goal", pr.goal, Object.keys(PRACTICE.goals));
-    restoreSelect("pr-constraint", pr.constraint, Object.keys(PRACTICE.constraints));
+    restoreSelect("pr-model", pr.model, Object.keys(PR.models));
+    restoreSelect("pr-goal", pr.goal, Object.keys(PR.goals));
+    restoreSelect("pr-constraint", pr.constraint, Object.keys(PR.constraints));
 
-    // restore draft fields and rubric
     FIELDS.forEach(function (f) { qs("#pr-" + f.id).value = pr[f.id] || ""; });
     qsa("[data-prub]", view).forEach(function (el) {
       el.checked = !!(state.rubric && state.rubric[el.getAttribute("data-prub")]);
@@ -1381,10 +1396,10 @@
     function markSaved() {
       clearTimeout(savedTimer);
       var el = qs("#prSaved");
-      el.textContent = "Сохранение…";
+      el.textContent = L("Сохранение…", "Saving…");
       savedTimer = setTimeout(function () {
         save();
-        el.textContent = "Сохранено в этом браузере";
+        el.textContent = L("Сохранено в этом браузере", "Saved in this browser");
       }, 250);
     }
 
@@ -1392,20 +1407,20 @@
 
     function updateRubric() {
       var checked = 0, missing = [];
-      PRACTICE_RUBRIC.forEach(function (c) {
+      PR.rubric.forEach(function (c) {
         if (state.rubric && state.rubric[c.id]) checked++; else missing.push(c.label);
       });
-      var total = PRACTICE_RUBRIC.length;
+      var total = PR.rubric.length;
       var pct = Math.round(checked / total * 100);
-      qs("#prScore").textContent = checked + " из " + total;
+      qs("#prScore").textContent = checked + L(" из ", " of ") + total;
       qs("#prPct").textContent = pct + "%";
       qs("#prBar").style.width = pct + "%";
       var box = qs("#prMissing");
       if (!missing.length) {
-        box.textContent = "Все критерии закрыты. Проверьте, что экономика и дизайн holdout выдержат вопросы на защите.";
+        box.textContent = L("Все критерии закрыты. Проверьте, что экономика и дизайн holdout выдержат вопросы на защите.", "All criteria covered. Check that the economics and holdout design survive defence questions.");
         box.className = "pr-missing done";
       } else {
-        box.textContent = "Не хватает: " + missing.join("; ") + ".";
+        box.textContent = L("Не хватает: ", "Missing: ") + missing.join("; ") + ".";
         box.className = "pr-missing";
       }
     }
@@ -1418,63 +1433,79 @@
       state.practice.model = modelKey;
       state.practice.goal = goalKey;
       state.practice.constraint = conKey;
-      var model = PRACTICE.models[modelKey];
-      var goal = PRACTICE.goals[goalKey];
-      var con = PRACTICE.constraints[conKey];
+      var model = PR.models[modelKey];
+      var goal = PR.goals[goalKey];
+      var con = PR.constraints[conKey];
       var filled = FIELDS.filter(function (f) { return ((state.practice && state.practice[f.id]) || "").trim(); });
       out.innerHTML =
         '<div class="bento">' +
           '<div class="b b span-8">' +
-            '<div class="k">Черновик программы</div><h3>' + model.name + ' · ' + goal.name + '</h3>' +
-            '<p style="margin-top:6px"><b>Фокус:</b> ' + goal.focus + '. <b>Контекст:</b> ' + model.focus + '. Ограничение: <b>' + con.name.toLowerCase() + '</b>.</p>' +
+            '<div class="k">' + L("Черновик программы", "Program draft") + '</div><h3>' + esc(model.name) + ' · ' + esc(goal.name) + '</h3>' +
+            '<p style="margin-top:6px">' + L("<b>Фокус:</b> ", "<b>Focus:</b> ") + esc(goal.focus) + L(". <b>Контекст:</b> ", ". <b>Context:</b> ") + esc(model.focus) + L(". Ограничение: <b>", ". Constraint: <b>") + esc(con.name.toLowerCase()) + '</b>.</p>' +
             '<div class="grid-2">' +
-              '<div class="panel"><div class="k">Сегменты</div><p>' + model.segment + '.</p></div>' +
-              '<div class="panel"><div class="k">Сценарий</div><p>' + goal.sequence + '.</p></div>' +
-              '<div class="panel"><div class="k">Оффер</div><p>' + goal.offer + '.</p></div>' +
-              '<div class="panel"><div class="k">Каналы</div><p>' + model.channels + '. ' + con.channel + '.</p></div>' +
+              '<div class="panel"><div class="k">' + L("Сегменты", "Segments") + '</div><p>' + esc(model.segment) + '.</p></div>' +
+              '<div class="panel"><div class="k">' + L("Сценарий", "Scenario") + '</div><p>' + esc(goal.sequence) + '.</p></div>' +
+              '<div class="panel"><div class="k">' + L("Оффер", "Offer") + '</div><p>' + esc(goal.offer) + '.</p></div>' +
+              '<div class="panel"><div class="k">' + L("Каналы", "Channels") + '</div><p>' + esc(model.channels) + '. ' + esc(con.channel) + '.</p></div>' +
             '</div>' +
           '</div>' +
           '<div class="b b span-4 dark">' +
-            '<div class="k">Измерение</div><h3>Holdout и метрики</h3>' +
-            '<ul><li><b>Primary</b> — ' + goal.metric + '</li><li><b>Business</b> — ' + model.metric + '</li><li><b>Guardrails</b> — ' + goal.guard + '</li><li><b>Дизайн</b> — local holdout 10–15%, SRM-чек</li></ul>' +
+            '<div class="k">' + L("Измерение", "Measurement") + '</div><h3>' + L("Holdout и метрики", "Holdout and metrics") + '</h3>' +
+            '<ul><li><b>Primary</b> — ' + esc(goal.metric) + '</li><li><b>Business</b> — ' + esc(model.metric) + '</li><li><b>Guardrails</b> — ' + esc(goal.guard) + '</li><li><b>' + L("Дизайн", "Design") + '</b> — ' + L("local holdout 10–15%, SRM-чек", "local holdout 10–15%, SRM check") + '</li></ul>' +
           '</div>' +
         '</div>' +
         '<div class="grid-2" style="margin-top:12px">' +
-          '<div class="panel"><div class="k">Риски</div><p>' + cap(con.risk) + '. Дополнительно: ' + model.risk + '.</p></div>' +
-          '<div class="panel"><div class="k">Первые 14 дней</div><p>Проверить addressable base и consent → baseline и MDE → один сценарий с holdout → guardrails и stop rules → решение о масштабе.</p></div>' +
+          '<div class="panel"><div class="k">' + L("Риски", "Risks") + '</div><p>' + esc(cap(con.risk)) + L(". Дополнительно: ", ". Additionally: ") + esc(model.risk) + '.</p></div>' +
+          '<div class="panel"><div class="k">' + L("Первые 14 дней", "First 14 days") + '</div><p>' + L("Проверить addressable base и consent → baseline и MDE → один сценарий с holdout → guardrails и stop rules → решение о масштабе.", "Check the addressable base and consent → baseline and MDE → one scenario with a holdout → guardrails and stop rules → scaling decision.") + '</p></div>' +
         '</div>' +
         (filled.length ?
-          '<div class="panel" style="margin-top:12px"><div class="k">Ваш ввод</div>' +
+          '<div class="panel" style="margin-top:12px"><div class="k">' + L("Ваш ввод", "Your input") + '</div>' +
             filled.map(function (f) { return '<p><b>' + esc(f.label) + ':</b> ' + esc(state.practice[f.id].trim()) + '</p>'; }).join("") +
           '</div>' : '');
     }
 
     function composeMarkdown() {
-      var model = PRACTICE.models[qs("#pr-model").value];
-      var goal = PRACTICE.goals[qs("#pr-goal").value];
-      var con = PRACTICE.constraints[qs("#pr-constraint").value];
-      var md =
-        "# Lifecycle-программа: " + model.name + " / " + goal.name + "\n\n" +
-        "## Фокус\n" + goal.focus + ". Контекст: " + model.focus + ". Ограничение: " + con.name.toLowerCase() + ".\n\n" +
-        "## Сегменты\n" + model.segment + ".\n\n" +
-        "## Сценарий\n" + goal.sequence + ". Оффер: " + goal.offer + ".\n\n" +
-        "## Каналы\n" + model.channels + ". С учётом ограничения: " + con.channel + ".\n\n" +
-        "## Метрики\nPrimary: " + goal.metric + ". Business: " + model.metric + ".\nGuardrails: " + goal.guard + ".\n\n" +
-        "## Контроль\nLocal holdout 10–15% внутри eligible; primary metric — revenue/retention per eligible; проверка SRM и pre-period balance. Для стратегической оценки — global holdout 2–5% на квартал.\n\n" +
-        "## Риски\n" + cap(con.risk) + ". Дополнительно: " + model.risk + ".\n\n" +
-        "## Первые 14 дней\n1. Проверить addressable base и consent.\n2. Собрать baseline и определить MDE.\n3. Запустить один сценарий с holdout.\n4. Проверить guardrails и stop rules.\n5. Решить: масштабировать, менять или остановить.\n\n" +
-        "## Мой ввод\n\n";
+      var model = PR.models[qs("#pr-model").value];
+      var goal = PR.goals[qs("#pr-goal").value];
+      var con = PR.constraints[qs("#pr-constraint").value];
+      var md;
+      if (isEn) {
+        md =
+          "# Lifecycle program: " + model.name + " / " + goal.name + "\n\n" +
+          "## Focus\n" + goal.focus + ". Context: " + model.focus + ". Constraint: " + con.name.toLowerCase() + ".\n\n" +
+          "## Segments\n" + model.segment + ".\n\n" +
+          "## Scenario\n" + goal.sequence + ". Offer: " + goal.offer + ".\n\n" +
+          "## Channels\n" + model.channels + ". With the constraint: " + con.channel + ".\n\n" +
+          "## Metrics\nPrimary: " + goal.metric + ". Business: " + model.metric + ".\nGuardrails: " + goal.guard + ".\n\n" +
+          "## Control\nLocal holdout 10–15% inside eligible; primary metric — revenue/retention per eligible; SRM and pre-period balance check. For a strategic estimate — a global holdout of 2–5% for a quarter.\n\n" +
+          "## Risks\n" + cap(con.risk) + ". Additionally: " + model.risk + ".\n\n" +
+          "## First 14 days\n1. Check the addressable base and consent.\n2. Build a baseline and define the MDE.\n3. Launch one scenario with a holdout.\n4. Check guardrails and stop rules.\n5. Decide: scale, change or stop.\n\n" +
+          "## My input\n\n";
+      } else {
+        md =
+          "# Lifecycle-программа: " + model.name + " / " + goal.name + "\n\n" +
+          "## Фокус\n" + goal.focus + ". Контекст: " + model.focus + ". Ограничение: " + con.name.toLowerCase() + ".\n\n" +
+          "## Сегменты\n" + model.segment + ".\n\n" +
+          "## Сценарий\n" + goal.sequence + ". Оффер: " + goal.offer + ".\n\n" +
+          "## Каналы\n" + model.channels + ". С учётом ограничения: " + con.channel + ".\n\n" +
+          "## Метрики\nPrimary: " + goal.metric + ". Business: " + model.metric + ".\nGuardrails: " + goal.guard + ".\n\n" +
+          "## Контроль\nLocal holdout 10–15% внутри eligible; primary metric — revenue/retention per eligible; проверка SRM и pre-period balance. Для стратегической оценки — global holdout 2–5% на квартал.\n\n" +
+          "## Риски\n" + cap(con.risk) + ". Дополнительно: " + model.risk + ".\n\n" +
+          "## Первые 14 дней\n1. Проверить addressable base и consent.\n2. Собрать baseline и определить MDE.\n3. Запустить один сценарий с holdout.\n4. Проверить guardrails и stop rules.\n5. Решить: масштабировать, менять или остановить.\n\n" +
+          "## Мой ввод\n\n";
+      }
       FIELDS.forEach(function (f) {
         var v = ((state.practice && state.practice[f.id]) || "").trim();
-        md += "### " + f.label + "\n" + (v || "не заполнено") + "\n\n";
+        md += "### " + f.label + "\n" + (v || L("не заполнено", "not filled")) + "\n\n";
       });
       var checked = 0;
-      var lines = PRACTICE_RUBRIC.map(function (c) {
+      var lines = PR.rubric.map(function (c) {
         var on = !!(state.rubric && state.rubric[c.id]);
         if (on) checked++;
         return "- [" + (on ? "x" : " ") + "] " + c.label;
       });
-      md += "## Самопроверка по рубрике\n\n" + lines.join("\n") + "\n\nИтого: " + checked + " из " + PRACTICE_RUBRIC.length + " (" + Math.round(checked / PRACTICE_RUBRIC.length * 100) + "%)\n";
+      md += L("## Самопроверка по рубрике\n\n", "## Self-check against the rubric\n\n") + lines.join("\n") + "\n\n" +
+        L("Итого: ", "Total: ") + checked + L(" из ", " of ") + PR.rubric.length + " (" + Math.round(checked / PR.rubric.length * 100) + "%)\n";
       return md;
     }
 
@@ -2100,10 +2131,10 @@
 
   /* ---------------- Templates ---------------- */
   function renderTemplates(view) {
+    var tl = localizedTemplates();
     view.innerHTML =
       '<section class="mod-hero"><div class="ghost" aria-hidden="true">T</div><div class="eyebrow">Ресурсы · шаблоны</div><h1>Шаблоны, которые фиксируют решения</h1><p class="mod-lead">Шесть артефактов: контракт метрики, бриф эксперимента, QA, model card, аудит deliverability и бриф lifecycle-программы. Копируйте и адаптируйте.</p></section>' +
-      (state.lang === "en" ? enNote("Template bodies are still in Russian; interface labels are translated.") : "") +
-      '<div id="tmplList">' + TEMPLATES.map(function (t, i) {
+      '<div id="tmplList">' + tl.map(function (t, i) {
         return '<details class="tmpl"' + (i === 0 ? " open" : "") + '><summary><span class="tm-n">0' + (i + 1) + '</span><span class="tm-t">' + esc(t.title) + '</span><span class="tm-h">' + esc(t.hint) + '</span></summary>' +
           '<div class="tm-body"><button class="copy-btn" data-copy="' + i + '">Копировать</button><pre><code>' + esc(t.body) + '</code></pre></div></details>';
       }).join("") + '</div>' +
@@ -2111,7 +2142,7 @@
 
     qsa("[data-copy]").forEach(function (b) {
       b.addEventListener("click", function () {
-        var body = TEMPLATES[+b.dataset.copy].body;
+        var body = tl[+b.dataset.copy].body;
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(body).then(function () { toast("Скопировано"); }).catch(function () { fallbackCopy(body); });
         } else fallbackCopy(body);

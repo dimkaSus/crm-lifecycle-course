@@ -1,4 +1,4 @@
-/* English content layer for the course: modules, glossary and exam bank.
+/* English content layer for the course: modules, glossary, exam bank, templates and practice builder.
    Modules without `content` here fall back to Russian and are marked as not translated yet. */
 window.COURSE_CONTENT_EN = {
   "modules": {
@@ -2302,5 +2302,197 @@ window.COURSE_CONTENT_EN = {
       ],
       "explanation": "Decision rights distribute decisions between the hub and local teams. Without them any question escalates and speed drops."
     }
+  },
+  "templates": [
+    {
+      "title": "Metric contract",
+      "hint": "1 page",
+      "body": "METRIC: [name]\nQUESTION IT ANSWERS:\nOWNER:\nVERSION / DATE:\n\nFORMULA:\nNumerator:\nDenominator:\n\nGRAIN (1 row =):\nWINDOW / HORIZON:\nEVENT TIME or PROCESSING TIME:\nEXCLUSIONS:\nCURRENCY / REVENUE TYPE:\nSOURCE / MART:\nREFRESH / LAG:\nGUARDRAILS:\nKNOWN LIMITATIONS:\nCHANGELOG:"
+    },
+    {
+      "title": "Experiment brief",
+      "hint": "before launch",
+      "body": "NAME:\nHYPOTHESIS (if… then… because…):\nDECISION THAT DEPENDS ON THE RESULT:\n\nPOPULATION / ELIGIBLE:\nRANDOMISATION UNIT:\nVARIANTS (A / B / ...):\nPRIMARY METRIC:\nSECONDARY METRICS:\nGUARDRAILS:\nMDE:\nALPHA / POWER:\nCALCULATED SAMPLE SIZE:\nDURATION:\nSTOPPING RULE:\nSRM / BALANCE CHECK:\nRISKS (novelty, interference, contamination):\nLAUNCH OWNER:\nSTART / FINISH DATE:"
+    },
+    {
+      "title": "CRM QA checklist",
+      "hint": "before sending",
+      "body": "[ ] Audience: size, eligible, overlaps, suppression\n[ ] Consent confirmed per channel\n[ ] Test accounts excluded\n[ ] Dynamic fields: fallback for empty values\n[ ] All links clickable, UTM correct\n[ ] Deep link opens the right screen + web fallback\n[ ] Dark mode checked\n[ ] Images-off: meaning and CTA readable\n[ ] Mobile view 320–390 px\n[ ] Outlook / Gmail / Apple Mail checked\n[ ] Preheader and subject do not duplicate\n[ ] Unsubscribe and preference centre work\n[ ] campaign_id / variant / exposure logged\n[ ] Throttling and quiet hours configured\n[ ] Kill switch and rollback owner\n[ ] Seed list and spam score checked"
+    },
+    {
+      "title": "Model card",
+      "hint": "ML",
+      "body": "MODEL:\nVERSION / DATE:\nOWNER:\nBUSINESS DECISION:\nACTION (what changes with the score):\n\nPOPULATION:\nLABEL / DEFINITION:\nHORIZON:\nOBSERVATION WINDOW:\nEXCLUSIONS:\nFEATURES (key, source, freshness):\nLEAKAGE CHECK:\n\nMETRICS:\nCalibration:\nRanking (AUC / Qini / lift@decile):\nBusiness (incremental revenue / saved value):\n\nLIMITATIONS:\nBIAS / FAIRNESS:\nMONITORING (drift, calibration, latency):\nRETRAINING:\nFALLBACK:\nAUDIT LOG:\nCHANGELOG:"
+    },
+    {
+      "title": "Deliverability audit",
+      "hint": "email",
+      "body": "DOMAIN / IP:\nSENDING STREAMS (marketing / transactional):\nSPF:\nDKIM:\nDMARC (p / sp / rua):\nBIMI:\nWARM-UP PLAN:\nVOLUME BY DAY:\nBOUNCE / COMPLAINT OVER 30 DAYS:\nSPAM RATE:\nSUNSET POLICY:\nDOUBLE OPT-IN:\nONE-CLICK UNSUBSCRIBE:\nPREFERENCE CENTRE:\nSEED LISTS:\nBLACKLIST MONITORING:\nINCIDENT PLAN:\nNEXT REVIEW:"
+    },
+    {
+      "title": "Lifecycle program brief",
+      "hint": "1 page",
+      "body": "PROGRAM:\nBUSINESS GOAL:\nSEGMENT / ELIGIBLE:\nSTAGE / TRIGGER:\nCHURN REASON / BARRIER:\nACTION (NBA):\nOFFER (NBO):\nCHANNEL / FALLBACK:\nFREQUENCY / PRESSURE BUDGET:\nSTOP RULES:\nPRIMARY METRIC:\nGUARDRAILS:\nHOLDOUT / DESIGN:\nEXPECTED INCREMENTAL EFFECT:\nECONOMICS (cost / margin / payback):\nRISKS:\nOWNER:\nLAUNCH DATE:"
+    }
+  ],
+  "practice": {
+    "models": {
+      "subscription": {
+        "name": "B2C subscription",
+        "focus": "retention, renewal and expansion",
+        "segment": "paying customers with different time to renewal; new and at-risk separately",
+        "channels": "email + in-app + push; WhatsApp for high-value",
+        "metric": "renewal rate, NRR, 60-day churn",
+        "risk": "a renewal discount teaches customers to wait for a promo"
+      },
+      "ecommerce": {
+        "name": "E-commerce",
+        "focus": "frequency, cart and repeat purchase",
+        "segment": "RFM + category + recency; abandoned cart separately",
+        "channels": "email + push + SMS for time-sensitive",
+        "metric": "repeat rate, AOV, contribution per eligible",
+        "risk": "excessive frequency accelerates unsubscribes and refunds"
+      },
+      "edtech": {
+        "name": "EdTech / learning",
+        "focus": "activation, habit and return after a break",
+        "segment": "progress, attendance, learning goal, drop-off risk",
+        "channels": "email + in-app + WhatsApp + human assist",
+        "metric": "activation, course completion, renewal",
+        "risk": "communication does not replace the quality of schedule and support"
+      },
+      "saas": {
+        "name": "B2B SaaS",
+        "focus": "activation, seat expansion and renewal",
+        "segment": "account + role + usage; admin and end-user separately",
+        "channels": "email + in-app + human; WhatsApp only with consent",
+        "metric": "activation, NRR, seat expansion",
+        "risk": "one contact per account without accounting for roles"
+      },
+      "marketplace": {
+        "name": "Marketplace",
+        "focus": "first deal, repeat and supply/demand balance",
+        "segment": "market side, category, geo, frequency",
+        "channels": "push + email + in-app; SMS as fallback",
+        "metric": "first transaction, repeat, take rate",
+        "risk": "discounts destroy the platform's value"
+      }
+    },
+    "goals": {
+      "activation": {
+        "name": "Activation",
+        "focus": "a fast first result and time to value",
+        "offer": "quick first result, onboarding, human help",
+        "sequence": "welcome → quick win → proof → nudge",
+        "metric": "activation rate, time-to-first-value",
+        "guard": "unsubscribe, support load"
+      },
+      "retention": {
+        "name": "Retention",
+        "focus": "preventing churn and renewal",
+        "offer": "value, pause/downgrade, human assist; discount is the last lever",
+        "sequence": "value reminder → barrier diagnosis → assist → last nudge",
+        "metric": "renewal / 60-day retention",
+        "guard": "discount depth, refund, margin"
+      },
+      "expansion": {
+        "name": "Expansion",
+        "focus": "ARPU growth inside the base",
+        "offer": "annual plan, bundle, cross-sell for the job",
+        "sequence": "proof → usage insight → offer → comparison",
+        "metric": "ARPU, expansion MRR, NRR",
+        "guard": "30-day churn, refund, support load"
+      },
+      "winback": {
+        "name": "Win-back",
+        "focus": "bringing churned customers back with relevant terms",
+        "offer": "a new start, changed terms, the churn reason",
+        "sequence": "reason survey → new value → offer → sunset",
+        "metric": "return rate, 90-day retained contribution",
+        "guard": "incentive cost, repeat churn"
+      },
+      "efficiency": {
+        "name": "Efficiency",
+        "focus": "lower cost per touch without losing reach",
+        "offer": "fewer touches, better targeting, higher relevance",
+        "sequence": "audit → suppression → frequency cap → holdout",
+        "metric": "contribution per 1k eligible, cost per conversion",
+        "guard": "reach, retention, complaint"
+      }
+    },
+    "constraints": {
+      "data": {
+        "name": "Low data maturity",
+        "risk": "segments on dirty events; identity and event contract first",
+        "channel": "email + in-app, without complex real-time orchestration"
+      },
+      "team": {
+        "name": "Small team",
+        "risk": "no capacity for 10 scenarios; choose 1–2 and automate",
+        "channel": "email + in-app; human assist only for high-value"
+      },
+      "churn": {
+        "name": "High churn",
+        "risk": "do not treat a product problem with communication",
+        "channel": "human assist + pause/downgrade; email for diagnosis"
+      },
+      "arpu": {
+        "name": "Low ARPU",
+        "risk": "expensive channels and incentives eat margin",
+        "channel": "email + push; SMS/WhatsApp only for high-value"
+      },
+      "market": {
+        "name": "New market",
+        "risk": "no local proof and consent practices",
+        "channel": "email + in-app; local WhatsApp after a policy check"
+      }
+    },
+    "rubric": [
+      {
+        "id": "problem",
+        "label": "Problem and context",
+        "hint": "what is broken, for whom and why now"
+      },
+      {
+        "id": "segment",
+        "label": "Segment and barrier",
+        "hint": "a specific segment and cause, not 'all customers'"
+      },
+      {
+        "id": "mechanics",
+        "label": "Mechanics and offer",
+        "hint": "what exactly we change and why it should work"
+      },
+      {
+        "id": "economics",
+        "label": "Economics and incremental value",
+        "hint": "contribution, cost per touch, break-even"
+      },
+      {
+        "id": "measurement",
+        "label": "Measurement and holdout",
+        "hint": "primary metric, holdout, SRM check plan"
+      },
+      {
+        "id": "guardrails",
+        "label": "Guardrails and stop rules",
+        "hint": "unsubscribes, complaints, refunds, discount depth"
+      },
+      {
+        "id": "consent",
+        "label": "Data and consent",
+        "hint": "addressable base, consents, suppression"
+      },
+      {
+        "id": "ethics",
+        "label": "Ethics and governance",
+        "hint": "transparency, reversibility, no dark patterns"
+      },
+      {
+        "id": "plan",
+        "label": "90-day plan",
+        "hint": "first steps, owners, timelines"
+      }
+    ]
   }
 };

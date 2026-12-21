@@ -64,6 +64,28 @@ examBank.forEach((q) => {
   if (!Array.isArray(e.options) || e.options.length !== q.options.length) enProblems.push(`экзамен EN ${q.id}: другое число вариантов`);
   if (!e.explanation || e.explanation.length < 20) enProblems.push(`экзамен EN ${q.id}: нет разбора`);
 });
+// --- EN templates and practice builder ---
+const enTemplates = (sandbox.window.COURSE_CONTENT_EN && sandbox.window.COURSE_CONTENT_EN.templates) || [];
+const enPractice = (sandbox.window.COURSE_CONTENT_EN && sandbox.window.COURSE_CONTENT_EN.practice) || {};
+if (enTemplates.length !== templates.length) enProblems.push(`шаблоны EN: ${enTemplates.length} против ${templates.length} в RU`);
+enTemplates.forEach((t, i) => {
+  if (!t || !t.title || !t.hint || !t.body || String(t.body).length < 200) enProblems.push(`шаблоны EN: запись ${i + 1} неполная`);
+});
+const prKeys = { models: ["subscription", "ecommerce", "edtech", "saas", "marketplace"], goals: ["activation", "retention", "expansion", "winback", "efficiency"], constraints: ["data", "team", "churn", "arpu", "market"] };
+for (const [group, keys] of Object.entries(prKeys)) {
+  const g = enPractice[group] || {};
+  for (const k of keys) {
+    const item = g[k];
+    if (!item) { enProblems.push(`практикум EN: нет ${group}.${k}`); continue; }
+    for (const [f, v] of Object.entries(item)) if (!v || String(v).length < 3) enProblems.push(`практикум EN: пустое поле ${group}.${k}.${f}`);
+  }
+}
+const rubricIds = ["problem", "segment", "mechanics", "economics", "measurement", "guardrails", "consent", "ethics", "plan"];
+const enRubric = Array.isArray(enPractice.rubric) ? enPractice.rubric : [];
+if (enRubric.length !== rubricIds.length) enProblems.push(`практикум EN: рубрика ${enRubric.length} из ${rubricIds.length}`);
+enRubric.forEach((r, i) => {
+  if (!r || r.id !== rubricIds[i] || !r.label || !r.hint) enProblems.push(`практикум EN: рубрика ${i + 1} не совпадает (${r && r.id})`);
+});
 if (enProblems.length) {
   console.error("Проблемы EN-слоя контента:");
   for (const e of enProblems) console.error(" - " + e);
@@ -98,6 +120,8 @@ const actual = {
   enTranslated: enCount,
   enGlossary: enGlossary.length,
   enExam: Object.keys(enExam).length,
+  enTemplates: enTemplates.length,
+  enRubric: enRubric.length,
 };
 console.log("Код:", JSON.stringify(actual));
 
