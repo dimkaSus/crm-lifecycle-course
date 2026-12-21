@@ -316,6 +316,43 @@ for (const vp of viewports) {
   check(/[A-Za-z]{4,}/.test(enLead.quiz) && !/[А-Яа-яЁё]/.test(enLead.quiz), "EN: вопросы квиза leadership на английском");
   check(enLead.labs >= 1, "EN: лаборатория leadership смонтирована");
 
+  await page.evaluate(() => { location.hash = "#/templates"; });
+  await page.waitForTimeout(350);
+  const enTpl = await page.evaluate(() => ({
+    titles: [...document.querySelectorAll(".tm-t")].map((x) => x.textContent),
+    bodies: [...document.querySelectorAll(".tm-body code")],
+    cyr: [...document.querySelectorAll(".tm-t, .tm-h, .tm-body code")].some((x) => /[А-Яа-яЁё]/.test(x.textContent)),
+    note: !!document.querySelector(".i18n-note"),
+    copy: document.querySelector(".copy-btn") ? document.querySelector(".copy-btn").textContent : "",
+  }));
+  check(enTpl.titles.length === 6 && /Metric contract/.test(enTpl.titles[0]) && /Lifecycle program brief/.test(enTpl.titles[5]), "EN: 6 шаблонов с английскими названиями");
+  check(enTpl.cyr === false && !enTpl.note && /Copy/.test(enTpl.copy), "EN: тела шаблонов на английском, плашки нет");
+
+  await page.evaluate(() => { location.hash = "#/practice"; });
+  await page.waitForTimeout(350);
+  const enPr = await page.evaluate(() => {
+    const model = document.querySelector("#pr-model");
+    const out = document.querySelector("#practiceOut");
+    document.querySelector("#pr-segment").value = "Admins of mid-size accounts";
+    document.querySelector("#pr-segment").dispatchEvent(new Event("input"));
+    document.querySelector("[data-prub=problem]").click();
+    return {
+      model0: model.options[0].textContent,
+      goal0: document.querySelector("#pr-goal").options[0].textContent,
+      rubric: [...document.querySelectorAll("#prRubric .check")].map((l) => l.textContent),
+      score: document.querySelector("#prScore").textContent,
+      missing: document.querySelector("#prMissing").textContent,
+      draftCyr: /[А-Яа-яЁё]/.test(out.textContent),
+      draft: out.textContent,
+      note: !!document.querySelector(".i18n-note"),
+      modelValue: model.value,
+    };
+  });
+  check(/B2C subscription/.test(enPr.model0) && /Activation/.test(enPr.goal0), "EN: селекты практикума на английском");
+  check(enPr.rubric.length === 9 && /Problem and context/.test(enPr.rubric[0]), "EN: рубрика самопроверки на английском");
+  check(/1 of 9/.test(enPr.score) && /Missing:/.test(enPr.missing), "EN: счёт и подсказка рубрики на английском");
+  check(enPr.draftCyr === false && /Admins of mid-size accounts/.test(enPr.draft) && !enPr.note, "EN: черновик программы и ввод на английском, плашки нет");
+
   await page.evaluate(() => { location.hash = "#/glossary"; });
   await page.waitForTimeout(350);
   const enGloss = await page.evaluate(() => {
