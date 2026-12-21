@@ -1252,3 +1252,21 @@ details.case-answer[open] .case-close-txt{display:inline}
 /* ---------- Question banks ---------- */
 .quiz-note{margin:-4px 0 12px;font-size:11.5px;color:var(--ink-2)}
 .qsrc{font-style:normal;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--em);margin-left:6px;white-space:nowrap}
+/* ---------- Report issue modal ---------- */
+.mod-foot{align-items:center}
+.mod-foot-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.mod-foot-links{font-size:10px}
+.rp-backdrop{position:fixed;inset:0;z-index:200;background:rgba(13,27,22,.52);display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;overflow-y:auto}
+.rp-dialog{width:100%;max-width:560px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow-lg);margin:auto 0}
+.rp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.rp-head .k{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.rp-head h3{font-size:22px;letter-spacing:-.02em;margin-top:4px}
+.rp-x{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:20px;line-height:1;cursor:pointer;flex:none}
+.rp-x:hover{background:var(--paper)}
+.rp-lead{font-size:12.5px;line-height:1.55;color:var(--ink-2);margin:10px 0 14px}
+.rp-preview{margin:8px 0 16px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--paper);display:grid;gap:8px;font-size:12px}
+.rp-preview div{display:flex;gap:10px;justify-content:space-between;align-items:baseline}
+.rp-preview span{color:var(--muted);flex:none;min-width:76px}
+.rp-preview b{font-weight:600;text-align:right;word-break:break-word}
+.rp-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media(max-width:520px){.rp-dialog{padding:18px 16px}.rp-actions .btn{width:100%;justify-content:center}.rp-preview div{flex-direction:column;gap:2px}.rp-preview b{text-align:left}}
