@@ -1270,3 +1270,4 @@ details.case-answer[open] .case-close-txt{display:inline}
 .rp-preview b{font-weight:600;text-align:right;word-break:break-word}
 .rp-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 @media(max-width:520px){.rp-dialog{padding:18px 16px}.rp-actions .btn{width:100%;justify-content:center}.rp-preview div{flex-direction:column;gap:2px}.rp-preview b{text-align:left}}
+.noscript-note{max-width:720px;margin:40px auto;padding:24px;border:1px solid var(--coral);background:var(--coral-2);font-family:var(--sans);color:var(--ink)}
