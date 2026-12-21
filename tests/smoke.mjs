@@ -87,6 +87,67 @@ for (const vp of viewports) {
   await context.close();
 }
 
+// RU/EN switch without reload, module content from the English content layer, fallback marking
+{
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.goto(base + "#/overview", { waitUntil: "load" });
+  await page.waitForSelector("#moduleNav .nav-link");
+  await page.evaluate(() => localStorage.clear());
+  await page.reload({ waitUntil: "load" });
+  await page.waitForSelector("#moduleNav .nav-link");
+  await page.evaluate(() => { window.__noReload = 42; });
+  await page.click("#langBtn");
+  await page.waitForTimeout(250);
+  const enState = await page.evaluate(() => ({
+    noReload: window.__noReload === 42,
+    htmlLang: document.documentElement.lang,
+    side: document.querySelector(".side-progress-top span").textContent.trim(),
+    h1: document.querySelector(".hero h1").textContent.replace(/\s+/g, " ").trim(),
+    label: document.querySelector("#langBtn").textContent.trim(),
+  }));
+  check(enState.noReload, "EN: интерфейс переключился без перезагрузки");
+  check(enState.htmlLang === "en" && enState.label === "RU", "EN: lang=en, кнопка показывает RU");
+  check(/Course progress/i.test(enState.side) && /a system, not mailouts/.test(enState.h1), "EN: обзор переведён");
+
+  await page.evaluate(() => { location.hash = "#/module/channels"; });
+  await page.waitForTimeout(350);
+  const enCh = await page.evaluate(() => ({
+    h1: document.querySelector(".mod-hero h1").textContent,
+    content: document.querySelector("#moduleProse").textContent,
+    quiz: document.querySelector("[data-quiz=channels] .quiz-head h3") ? document.querySelector("[data-quiz=channels] .quiz-head h3").textContent : "",
+    note: (document.querySelector(".i18n-note") || {}).textContent || "",
+  }));
+  check(/Channels and their constraints/.test(enCh.h1), "EN: модуль channels — английский заголовок из content.en.js");
+  check(/How to choose a channel/.test(enCh.content), "EN: контент модуля channels подключён из отдельного файла языка");
+  check(/questions from a bank/.test(enCh.quiz), "EN: интерфейс квиза переведён");
+  check(/Interactive labs/.test(enCh.note), "EN: у переведённого модуля есть пометка о непереведённых виджетах");
+
+  await page.evaluate(() => { location.hash = "#/module/metrics"; });
+  await page.waitForTimeout(350);
+  const enMet = await page.evaluate(() => ({
+    h1: document.querySelector(".mod-hero h1").textContent,
+    note: (document.querySelector(".i18n-note") || {}).textContent || "",
+    content: document.querySelector("#moduleProse").textContent,
+  }));
+  check(/Metrics and retention economics/.test(enMet.h1), "EN: название модуля metrics переведено (мета из content.en.js)");
+  check(/not translated yet/.test(enMet.note), "EN: отсутствие перевода модуля metrics явно помечено");
+  check(/[А-Яа-яЁё]/.test(enMet.content), "EN: непереведённый модуль показывает русский оригинал без падения");
+  check(errors.length === 0, "EN: JS-ошибок 0");
+
+  await page.click("#langBtn");
+  await page.waitForTimeout(250);
+  const ruBack = await page.evaluate(() => ({
+    htmlLang: document.documentElement.lang,
+    side: document.querySelector(".side-progress-top span").textContent.trim(),
+    label: document.querySelector("#langBtn").textContent.trim(),
+  }));
+  check(ruBack.htmlLang === "ru" && ruBack.label === "EN" && /Прогресс курса/i.test(ruBack.side), "RU: возврат языка восстанавливает русский интерфейс");
+  await context.close();
+}
+
 await browser.close();
 server.close();
 
