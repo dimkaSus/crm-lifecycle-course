@@ -630,7 +630,106 @@ window.COURSE_CONTENT_EN = {
     "design": {
       "short": "Design",
       "title": "Design and visual constraints",
-      "lead": "CRM design is conversion infrastructure under hard constraints: email clients, dark mode, images-off, small screens and accessibility. Beauty without resilience does not work."
+      "lead": "CRM design is conversion infrastructure under hard constraints: email clients, dark mode, images-off, small screens and accessibility. Beauty without resilience does not work.",
+      "takeaways": [
+        "One message — one task; hierarchy matters more than decoration.",
+        "An email must survive dark mode, images off and Outlook.",
+        "Contrast, alt, semantics and tap targets are not nice-to-have but a condition for accessibility and deliverability.",
+        "A design system lowers production cost and error count but requires governance.",
+        "The QA matrix must include clients, devices, dynamic fields, links and UTM."
+      ],
+      "content": "<p class=\"lead\">In CRM, design is almost always constrained: 600 px, inline CSS, images may not load, dark theme inverts colours, and the user looks for 3 seconds. Good design is not \"beautiful\" but resilient and clear under these conditions.</p>\n\n<h2 id=\"principles\">Principles that matter more than trends</h2>\n<ul>\n<li><b>One task.</b> If an email has three equal CTAs, the user will choose none.</li>\n<li><b>Hierarchy.</b> First — why I opened it, then — what to do, then — details. Not the other way round.</li>\n<li><b>Scannability.</b> Headline, subheadline, 2–3 short paragraphs, one primary CTA.</li>\n<li><b>Mobile-first.</b> Most opens are mobile; 600 px and single-column layout.</li>\n<li><b>Accessibility.</b> Contrast, font size, alt, keyboard, reduced motion.</li>\n<li><b>Brand.</b> Recognition matters more than decoration; colour and typography must work in dark mode.</li>\n</ul>\n\n<h2 id=\"anatomy\">Email anatomy</h2>\n<p>An order of elements that survives the constraints:</p>\n<ol>\n<li><b>Sender name</b> — clear, not \"no-reply\".</li>\n<li><b>Preheader</b> — continues the subject, does not duplicate it.</li>\n<li><b>Header / logo</b> — compact; does not take half the screen.</li>\n<li><b>Hero</b> — one visual accent, not required for meaning.</li>\n<li><b>Headline</b> — benefit or task, not a word game.</li>\n<li><b>Body</b> — 2–4 short blocks; links and buttons.</li>\n<li><b>Primary CTA</b> — one, contrasting, with a verb.</li>\n<li><b>Proof</b> — a number, a quote, a logo, a guarantee.</li>\n<li><b>Footer</b> — unsubscribe, address, preference centre, legal.</li>\n</ol>\n<div data-lab=\"email-anatomy\"></div>\n\n<h2 id=\"constraints\">Technical constraints</h2>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Constraint</th><th>What to do</th><th>What to check</th></tr></thead>\n<tbody>\n<tr><td>Email clients</td><td>Table or hybrid layout, inline CSS, fallback fonts</td><td>Outlook, Gmail, Apple Mail, mobile</td></tr>\n<tr><td>Images off</td><td>Meaning in text, alt, a readable button without an image</td><td>Images-off mode</td></tr>\n<tr><td>Dark mode</td><td>Transparent PNG, contrasting colours, inversion test</td><td>Logo, buttons, text, backgrounds</td></tr>\n<tr><td>Small screen</td><td>One column, 14–16 px, tap target 44 px</td><td>320–390 px width</td></tr>\n<tr><td>Fonts</td><td>System fallback, do not rely on a web font</td><td>Sizes and line breaks</td></tr>\n<tr><td>Links</td><td>UTM, deep link, web fallback</td><td>All links, redirects</td></tr>\n</tbody></table></div>\n<div class=\"devices\">\n  <div class=\"device\"><div class=\"screen\"><i></i><i class=\"short\"></i><i style=\"height:22px\"></i><i></i><i class=\"cta\"></i></div><div class=\"device-label\">320–390 px · mobile</div></div>\n  <div class=\"device\"><div class=\"screen\"><i></i><i></i><i class=\"short\"></i><i style=\"height:36px\"></i><i></i><i class=\"cta\"></i><i class=\"short\"></i></div><div class=\"device-label\">600 px · tablet / desktop email</div></div>\n  <div class=\"device\"><div class=\"screen\"><i></i><i class=\"short\"></i><i style=\"height:28px\"></i><i></i><i></i><i class=\"cta\"></i></div><div class=\"device-label\">Outlook · desktop client</div></div>\n</div>\n<p class=\"small\" style=\"margin-top:-6px\">One content — three contexts. Check not the \"mockup\" but how meaning and the CTA survive in each of them.</p>\n<div class=\"callout trap\"><div class=\"cl\">Trap</div><p>\"Looks good in the mockup\" does not mean \"works in Outlook\". The most common cause of a bad release is not design but the lack of QA on real clients.</p></div>\n\n<h2 id=\"hierarchy\">Hierarchy and copy</h2>\n<p>The user does not read, they scan. Work with three levels:</p>\n<ul>\n<li><b>Why I opened it</b> — subject and preheader; a concrete promise, no clickbait.</li>\n<li><b>What to do</b> — one CTA, a verb, a clear result: \"Renew for a year\", \"Claim the bonus\", \"See the schedule\".</li>\n<li><b>Why to believe</b> — proof: a number, a quote, a guarantee, transparent terms.</li>\n</ul>\n<p>Avoid: passive constructions, \"we are pleased to announce\", several equal buttons, hidden conditions, false urgency. Good CRM copy is short, concrete, respectful.</p>\n<h3>One meaning — different formats</h3>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Format</th><th>Main question</th><th>Constraint</th><th>What to check</th></tr></thead>\n<tbody>\n<tr><td><b>Email</b></td><td>Why did I open it and what to do?</td><td>Clients, dark mode, images-off</td><td>Subject, preheader, CTA, weight</td></tr>\n<tr><td><b>Push</b></td><td>Why now?</td><td>2 lines, permission, deep link</td><td>Clarity, timing, opt-out</td></tr>\n<tr><td><b>In-app</b></td><td>Does it interfere with the main action?</td><td>Screen context, frequency</td><td>Dismiss, completion, session impact</td></tr>\n<tr><td><b>Landing</b></td><td>Does it continue the promise?</td><td>Mobile, payment, proof</td><td>Message match, friction, conversion</td></tr>\n</tbody></table></div>\n\n<h2 id=\"system\">Design system</h2>\n<p>A design system for CRM is not a UI kit for beauty but a way to produce many campaigns without growing errors.</p>\n<ul>\n<li><b>Tokens</b>: colours, typography, spacing, radii, shadows; version and owner.</li>\n<li><b>Blocks</b>: header, hero, text, CTA, proof, footer; each with constraints and a fallback.</li>\n<li><b>Templates</b>: welcome, nurture, offer, win-back, transactional; with fields for dynamic content.</li>\n<li><b>Governance</b>: who changes, how it is tested, how it is deprecated.</li>\n<li><b>Localisation</b>: string length, RTL, currency, dates, legal requirements.</li>\n</ul>\n<div class=\"flow\">\n  <div class=\"flow-step\"><div class=\"n\">01</div><b>Tokens</b><small>color / type / spacing</small></div><div class=\"flow-arrow\">→</div>\n  <div class=\"flow-step\"><div class=\"n\">02</div><b>Components</b><small>header / CTA / proof</small></div><div class=\"flow-arrow\">→</div>\n  <div class=\"flow-step\"><div class=\"n\">03</div><b>Templates</b><small>welcome / offer / win-back</small></div><div class=\"flow-arrow\">→</div>\n  <div class=\"flow-step\"><div class=\"n\">04</div><b>Governance</b><small>version / QA / deprecation</small></div>\n</div>\n\n<h2 id=\"typography\">Typography and colour: system decisions</h2>\n<p>In CRM typography solves not \"beauty\" but readability in 3 seconds. Use a limited scale: 1–2 headline sizes, 1–2 text sizes, one accent colour and a neutral base. The more variations, the higher the risk that something breaks in dark mode or on a small screen.</p>\n<div class=\"grid-2\">\n  <div class=\"panel\"><div class=\"k\">Typography</div><h4>Scale and rhythm</h4><p>Headline 24–32 px, subheadline 16–18, body 14–16, line-height 1.4–1.6. Use no more than two typefaces; fallback fonts are mandatory.</p></div>\n  <div class=\"panel\"><div class=\"k\">Colour</div><h4>One accent</h4><p>Accent — for CTAs and key meaning, not for decoration. Check contrast on light, dark and coloured backgrounds; do not encode meaning with colour alone.</p></div>\n</div>\n\n<h2 id=\"a11y\">Dark mode, accessibility, images-off</h2>\n<p><b>Contrast</b>: minimum 4.5:1 for body text and 3:1 for large text. <b>Alt</b>: describes meaning, not \"image1.png\". <b>Semantics</b>: headings in order, lists, buttons — not divs. <b>Keyboard</b>: all interactive elements reachable with Tab. <b>Reduced motion</b>: no auto-scroll or aggressive animations. Criteria: <a class=\"cite\" href=\"https://www.w3.org/TR/WCAG22/\" target=\"_blank\" rel=\"noopener noreferrer\">WCAG 2.2</a> · <a class=\"cite\" href=\"https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html\" target=\"_blank\" rel=\"noopener noreferrer\">Understanding contrast minimum</a>.</p>\n<p>In dark mode check: the logo on a dark background, white card backgrounds, button colour, grey text, transparent PNGs. In images-off: does meaning remain, is the CTA visible, does the grid hold together.</p>\n<div class=\"contrast-grid\">\n  <div class=\"contrast-cell\" style=\"background:#10201B;color:#F2EFE7\"><b>#10201B / #F2EFE7</b><span>AAA · body text</span></div>\n  <div class=\"contrast-cell\" style=\"background:#0B6B53;color:#FFFFFF\"><b>#0B6B53 / #FFFFFF</b><span>AA · CTA</span></div>\n  <div class=\"contrast-cell\" style=\"background:#D9F26B;color:#10201B\"><b>#D9F26B / #10201B</b><span>AAA · accent</span></div>\n  <div class=\"contrast-cell\" style=\"background:#F2EFE7;color:#33453D\"><b>#F2EFE7 / #9AA198</b><span style=\"color:#7A3B2E\">fail · decoration only</span><i class=\"cc-sample\" aria-hidden=\"true\" style=\"background:#F2EFE7;color:#9AA198\">Aa</i></div>\n</div>\n<p class=\"small\" style=\"margin-top:-6px\">Contrast is checked for a specific pair of colours, not \"by eye\". For body text — minimum 4.5:1, for large text — 3:1.</p>\n\n<h2 id=\"localization\">Localisation, RTL and string length</h2>\n<p>Localisation breaks design more often than it seems: German text is 30–40% longer than English, Arabic needs RTL, and Asian languages need different line breaking. Design components with headroom and check real strings, not lorem ipsum.</p>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Risk</th><th>What to check</th><th>Solution</th></tr></thead>\n<tbody>\n<tr><td>Long headline</td><td>Wrapping, truncation, CTA</td><td>Flexible height, max 2 lines, fallback</td></tr>\n<tr><td>RTL</td><td>Icons, alignment, arrows</td><td>Logical properties, mirroring, QA</td></tr>\n<tr><td>Currency and dates</td><td>Format, separators, locale</td><td>Localised formats, no hardcoding</td></tr>\n<tr><td>Legal text</td><td>Length, links, version</td><td>Separate block, versioning</td></tr>\n</tbody></table></div>\n<p>A <b>performance budget</b> is also part of design: heavy images and video increase load time, and in email — the risk of clipping. Limit weight, use compression and text versions of the meaning.</p>\n\n<h2 id=\"qa\">QA matrix</h2>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Area</th><th>Minimum</th></tr></thead>\n<tbody>\n<tr><td>Clients</td><td>Outlook desktop, Gmail web/iOS, Apple Mail, Android mobile</td></tr>\n<tr><td>Modes</td><td>Dark mode, images-off, narrow screen, enlarged font</td></tr>\n<tr><td>Content</td><td>Fallback for merge fields, empty values, long names</td></tr>\n<tr><td>Links</td><td>All clickable, UTM correct, deep link goes to the right screen</td></tr>\n<tr><td>Data</td><td>campaign_id, variant, exposure, test accounts excluded</td></tr>\n<tr><td>Delivery</td><td>Seed lists, spam score, size, throttling</td></tr>\n</tbody></table></div>\n<h3>QA scorecard: what counts as \"done\"</h3>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Criterion</th><th>0 — blocker</th><th>1 — acceptable</th><th>2 — ready</th></tr></thead>\n<tbody>\n<tr><td>Meaning without images</td><td>Empty block</td><td>Partially readable</td><td>Fully clear</td></tr>\n<tr><td>One CTA</td><td>3+ equal</td><td>2 competing</td><td>One primary</td></tr>\n<tr><td>Dark mode</td><td>Logo disappeared</td><td>Contrast artefacts</td><td>Everything readable</td></tr>\n<tr><td>Mobile</td><td>Horizontal scroll</td><td>Small text</td><td>14–16 px, tap 44</td></tr>\n<tr><td>Dynamic content</td><td>Empty merge field</td><td>Fallback without meaning</td><td>Clear fallback</td></tr>\n<tr><td>Links / UTM</td><td>Broken</td><td>Work, but no campaign_id</td><td>All + exposure</td></tr>\n<tr><td>Accessibility</td><td>No alt / contrast</td><td>Partial</td><td>Alt, semantics, contrast</td></tr>\n</tbody></table></div>\n\n<h2 id=\"case\">Teardown: \"a beautiful email with one image\"</h2>\n<p>In Gmail images-off the user sees an empty block, the CTA is unreadable, meaning is lost. In dark mode the white logo disappears. The cure: a text version of the meaning, alt, a contrasting button, a transparent logo with a backing plate, QA in three modes. A design that does not survive the constraints is not design but a mockup.</p>\n\n<h2 id=\"checklist\">Module checklist</h2>\n<ul>\n<li>One task and one primary CTA.</li>\n<li>Meaning is readable without images.</li>\n<li>Dark mode and contrast are checked.</li>\n<li>Mobile-first, tap targets, fonts.</li>\n<li>Design system and templates are versioned.</li>\n<li>QA passed across clients, links, dynamic content and UTM.</li>\n</ul>\n",
+      "caseHtml": "<h2 id=\"minicase\">Case: a 160 KB email and a CTR that dropped</h2>\n<p>A mailing to 300,000 contacts: delivered 292,000, clicks 4,240, CTR 1.45%. In the previous campaign CTR was 2.3%. The email weighed 160 KB, the only button sat at the bottom of a long creative. 54% of recipients are on Gmail: there clicks are 0.9%, elsewhere 2.1%. Only light mode and images-on were tested.</p>\n<div class=\"case-q\"><b>Question.</b> Why did conversion drop, and what CTR can be expected if the Gmail issue is fixed to the level of the rest?</div>\n<details class=\"case-answer\"><summary><span class=\"case-open-txt\">Show solution</span><span class=\"case-close-txt\">Hide solution</span></summary><div class=\"case-body\">\n<p>Gmail clips emails longer than about 102 KB and shows a \"View entire message\" link. Everything below the threshold — including the only button — is in the clipped part. Check: 54% of delivered is 157,680 people with 0.9% clicks; the remaining 134,320 give 2.1%. The weighted CTR matches the report: (157,680 × 0.009 + 134,320 × 0.021) / 292,000 ≈ 1.45%.</p>\n<p>If Gmail is brought to 2.1%, clicks become 157,680 × 0.021 + 2,821 ≈ 6,132, CTR ≈ 2.1% — at the level of the previous campaign. The problem was not the offer but the layout: weight, CTA position and lack of a preheader.</p>\n<p>Plus two mandatory modes were not tested: dark theme (the button may blend into the background) and viewing with images off (does meaning remain and is the CTA visible through alt text).</p>\n<p><b>Conclusion.</b> Before launch: email weight under 102 KB, CTA above the fold and duplicated in text, a check in dark mode and images-off, client QA at least in Gmail, Apple Mail and Outlook. A \"weight and CTA position\" gate in the checklist costs less than a lost million clicks.</p>\n</div></details>\n<p class=\"case-src\">Synthetic example: the numbers are illustrative and are not benchmarks.</p>",
+      "quiz": [
+        {
+          "q": "Why must an email stay understandable with images turned off?",
+          "options": [
+            "Many clients and corporate filters do not load images; meaning and the CTA must not depend on them",
+            "Because images increase email weight",
+            "Because Gmail bans images",
+            "Because Outlook requires it"
+          ],
+          "answer": 0,
+          "explanation": "Images-off is a real viewing mode. If the meaning lives only in the image, the email becomes empty."
+        },
+        {
+          "q": "What matters more for a CTA in a CRM email?",
+          "options": [
+            "One contrasting CTA with a clear verb and result",
+            "Three equal CTAs so the user can choose",
+            "A small grey link at the bottom",
+            "An image instead of a button"
+          ],
+          "answer": 0,
+          "explanation": "One task — one CTA. Competing actions lower conversion and raise cognitive load."
+        },
+        {
+          "q": "What must be checked in dark mode?",
+          "options": [
+            "Logo, card backgrounds, contrast of text and buttons",
+            "Only font size",
+            "Only load speed",
+            "Only UTM tags"
+          ],
+          "answer": 0,
+          "explanation": "Colour inversion breaks transparent PNGs, white backgrounds and grey text. A separate visual test is needed."
+        },
+        {
+          "q": "Why does a design system need governance?",
+          "options": [
+            "Otherwise templates diverge, duplicates and errors appear, and quality depends on the author",
+            "To ban all changes",
+            "To reduce the number of campaigns",
+            "To skip QA"
+          ],
+          "answer": 0,
+          "explanation": "Without an owner and versioning the system degrades into a set of unrelated mockups."
+        },
+        {
+          "q": "Why is an email heavier than 102 KB a risk for Gmail?",
+          "options": [
+            "Gmail clips the email, and part of the content together with the CTA may stay hidden",
+            "Gmail does not render images",
+            "Gmail changes the colours of the email",
+            "Gmail does not accept such emails"
+          ],
+          "answer": 0,
+          "explanation": "Gmail collapses emails longer than ~102 KB and shows a \"View entire message\" link; a CTA below the threshold loses clicks."
+        },
+        {
+          "q": "What should the alt of an image with an offer contain?",
+          "options": [
+            "The meaning and benefit: \"20% off until 5 December\", not the file name",
+            "The file name",
+            "An empty string",
+            "The image number"
+          ],
+          "answer": 0,
+          "explanation": "Alt is read with images off and by screen readers; it must convey the meaning, otherwise the email loses the offer."
+        },
+        {
+          "q": "Why use inline CSS in HTML emails?",
+          "options": [
+            "Email clients handle styles differently; inline CSS makes rendering more predictable",
+            "To make the email lighter",
+            "To make a script work",
+            "To disable dark mode"
+          ],
+          "answer": 0,
+          "explanation": "Some clients (notably Outlook) ignore some external styles; inline styles give predictable layout."
+        },
+        {
+          "q": "What should you test in images-off mode?",
+          "options": [
+            "Does the meaning stay clear, is the CTA visible and does the grid hold together",
+            "Only file sizes",
+            "Only load speed",
+            "Nothing, images should be on"
+          ],
+          "answer": 0,
+          "explanation": "Some clients do not load images by default; the email must stay readable and actionable without them."
+        }
+      ]
     },
     "offers": {
       "short": "Offers",
