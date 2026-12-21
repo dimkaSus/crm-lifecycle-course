@@ -30,7 +30,7 @@ jobs:
         run: npm run check:counters
       - name: Установка Chromium для Playwright
         run: npx playwright install --with-deps chromium
-      - name: Playwright-смоук (19 маршрутов, 16 лабораторий, 1440/390, 0 JS-ошибок)
+      - name: Playwright-смоук (21 маршрут, 16 лабораторий, 1440/390, 0 JS-ошибок)
         run: npm run test:smoke
 
   links:

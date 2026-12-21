@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Playwright-смоук: 19 маршрутов, 16 лабораторий, 0 JS-ошибок,
+// Playwright-смоук: 21 маршрут, 16 лабораторий, 0 JS-ошибок,
 // на 1440×900 и 390×844 нет горизонтального скролла.
 import http from "node:http";
 import { readFile, stat } from "node:fs/promises";
@@ -8,7 +8,7 @@ import { chromium } from "playwright";
 
 const ROOT = resolve(".");
 const MIME = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".csv": "text/csv; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".json": "application/json" };
-const EXPECT_ROUTES = 19;
+const EXPECT_ROUTES = 21;
 const EXPECT_MODULES = 14;
 const EXPECT_LABS = 16;
 
@@ -53,7 +53,7 @@ for (const vp of viewports) {
   await page.waitForSelector("#moduleNav .nav-link");
   const moduleIds = await page.$$eval("#moduleNav .nav-link", (els) => els.map((a) => a.getAttribute("data-id")));
   check(moduleIds.length === EXPECT_MODULES, `${vp.name}: модулей в навигации ${moduleIds.length} (ожидалось ${EXPECT_MODULES})`);
-  const routes = ["overview", ...moduleIds.map((id) => "module/" + id), "practice", "exam", "templates", "glossary"];
+  const routes = ["overview", ...moduleIds.map((id) => "module/" + id), "practice", "exam", "review", "certificate", "templates", "glossary"];
   check(routes.length === EXPECT_ROUTES, `${vp.name}: маршрутов ${routes.length} (ожидалось ${EXPECT_ROUTES})`);
 
   let labsTotal = 0, labsMounted = 0;
@@ -94,4 +94,4 @@ if (failures.length) {
   console.error(`\nСмоук упал: ${failures.length} проблем(ы).`);
   process.exit(1);
 }
-console.log("\nСмоук пройден: 19 маршрутов × 2 ширины, 16 лабораторий, 0 JS-ошибок, без горизонтального скролла.");
+console.log("\nСмоук пройден: 21 маршрут × 2 ширины, 16 лабораторий, 0 JS-ошибок, без горизонтального скролла.");
