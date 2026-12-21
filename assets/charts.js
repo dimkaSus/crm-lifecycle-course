@@ -269,7 +269,7 @@
       if (i > 0) {
         var prev = steps[i - 1].value;
         var pct = prev ? (s.value / prev) * 100 : 0;
-        svg.appendChild(el("text", { x: left + barW + 12, y: y + 22, class: "axis-text" }, fmtPct(pct, 1) + " шаг"));
+        svg.appendChild(el("text", { x: left + barW + 12, y: y + 22, class: "axis-text" }, fmtPct(pct, 1) + T(" шаг")));
       }
     });
   }
@@ -348,13 +348,13 @@
       var hi = min + ((i + 1) / bins) * (max - min);
       svg.appendChild(el("rect", {
         x: x + 1, y: y, width: Math.max(1, bw - 2), height: h, rx: 2, fill: "#3E6485", opacity: 0.78,
-        "data-tip": "<b>" + fmtPct(lo, 1) + " – " + fmtPct(hi, 1) + "</b><br>" + c + " симуляций"
+        "data-tip": "<b>" + fmtPct(lo, 1) + " – " + fmtPct(hi, 1) + "</b><br>" + c + T(" симуляций")
       }));
     });
     if (opts.trueValue !== undefined) {
       var tv = m.l + ((opts.trueValue - min) / (max - min)) * iw;
       svg.appendChild(el("line", { x1: tv, x2: tv, y1: m.t, y2: m.t + ih, class: "ref-line" }));
-      svg.appendChild(el("text", { x: tv + 6, y: m.t + 11, class: "axis-text", fill: "#C34F3B" }, opts.trueLabel || "истина"));
+      svg.appendChild(el("text", { x: tv + 6, y: m.t + 11, class: "axis-text", fill: "#C34F3B" }, opts.trueLabel || T("истина")));
     }
     svg.appendChild(el("text", { x: m.l, y: H - 12, "text-anchor": "start", class: "axis-text" }, fmtPct(min, 1)));
     svg.appendChild(el("text", { x: m.l + iw, y: H - 12, "text-anchor": "end", class: "axis-text" }, fmtPct(max, 1)));

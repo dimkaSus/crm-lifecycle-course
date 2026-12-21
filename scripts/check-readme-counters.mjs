@@ -86,6 +86,19 @@ if (enRubric.length !== rubricIds.length) enProblems.push(`практикум EN
 enRubric.forEach((r, i) => {
   if (!r || r.id !== rubricIds[i] || !r.label || !r.hint) enProblems.push(`практикум EN: рубрика ${i + 1} не совпадает (${r && r.id})`);
 });
+// --- EN strings for interactive labs ---
+let enLabs = 0;
+try {
+  vm.runInContext(readFileSync("assets/labs.en.js", "utf8"), sandbox, { filename: "assets/labs.en.js" });
+  const labsMap = sandbox.window.LABS_EN || {};
+  enLabs = Object.keys(labsMap).length;
+  if (typeof sandbox.window.T !== "function") enProblems.push("labs.en.js: window.T не определена");
+  for (const [k, v] of Object.entries(labsMap)) {
+    if (!v || /[А-Яа-яЁё]/.test(v)) enProblems.push(`labs.en.js: непереведённое значение для «${k.slice(0, 40)}»`);
+  }
+} catch (e) {
+  enProblems.push("labs.en.js: " + e.message);
+}
 if (enProblems.length) {
   console.error("Проблемы EN-слоя контента:");
   for (const e of enProblems) console.error(" - " + e);
@@ -122,6 +135,7 @@ const actual = {
   enExam: Object.keys(enExam).length,
   enTemplates: enTemplates.length,
   enRubric: enRubric.length,
+  enLabs: enLabs,
 };
 console.log("Код:", JSON.stringify(actual));
 
@@ -150,6 +164,7 @@ check("Глоссарий", /Глоссарий\*\* — (\d+) терминов/,
 check("Сводка проверок", /все (\d+) модулей и (\d+) лабораторий монтируются/, [actual.modules, actual.labs]);
 check("Строчка о лабораториях в структуре", /labs\.js\s+# (\d+) интерактивных лабораторий/, [actual.labs]);
 check("EN-перевод модулей", /Полностью переведено модулей: (\d+) из (\d+)/, [actual.enTranslated, actual.modules]);
+check("EN-строки лабораторий", /строк интерфейса лабораторий: (\d+)/, [actual.enLabs]);
 
 // список лабораторий в README: количество нумерованных пунктов в разделе
 const labsSection = (readme.match(/## Интерактивные лаборатории([\s\S]*?)\n## /) || [])[1] || "";
