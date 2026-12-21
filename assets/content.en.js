@@ -734,7 +734,106 @@ window.COURSE_CONTENT_EN = {
     "offers": {
       "short": "Offers",
       "title": "Conversion optimisation and offers",
-      "lead": "An offer is not a discount but a decision architecture: promise, proof, incentive, risk removal and friction reduction. We cover economics, sequences and tests."
+      "lead": "An offer is not a discount but a decision architecture: promise, proof, incentive, risk removal and friction reduction. We cover economics, sequences and tests.",
+      "takeaways": [
+        "A discount is one lever, not a strategy; its price is margin and teaching the base to wait for promos.",
+        "Offer strength = perceived value / (time + effort + risk), not the depth of the discount.",
+        "Stage-offer fit matters more than creative: the same offer works differently in onboarding and win-back.",
+        "The minimum payback lift is calculated before launch; otherwise a campaign success can be a loss.",
+        "Test one element at a time and watch guardrails: refund, churn, margin, unsubscribe."
+      ],
+      "content": "<p class=\"lead\">Conversion is a function of relevance, clarity and friction. An offer can be strong without a discount and weak with one. The task is to assemble a proposition the customer understands, believes and can accept easily.</p>\n\n<h2 id=\"value\">An offer is not a discount</h2>\n<p>The basic perceived-value model:</p>\n<div class=\"formula\"><span class=\"fl\">Value equation</span>Perceived value = (Dream outcome &times; Perceived likelihood) / (Time delay &times; Effort &times; Risk)</div>\n<p>A discount affects only one part of the equation — price. But you can strengthen the offer through:</p>\n<ul>\n<li><b>Dream outcome</b>: a concrete result, not \"become better\".</li>\n<li><b>Likelihood</b>: proof, a case, a guarantee, a trial period.</li>\n<li><b>Time</b>: a fast first result, a clear timeframe.</li>\n<li><b>Effort</b>: fewer steps, prefill, one-click.</li>\n<li><b>Risk</b>: refund, pause, cancel anytime, transparent terms.</li>\n</ul>\n<div class=\"callout note\"><div class=\"cl\">Principle</div><p>If an offer needs more than 10 seconds to explain, the problem is not the discount but clarity. Simplify first, incentivise second.</p></div>\n\n<h2 id=\"anatomy\">Offer anatomy</h2>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Element</th><th>Customer question</th><th>Example</th></tr></thead>\n<tbody>\n<tr><td><b>Promise</b></td><td>What will I get?</td><td>\"Pass the exam on the first try\"</td></tr>\n<tr><td><b>Proof</b></td><td>Why should I believe it?</td><td>A number, a review, a case, a certificate</td></tr>\n<tr><td><b>Incentive</b></td><td>Why now?</td><td>Bonus, discount, extended trial</td></tr>\n<tr><td><b>Risk reversal</b></td><td>What if it doesn't work?</td><td>Guarantee, refund, pause</td></tr>\n<tr><td><b>Urgency</b></td><td>Why not postpone?</td><td>A real deadline, limited seats</td></tr>\n<tr><td><b>CTA</b></td><td>What to click?</td><td>One verb, one result</td></tr>\n<tr><td><b>Friction</b></td><td>How much effort?</td><td>One step, prefill, no call</td></tr>\n</tbody></table></div>\n\n<h3>Pricing psychology without deception</h3>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Technique</th><th>How it works</th><th>Ethical use</th></tr></thead>\n<tbody>\n<tr><td><b>Anchoring</b></td><td>The first number sets the scale</td><td>Show premium next to the target plan without hiding the price</td></tr>\n<tr><td><b>Framing</b></td><td>The same price at another scale</td><td>\"$1 a day\" instead of $30 a month, if true</td></tr>\n<tr><td><b>Decoy</b></td><td>Comparison with a less attractive option</td><td>Help choose, not confuse</td></tr>\n<tr><td><b>Charm pricing</b></td><td>$29 feels lower than $30</td><td>Do not use for hidden fees</td></tr>\n<tr><td><b>Payment framing</b></td><td>Annual = monthly equivalent</td><td>Show the full amount and terms</td></tr>\n</tbody></table></div>\n<h3>Offer teardown: six questions</h3>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Question</th><th>If the answer is \"no\"</th></tr></thead>\n<tbody>\n<tr><td>Is the result clear in 5 seconds?</td><td>Simplify the promise, remove decoration</td></tr>\n<tr><td>Are price and terms visible before the CTA?</td><td>Add a transparent terms block</td></tr>\n<tr><td>Is there proof next to the doubt?</td><td>Add proof, a case, a guarantee</td></tr>\n<tr><td>Is the risk of error removed?</td><td>Add a trial, refund, pause</td></tr>\n<tr><td>Is there one CTA?</td><td>Remove competing actions</td></tr>\n<tr><td>Is there a stop rule and guardrails?</td><td>Add before launch, not after</td></tr>\n</tbody></table></div>\n\n<h2 id=\"fit\">Stage-offer fit</h2>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Stage</th><th>Task</th><th>Offer</th><th>Bad choice</th></tr></thead>\n<tbody>\n<tr><td><b>New</b></td><td>First result</td><td>Onboarding, a quick win, help</td><td>Annual discount</td></tr>\n<tr><td><b>Activated</b></td><td>Habit</td><td>Plan, streak, reminder</td><td>Aggressive upsell</td></tr>\n<tr><td><b>Habit</b></td><td>Expansion</td><td>Upgrade, bundle, annual</td><td>Discount on the base plan</td></tr>\n<tr><td><b>At-risk</b></td><td>Prevent churn</td><td>Pause, downgrade, human assist</td><td>One more promo blast</td></tr>\n<tr><td><b>Churned</b></td><td>Win back</td><td>Reactivation, a new start, the reason</td><td>A discount without a product change</td></tr>\n</tbody></table></div>\n\n<h2 id=\"economics\">The economics of a discount</h2>\n<p>A discount reduces contribution margin. To stay profitable, conversion must grow enough to compensate for the margin loss.</p>\n<div class=\"formula\"><span class=\"fl\">Discount break-even</span>Required conversion growth = Margin<sub>before</sub> / (Margin<sub>before</sub> &minus; Discount) &minus; 1<br><span class=\"cm\">Example: margin 70%, discount 10% → 0.70 / 0.60 − 1 = 16.7%</span></div>\n<p>If the discount is 10% at a 70% margin, conversion must grow by at least 16.7% not to lose contribution. If the real lift is 5%, the campaign is \"successful\" on conversion but loss-making on margin.</p>\n<div class=\"mini-chart\">\n  <div class=\"bar\" style=\"height:4%\"><span>0%</span></div>\n  <div class=\"bar\" style=\"height:17%\"><span>10%</span></div>\n  <div class=\"bar\" style=\"height:40%\"><span>20%</span></div>\n  <div class=\"bar hot\" style=\"height:75%\"><span>30%</span></div>\n  <div class=\"bar bad\" style=\"height:100%\"><span>40%+</span></div>\n</div>\n<p class=\"small\" style=\"margin-top:-4px\">Illustration at a 70% margin: the deeper the discount, the more disproportionate the required conversion growth. At a 40% discount the margin falls to 30% and the required conversion growth is 133%; that is why the bar is clipped.</p>\n<div class=\"callout trap\"><div class=\"cl\">Trap</div><p>A discount teaches the base to wait for a promo. After a few cycles customers stop buying at full price, and you get rising return rate with falling LTV. Count not only current conversion but also the 90/180-day effect.</p></div>\n\n<h2 id=\"sequence\">Offer sequence</h2>\n<p>An offer rarely works in a single touch. A typical sequence:</p>\n<ol>\n<li><b>Nudge</b> — a reminder of value, no incentive.</li>\n<li><b>Proof</b> — a case/result, removing doubt.</li>\n<li><b>Incentive</b> — a limited incentive, if the economics hold.</li>\n<li><b>Last chance</b> — a real deadline, no false urgency.</li>\n<li><b>Stop</b> — touches stop; the customer is not obliged to convert.</li>\n</ol>\n<p>Every step must have a <b>stop rule</b>: purchase, unsubscribe, support ticket, stage change. Without a stop rule you chase a customer who has already decided.</p>\n<div class=\"timeline\" style=\"grid-template-columns:repeat(5,1fr)\">\n  <div class=\"tl-step\"><div class=\"k\">01 · value</div><b>Nudge</b><p>Remind of the value, no incentive.</p></div>\n  <div class=\"tl-step\"><div class=\"k\">02 · trust</div><b>Proof</b><p>A case or result, remove doubt.</p></div>\n  <div class=\"tl-step\"><div class=\"k\">03 · incentive</div><b>Offer</b><p>An incentive, if the economics hold.</p></div>\n  <div class=\"tl-step\"><div class=\"k\">04 · urgency</div><b>Last chance</b><p>A real deadline, no pressure.</p></div>\n  <div class=\"tl-step\"><div class=\"k\">05 · respect</div><b>Stop</b><p>Stop touches; the customer is not obliged.</p></div>\n</div>\n\n<h2 id=\"continuity\">Landing and continuity</h2>\n<p>Conversion drops not in the email but after the click. Check:</p>\n<ul>\n<li><b>Message match</b>: the landing headline repeats the email promise.</li>\n<li><b>One step</b>: no extra registration if it can be prefilled.</li>\n<li><b>Price and terms</b>: visible before payment; no hidden fees.</li>\n<li><b>Mobile</b>: payment and data entry work on a phone.</li>\n<li><b>Errors</b>: clear, with recovery, not \"something went wrong\".</li>\n</ul>\n\n<h2 id=\"testing\">What and how to test</h2>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Hypothesis</th><th>What we change</th><th>Metric</th><th>Guardrail</th></tr></thead>\n<tbody>\n<tr><td>Clarity of the promise</td><td>Headline / first screen</td><td>Click → purchase</td><td>Refund, unsubscribe</td></tr>\n<tr><td>Value of the incentive</td><td>Size/format of the discount</td><td>Contribution per eligible</td><td>Margin, 90-day repeat</td></tr>\n<tr><td>Risk removal</td><td>Guarantee / pause</td><td>Conversion</td><td>Refund, support load</td></tr>\n<tr><td>Friction reduction</td><td>Steps / prefill</td><td>Completion rate</td><td>Payment errors</td></tr>\n<tr><td>Urgency</td><td>A real deadline</td><td>Conversion before deadline</td><td>Complaint, trust</td></tr>\n</tbody></table></div>\n<p>Test one element at a time if effects do not interact. If they do — factorial design, but watch power and multiple comparisons.</p>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Test type</th><th>What it checks</th><th>Metric</th><th>Risk</th></tr></thead>\n<tbody>\n<tr><td>Concept</td><td>Offer idea/angle</td><td>Click → purchase</td><td>Low power on a small base</td></tr>\n<tr><td>Offer economics</td><td>Depth/format of the incentive</td><td>Contribution per eligible</td><td>Cannibalisation, margin</td></tr>\n<tr><td>Landing</td><td>Match, proof, friction</td><td>Conversion</td><td>Novelty, traffic</td></tr>\n<tr><td>Sequence</td><td>Number and order of touches</td><td>Incremental conversion</td><td>Fatigue, unsubscribe</td></tr>\n</tbody></table></div>\n\n<h3>B2B offer: different rules</h3>\n<p>In B2B the decision is made not by one person but by a committee. The offer must answer procurement, security, integration and ROI questions, not only \"like / don't like\".</p>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Element</th><th>B2C</th><th>B2B</th></tr></thead>\n<tbody>\n<tr><td>Decision unit</td><td>Individual</td><td>Committee: champion, budget owner, security, legal</td></tr>\n<tr><td>Proof</td><td>Review, number</td><td>Case, pilot, SLA, security review</td></tr>\n<tr><td>Incentive</td><td>Discount, bonus</td><td>Pilot, extended terms, onboarding support</td></tr>\n<tr><td>CTA</td><td>Buy / try</td><td>Demo / pilot / ROI calculation</td></tr>\n<tr><td>Cycle</td><td>Minutes–days</td><td>Weeks–months</td></tr>\n</tbody></table></div>\n\n<div data-lab=\"offer\"></div>\n\n<h2 id=\"ethics\">Ethics and sustainability</h2>\n<p>False urgency, hidden terms, \"unsubscribe\" via support, dark patterns are short-term growth and long-term loss of trust. For regulated markets there is also legal risk. A sustainable offer survives the question: \"Will the customer regret this decision in a month?\"</p>\n\n<h2 id=\"case\">Teardown: a 30% discount raised return rate but not LTV</h2>\n<p>A win-back with a discount brought back 12% of churned customers, but most of those who returned left again after the first period, and average margin fell. The reason: the discount did not remove the cause of leaving (product complexity, an inconvenient schedule) and attracted price-sensitive customers. The cure: cause first, then offer; for part of the segment — pause/downgrade/human assist instead of a discount; measure 90/180-day retained contribution, not just return rate.</p>\n\n<h2 id=\"checklist\">Module checklist</h2>\n<ul>\n<li>The offer is framed through value, proof and risk removal, not only price.</li>\n<li>Stage-offer fit is checked.</li>\n<li>The discount break-even is calculated before launch.</li>\n<li>Stop rules and a frequency cap exist.</li>\n<li>Landing and payment are checked on mobile.</li>\n<li>Guardrails: refund, margin, 90-day churn, unsubscribe.</li>\n</ul>\n",
+      "caseHtml": "<h2 id=\"minicase\">Case: a 25% discount at a 40% margin</h2>\n<p>Base 100,000 eligible. The base offer without a discount: conversion 2.0%, average order ₽3,000, margin 40%. A 25% discount was launched: conversion rose to 2.36% (+18% relative), the order value did not change, margin after the discount is 15%.</p>\n<div class=\"case-q\"><b>Question.</b> Calculate the required and actual lift and contribution before and after. Was it worth launching the discount?</div>\n<details class=\"case-answer\"><summary><span class=\"case-open-txt\">Show solution</span><span class=\"case-close-txt\">Hide solution</span></summary><div class=\"case-body\">\n<p>Required conversion growth: Margin / (Margin − Discount) − 1 = 0.40 / 0.15 − 1 = 166.7%. Actual lift: 2.36 / 2.00 − 1 = 18%. The discount had to almost triple conversion just to not lose contribution.</p>\n<p>Base without discount: 100,000 × 2.0% = 2,000 orders × 3,000 × 0.40 = ₽2,400,000 contribution. With the discount: 2,360 orders × 3,000 × 0.15 = ₽1,062,000. Loss of ₽1,338,000, or 55.7%.</p>\n<p>The reason is the geometry of the discount: it reduces margin per unit and moves conversion only slightly. The lower the margin, the more expensive each percentage point of discount: at a 40% margin a 25% discount takes 62.5% of the margin from every order.</p>\n<p><b>Conclusion.</b> Launch only with a confirmed lift above break-even and a stop rule: if by date X the lift is below the threshold, the discount is switched off. Cheaper levers are offer packaging (bundle, guarantee, term), channel and segment tests: a discount is appropriate where it really changes the decision, not for everyone.</p>\n</div></details>\n<p class=\"case-src\">Synthetic example: the numbers are illustrative and are not benchmarks.</p>",
+      "quiz": [
+        {
+          "q": "At a 60% margin and a 15% discount, what minimum conversion growth is needed to preserve contribution?",
+          "options": [
+            "About 33%",
+            "Exactly 15%",
+            "5%",
+            "None, a discount always increases revenue"
+          ],
+          "answer": 0,
+          "explanation": "0.60 / (0.60 − 0.15) − 1 = 0.60 / 0.45 − 1 = 33.3%. Without such growth the discount eats the margin."
+        },
+        {
+          "q": "What matters most to check after the click on an offer?",
+          "options": [
+            "Message match, number of steps, price/terms and mobile payment",
+            "The button colour in the email",
+            "The length of the email subject",
+            "The number of images"
+          ],
+          "answer": 0,
+          "explanation": "Conversion is often lost on the landing page and payment, not in the email. Matching the promise and friction are key."
+        },
+        {
+          "q": "Why can a discount lower LTV even if it raises return rate?",
+          "options": [
+            "It attracts price-sensitive customers and teaches the base to wait for promos, lowering margin and repeat purchases at full price",
+            "Because a discount is always loss-making",
+            "Because return rate is not linked to LTV",
+            "Because customers dislike discounts"
+          ],
+          "answer": 0,
+          "explanation": "Return rate is an intermediate metric. Count retained contribution and long-term behaviour, not just returns."
+        },
+        {
+          "q": "What is a stop rule in an offer sequence?",
+          "options": [
+            "A condition to stop touches: purchase, unsubscribe, ticket, stage change",
+            "A rule to raise the discount to the maximum",
+            "A ban on testing",
+            "A limit to one channel"
+          ],
+          "answer": 0,
+          "explanation": "Without a stop rule you keep chasing a customer who has already decided and destroy the experience."
+        },
+        {
+          "q": "What is the formula for the discount break-even?",
+          "options": [
+            "Margin / (Margin − Discount) − 1",
+            "Discount / Margin",
+            "Margin × Discount",
+            "(Margin + Discount) / Margin"
+          ],
+          "answer": 0,
+          "explanation": "Required conversion growth = Margin/(Margin−Discount)−1. At a 50% margin and a 20% discount that is 0.5/0.3−1 ≈ 66.7%."
+        },
+        {
+          "q": "What can replace a discount if the goal is conversion growth without losing margin?",
+          "options": [
+            "Value packaging: a guarantee, a bundle, a term, proof of the result",
+            "More emails",
+            "Lower frequency",
+            "Removing the CTA"
+          ],
+          "answer": 0,
+          "explanation": "A discount reduces margin per unit. A guarantee, a bundle and proof remove the barrier without zeroing contribution."
+        },
+        {
+          "q": "Why does a discount on renewal teach customers to wait for a promo?",
+          "options": [
+            "Customers get used to the discount and move the renewal decision to the next sale",
+            "Because the discount is always bigger than the margin",
+            "Because emails land in spam",
+            "Because renewal cannot be measured"
+          ],
+          "answer": 0,
+          "explanation": "A recurring discount becomes the expected price: the customer learns not to pay full price and to wait for a sale."
+        },
+        {
+          "q": "What does contribution per eligible show?",
+          "options": [
+            "The economic result across the whole addressable base, not only those who got or clicked",
+            "The campaign open rate",
+            "The number of delivered emails",
+            "The email CTR"
+          ],
+          "answer": 0,
+          "explanation": "Eligible is the honest denominator: it includes everyone who could have been sent to and does not overstate the campaign effect."
+        }
+      ]
     },
     "ml": {
       "short": "ML · NBA/NBO",
