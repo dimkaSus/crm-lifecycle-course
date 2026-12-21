@@ -217,10 +217,25 @@ for (const vp of viewports) {
     h1: document.querySelector(".mod-hero h1").textContent,
     note: (document.querySelector(".i18n-note") || {}).textContent || "",
     content: document.querySelector("#moduleProse").textContent,
+    quiz: document.querySelector("[data-quiz=offers] .qt") ? document.querySelector("[data-quiz=offers] .qt").textContent : "",
+    labs: [...document.querySelectorAll("[data-lab]")].filter((x) => x.dataset.mounted).length,
   }));
-  check(/[A-Za-z]{4,}/.test(enOffers.h1), "EN: название непереведённого offers переведено (мета из content.en.js)");
-  check(/not translated yet/.test(enOffers.note), "EN: отсутствие перевода модуля offers явно помечено");
-  check(/[А-Яа-яЁё]/.test(enOffers.content), "EN: непереведённый модуль показывает русский оригинал без падения");
+  check(/[A-Za-z]{4,}/.test(enOffers.h1) && /offer|conversion/i.test(enOffers.h1), "EN: модуль offers — английский заголовок из content.en.js");
+  check(/An offer is not a discount/.test(enOffers.content) && /The economics of a discount/.test(enOffers.content), "EN: контент модуля offers подключён из файла языка");
+  check(/not translated yet/.test(enOffers.note) === false && /Interactive labs/.test(enOffers.note), "EN: у переведённого offers пометка о лабораториях");
+  check(/[A-Za-z]{4,}/.test(enOffers.quiz) && !/[А-Яа-яЁё]/.test(enOffers.quiz), "EN: вопросы квиза offers на английском");
+  check(enOffers.labs >= 1, "EN: лаборатория offer модуля offers смонтирована");
+
+  await page.evaluate(() => { location.hash = "#/module/ml"; });
+  await page.waitForTimeout(350);
+  const enMl = await page.evaluate(() => ({
+    h1: document.querySelector(".mod-hero h1").textContent,
+    note: (document.querySelector(".i18n-note") || {}).textContent || "",
+    content: document.querySelector("#moduleProse").textContent,
+  }));
+  check(/[A-Za-z]{4,}/.test(enMl.h1), "EN: название непереведённого ml переведено (мета из content.en.js)");
+  check(/not translated yet/.test(enMl.note), "EN: отсутствие перевода модуля ml явно помечено");
+  check(/[А-Яа-яЁё]/.test(enMl.content), "EN: непереведённый модуль показывает русский оригинал без падения");
   check(errors.length === 0, "EN: JS-ошибок 0");
 
   await page.click("#langBtn");
