@@ -942,7 +942,106 @@ window.COURSE_CONTENT_EN = {
     "future": {
       "short": "Future",
       "title": "The future of the field and careers in the AI era",
-      "lead": "AI lowers the cost of producing content and tests but raises the value of judgement, data and causal measurement. We cover shifts, roles and a 90-day development plan."
+      "lead": "AI lowers the cost of producing content and tests but raises the value of judgement, data and causal measurement. We cover shifts, roles and a 90-day development plan.",
+      "takeaways": [
+        "AI commoditizes creative production and routine analytics, but not strategy, taste and trust.",
+        "Bottlenecks shift to attention, data quality, consent and measurement.",
+        "The CRM lead's role strengthens: more experiments, more automation, higher cost of error.",
+        "Hybrids are in demand: lifecycle strategist with data, MarTech architect, experimentation lead, AI ops.",
+        "A portfolio must prove incremental impact, not list campaigns."
+      ],
+      "content": "<p class=\"lead\">AI does not abolish CRM marketing — it changes the economics of production and the speed of learning. When creative and code get cheaper, the scarce resources become attention, trust, data quality and the ability to prove a causal effect.</p>\n\n<h2 id=\"shifts\">What is changing</h2>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Shift</th><th>What gets cheaper</th><th>What gets more expensive</th></tr></thead>\n<tbody>\n<tr><td><b>Generative creative</b></td><td>Variants of text, images, localisation</td><td>Taste, brand consistency, legal review</td></tr>\n<tr><td><b>Agents</b></td><td>Routine operations, scenario assembly, QA drafts</td><td>Orchestration, guardrails, audit, accountability</td></tr>\n<tr><td><b>Real-time decisioning</b></td><td>Cost of scoring and personalisation</td><td>Data quality, latency, privacy</td></tr>\n<tr><td><b>Measurement</b></td><td>Automatic reports</td><td>Causality, holdout, trust in numbers</td></tr>\n<tr><td><b>Channels</b></td><td>Launching a new channel</td><td>Consent, deliverability, fragmentation of attention</td></tr>\n</tbody></table></div>\n<p>The paradox: the easier it is to launch campaigns, the higher the risk of saturation and the more valuable the <b>brake</b> — frequency cap, prioritisation, \"do not disturb\". An AI orchestrator without governance quickly turns into a spam generator.</p>\n<div class=\"matrix2\">\n  <div class=\"m2q q1\"><div class=\"k\">Low judgement · high volume</div><b>Automate</b><p>Drafts, variants, summarisation, QA checks, routine reporting. A human checks selectively.</p><span class=\"tag em\">Delegate</span></div>\n  <div class=\"m2q q2\"><div class=\"k\">High judgement · high volume</div><b>Augment</b><p>Strategy, prioritisation, experiment design. AI speeds up, but the decision and responsibility stay with a human.</p><span class=\"tag\">Augment</span></div>\n  <div class=\"m2q q3\"><div class=\"k\">Low judgement · low volume</div><b>Eliminate / delegate</b><p>Superfluous reports, duplicates, manual reconciliations. If it does not affect a decision — do not do it.</p><span class=\"tag\">Eliminate</span></div>\n  <div class=\"m2q q4\"><div class=\"k\">High judgement · low volume</div><b>Keep for yourself</b><p>Trust, ethics, key bets, stakeholder relations. This is not delegated to a model.</p><span class=\"tag coral\">Own</span></div>\n</div>\n\n<h2 id=\"unchanged\">What does not change</h2>\n<ul>\n<li><b>Economics</b>: contribution margin, payback, LTV/CAC, incremental value.</li>\n<li><b>Trust</b>: promises, product quality, transparent terms.</li>\n<li><b>Data</b>: identity, consent, freshness, quality.</li>\n<li><b>Causality</b>: without a holdout you measure correlation and claim someone else's result.</li>\n<li><b>Taste</b>: relevance, clarity, respect for attention.</li>\n</ul>\n\n<h2 id=\"governance\">AI governance: six controls</h2>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Control</th><th>Question</th><th>Artefact</th></tr></thead>\n<tbody>\n<tr><td><b>Scope</b></td><td>Which decisions can an agent make on its own?</td><td>Policy, allowlist, human-in-the-loop</td></tr>\n<tr><td><b>Data</b></td><td>Which data does the model see and where is it stored?</td><td>Retention, PII mapping, DPA</td></tr>\n<tr><td><b>Evals</b></td><td>How do we measure quality and harm?</td><td>Eval set, red team, regression</td></tr>\n<tr><td><b>Audit</b></td><td>Can we explain the decision?</td><td>Decision log, model/version, prompt</td></tr>\n<tr><td><b>Escalation</b></td><td>When is a human mandatory?</td><td>Rules, SLA, incident runbook</td></tr>\n<tr><td><b>Brand</b></td><td>Does it violate tone, claims, legal?</td><td>Brand guide, approval, spot checks</td></tr>\n</tbody></table></div>\n<h3>Portfolio of AI initiatives</h3>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Use case</th><th>Value</th><th>Risk</th><th>Readiness</th><th>Next step</th></tr></thead>\n<tbody>\n<tr><td>Ticket summarisation</td><td>Triage speed</td><td>PII, hallucination</td><td>High</td><td>Pilot + eval set</td></tr>\n<tr><td>Creative drafts</td><td>More variants</td><td>Brand, claims</td><td>High</td><td>Brand guardrails + spot check</td></tr>\n<tr><td>Intent classification</td><td>Routing</td><td>Drift, label quality</td><td>Medium</td><td>Label audit</td></tr>\n<tr><td>Support agent</td><td>Response speed</td><td>Accountability</td><td>Medium</td><td>Human-in-the-loop + SLA</td></tr>\n<tr><td>Autonomous decisioning</td><td>Scale</td><td>Model risk, brand</td><td>Low</td><td>Policy engine + shadow mode</td></tr>\n</tbody></table></div>\n\n<h2 id=\"scenarios\">Scenarios 2027–2030: what to plan for</h2>\n<p>Do not try to predict a single trajectory. Build scenarios and check which decisions are robust in each.</p>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Scenario</th><th>What changes</th><th>What to do now</th></tr></thead>\n<tbody>\n<tr><td><b>Agent-assisted</b></td><td>Agents assemble drafts and routine, a human approves</td><td>Evals, guardrails, audit log, skills in prompting</td></tr>\n<tr><td><b>Composable real-time</b></td><td>CDP + warehouse + decisioning in real time</td><td>Identity, event contracts, latency budget, cost</td></tr>\n<tr><td><b>Privacy-first</b></td><td>Less third-party data, higher price of consent</td><td>Zero-party, preference centre, clean rooms, measurement</td></tr>\n<tr><td><b>Autonomous lifecycle</b></td><td>The system chooses the action itself within policy</td><td>Policy engine, human-in-the-loop, model risk, brand</td></tr>\n</tbody></table></div>\n\n<h2 id=\"roles\">Professions and roles</h2>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Role</th><th>Mission</th><th>Key skills</th><th>Proof of work</th></tr></thead>\n<tbody>\n<tr><td><b>CRM / Lifecycle Lead</b></td><td>P&amp;L of the base, strategy, team</td><td>Economics, segmentation, experiments, leadership</td><td>Growth of retained contribution, holdout effect</td></tr>\n<tr><td><b>Lifecycle Strategist</b></td><td>Scenarios by stage and segment</td><td>JTBD, offers, journey mapping, copywriting</td><td>Conversion and retention in scenarios</td></tr>\n<tr><td><b>Marketing Data Scientist</b></td><td>Models, uplift, measurement</td><td>Python/SQL, causal inference, ML, calibration</td><td>Incremental lift, Qini, model card</td></tr>\n<tr><td><b>MarTech / CRM Architect</b></td><td>Stack, data, integrations</td><td>CDP, API, identity, security, cost</td><td>Reliability, latency, cost of ownership</td></tr>\n<tr><td><b>Experimentation Lead</b></td><td>Culture and quality of tests</td><td>Design, power, sequential, guardrails</td><td>Portfolio of valid experiments</td></tr>\n<tr><td><b>AI Ops / Agent Orchestrator</b></td><td>Automation with control</td><td>LLM, evals, guardrails, observability</td><td>Speed + absence of incidents</td></tr>\n<tr><td><b>Conversation Designer</b></td><td>Dialogues and scenarios in messengers</td><td>UX writing, policy, branching, tone</td><td>Resolution rate, CSAT, opt-out</td></tr>\n</tbody></table></div>\n<p>Role boundaries blur, but the value of a <b>T-shaped</b> specialist grows: deep expertise in one area plus enough literacy in data, product and AI not to delegate judgement.</p>\n<div class=\"flow\">\n  <div class=\"flow-step\"><div class=\"n\">2020</div><b>Operator</b><small>campaigns, mailings</small></div><div class=\"flow-arrow\">→</div>\n  <div class=\"flow-step\"><div class=\"n\">2023</div><b>Analyst</b><small>segments, attribution</small></div><div class=\"flow-arrow\">→</div>\n  <div class=\"flow-step\"><div class=\"n\">2026</div><b>Strategist</b><small>lifecycle, economics</small></div><div class=\"flow-arrow\">→</div>\n  <div class=\"flow-step\"><div class=\"n\">2027+</div><b>Systems owner</b><small>agents, governance, P&amp;L</small></div>\n</div>\n\n<h2 id=\"skills\">Skills map</h2>\n<div class=\"grid-3\">\n<div class=\"panel\"><div class=\"k\">Strategy</div><h4>Economics and priorities</h4><p>P&amp;L of the base, unit economics, lifecycle, opportunity sizing, guardrails.</p></div>\n<div class=\"panel\"><div class=\"k\">Data</div><h4>SQL and causality</h4><p>Cohorts, experiments, uplift, calibration, data quality.</p></div>\n<div class=\"panel\"><div class=\"k\">Technology</div><h4>Stack and integrations</h4><p>CDP, API, identity, consent, observability, cost.</p></div>\n<div class=\"panel\"><div class=\"k\">Creative</div><h4>Offer and design</h4><p>Value proposition, copywriting, email/push UX, accessibility.</p></div>\n<div class=\"panel\"><div class=\"k\">AI</div><h4>Agents and evals</h4><p>Prompting, RAG, guardrails, evaluation, human-in-the-loop.</p></div>\n<div class=\"panel\"><div class=\"k\">Leadership</div><h4>People and system</h4><p>RACI, operating model, stakeholders, incidents, development.</p></div>\n</div>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Skill</th><th>Baseline</th><th>Advantage 2027+</th><th>How to prove</th></tr></thead>\n<tbody>\n<tr><td>Causal measurement</td><td>Reads A/B</td><td>Designs holdout and uplift</td><td>Case with incremental effect and CI</td></tr>\n<tr><td>Data contracts</td><td>Writes SQL</td><td>Owns quality and lineage</td><td>Reduction of unmatched / lag</td></tr>\n<tr><td>AI evals</td><td>Prompts</td><td>Builds eval set and guardrails</td><td>Speed + absence of incidents</td></tr>\n<tr><td>Economics</td><td>Calculates ARPU</td><td>Connects action to P&amp;L</td><td>Retained contribution</td></tr>\n<tr><td>Leadership</td><td>Runs campaigns</td><td>Builds operating model</td><td>RACI, hiring, roadmap</td></tr>\n</tbody></table></div>\n\n<h2 id=\"plan\">90-day development plan</h2>\n<div class=\"timeline\" style=\"grid-template-columns:repeat(3,1fr)\">\n  <div class=\"tl-step\"><div class=\"k\">01–30</div><b>Audit</b><p>Metrics, contracts, top-5 losses, one quick win with holdout.</p></div>\n  <div class=\"tl-step\"><div class=\"k\">31–60</div><b>System</b><p>Experiment, exposure, guardrails, dashboard, decision log.</p></div>\n  <div class=\"tl-step\"><div class=\"k\">61–90</div><b>Scale</b><p>Playbook, training, automation, portfolio case.</p></div>\n</div>\n<ol>\n<li><b>Days 1–30: audit.</b> Collect metrics, contracts, channel map, top-5 losses and 3 hypotheses with EV estimate. Find one quick win with holdout.</li>\n<li><b>Days 31–60: system.</b> Launch an experiment, set up exposure/guardrails, build a dashboard, describe the decision log. Show incremental, not CTR.</li>\n<li><b>Days 61–90: scale.</b> Write a playbook, train the team, automate routine, record model/segment cards. Prepare a portfolio case.</li>\n</ol>\n\n<h2 id=\"portfolio\">A portfolio that stands out</h2>\n<ul>\n<li><b>A case with incremental effect</b>: hypothesis, design, holdout, result, limitations, decision.</li>\n<li><b>Economics</b>: how a metric change turned into contribution margin.</li>\n<li><b>System</b>: segments, channels, governance, not one creative.</li>\n<li><b>AI automation</b>: what is delegated, which guardrails, which evals, what effect.</li>\n<li><b>Failure</b>: what did not work and why — proof of maturity.</li>\n</ul>\n<h3>Three narratives for positioning</h3>\n<div class=\"grid-3\">\n  <div class=\"panel\"><div class=\"k\">Economics</div><h4>\"I am accountable for retained contribution\"</h4><p>P&amp;L of the base, holdout, unit economics. Fits lead/head roles and consulting.</p></div>\n  <div class=\"panel\"><div class=\"k\">System</div><h4>\"I build the lifecycle system\"</h4><p>Data, decisioning, operating model, governance. Fits MarTech/CRM architect and lead.</p></div>\n  <div class=\"panel\"><div class=\"k\">AI</div><h4>\"I scale decisions with control\"</h4><p>Evals, guardrails, agents, human-in-the-loop. Fits AI Ops and product roles.</p></div>\n</div>\n\n<div data-lab=\"career\"></div>\n\n<h2 id=\"case\">Teardown: \"AI will replace the CRM marketer\"</h2>\n<p>AI already replaces individual operations: drafts, variants, routine segmentation, reports. But it does not take responsibility for economics, trust and causality. Companies that win will use AI for speed and humans for judgement, prioritisation and governance. The role of \"mailing operator\" shrinks; the role of \"lifecycle economics owner\" grows.</p>\n\n<h2 id=\"checklist\">Module checklist</h2>\n<ul>\n<li>You understand which operations AI makes cheaper and which risks it raises.</li>\n<li>You have a case with incremental effect and economics.</li>\n<li>You can design a holdout and read uplift.</li>\n<li>You can describe governance for AI agents.</li>\n<li>You have a 90-day plan and a portfolio of 3 projects.</li>\n</ul>\n",
+      "caseHtml": "<h2 id=\"minicase\">Case: an AI orchestrator sped up frequency</h2>\n<p>The team connected an AI orchestrator: pace rose from 6 to 40 launches per week, 2.1M touches in a month. Average frequency rose from 2.1 to 4.6 touches per week. Unsubscribes +64%, complaint rate 0.52% vs 0.18% a month earlier. Purchase conversion changed by +0.1 p.p. with a confidence interval of ±0.4 p.p.</p>\n<div class=\"case-q\"><b>Question.</b> Where is the value of AI here and what should have been limited before scaling?</div>\n<details class=\"case-answer\"><summary><span class=\"case-open-txt\">Show solution</span><span class=\"case-close-txt\">Hide solution</span></summary><div class=\"case-body\">\n<p>The value of AI is visible in speed: 6.7 times more launches and creative variants with the same staff. But there is no effect: +0.1 p.p. with CI ±0.4 is zero inside the confidence interval. The harm is measurable: complaint rate rose 2.9 times (0.52 vs 0.18), unsubscribes +64%.</p>\n<p>The reason is the lack of brakes. Touch volume grew 2.2 times per customer because frequency cap, prioritisation and holdout were not built into the orchestrator. The cheaper the launch, the more valuable the limiter: a frequency limit, a \"do not disturb\" rule, an explicit topic owner.</p>\n<p>What to limit before scaling: a frequency cap per customer per week by channel; a mandatory holdout for every program; evals and human review of creative before sending; a limit on concurrent tests to avoid interference.</p>\n<p><b>Conclusion.</b> AI made campaign production cheaper, but judgement, causal measurement and governance remained scarce. An orchestrator without guardrails is a noise generator; an orchestrator with limiters and holdout is an accelerator of proven decisions.</p>\n</div></details>\n<p class=\"case-src\">Synthetic example: the numbers are illustrative and are not benchmarks.</p>",
+      "quiz": [
+        {
+          "q": "What becomes scarce when AI makes creative production cheaper?",
+          "options": [
+            "Attention, trust, data quality and the ability to prove a causal effect",
+            "The number of email templates",
+            "The number of channels",
+            "Sending speed"
+          ],
+          "answer": 0,
+          "explanation": "When production gets cheaper, bottlenecks shift to attention, trust and measurement."
+        },
+        {
+          "q": "Which role benefits from AI first?",
+          "options": [
+            "The lifecycle economics owner who uses AI for speed and keeps judgement",
+            "The mailing operator whose job is only sending",
+            "The designer who draws one mockup",
+            "The copywriter who writes one text"
+          ],
+          "answer": 0,
+          "explanation": "AI automates operations but strengthens whoever is accountable for strategy, data and results."
+        },
+        {
+          "q": "What is mandatory for an AI orchestrator in CRM?",
+          "options": [
+            "Guardrails, evals, audit log and human-in-the-loop",
+            "Maximum autonomy without control",
+            "Only text generation",
+            "Giving up holdout"
+          ],
+          "answer": 0,
+          "explanation": "Automation without control scales errors. Limits, quality assessment and audit are needed."
+        },
+        {
+          "q": "Which case distinguishes a senior specialist most?",
+          "options": [
+            "A case with holdout, incremental effect and conversion into contribution margin",
+            "A list of 100 sent campaigns",
+            "Beautiful email design",
+            "The number of subscribers"
+          ],
+          "answer": 0,
+          "explanation": "Proven incremental impact and economics distinguish a manager from a doer."
+        },
+        {
+          "q": "What gets cheaper first with generative AI in CRM?",
+          "options": [
+            "Variants of text, images and localisation of creative",
+            "Customer trust",
+            "Data quality",
+            "Platform speed"
+          ],
+          "answer": 0,
+          "explanation": "AI lowers the cost of producing creative; as a result, the bottleneck becomes judgement, brand consistency and review."
+        },
+        {
+          "q": "What gets more expensive as content production gets cheaper?",
+          "options": [
+            "Customer attention, trust and relevance",
+            "Development cost",
+            "The number of channels",
+            "Database size"
+          ],
+          "answer": 0,
+          "explanation": "When there is a lot of content, attention becomes scarce; value shifts to targeting, frequency and offer quality."
+        },
+        {
+          "q": "What are evals for AI tools?",
+          "options": [
+            "A set of quality and regression checks of output before use in campaigns",
+            "A model training method",
+            "A type of attribution",
+            "A dashboard format"
+          ],
+          "answer": 0,
+          "explanation": "Evals fix criteria and a set of test examples to check quality and avoid regressions in production."
+        },
+        {
+          "q": "Which case distinguishes a senior specialist most in the age of AI?",
+          "options": [
+            "A proven causal effect with holdout, CI and economics",
+            "A beautiful presentation",
+            "The number of generated creatives",
+            "A list of mastered tools"
+          ],
+          "answer": 0,
+          "explanation": "AI makes production available to everyone; the difference is in the ability to prove effect and decide with its price in mind."
+        }
+      ]
     },
     "behavioral": {
       "short": "Behavioral",
