@@ -88,21 +88,37 @@
     }
     return a;
   }
-  function prepareQuestion(q, seed) {
-    var order = seededShuffle(q.options.map(function (_, i) { return i; }), hashStr(seed));
+  function shuffleInPlace(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function randomPaperQuestion(q) {
+    var order = shuffleInPlace(q.options.map(function (_, i) { return i; }));
     return Object.assign({}, q, {
       options: order.map(function (i) { return q.options[i]; }),
-      answer: order.indexOf(q.answer)
+      answer: order.indexOf(q.answer),
+      orders: order
     });
   }
+  var QUIZ_SIZE = 5;
+  var EXAM_SIZE = 28;
+  var EXAM_BY_ID = {};
   MODULES.forEach(function (m) {
     byId[m.id] = m;
-    m.quiz = m.quiz.map(function (q, i) { return prepareQuestion(q, m.id + "-" + i); });
+    m.quiz.forEach(function (q, i) { q.qid = m.id + "-" + (i + 1); q.module = m.id; });
   });
-  EXAM = EXAM.map(function (q, i) { return prepareQuestion(q, "exam-" + i); });
+  EXAM.forEach(function (q, i) {
+    if (!q.id) q.id = "ex-" + ("0" + (i + 1)).slice(-2);
+    q.qid = q.id;
+    EXAM_BY_ID[q.id] = q;
+  });
 
   var state = load();
-  var exam = { active: false, index: 0, answers: {}, submitted: false, score: 0 };
+  var exam = { active: false, index: 0, answers: {}, submitted: false, score: 0, paper: [] };
+  Object.keys(byId).forEach(function (id) { syncCompletion(id); });
   var glossaryPreset = "";
   var tocSpy = null;
   var SEARCH = [];
@@ -110,7 +126,7 @@
   var reviewFlow = null;
 
   function load() {
-    var base = { completed: {}, quiz: {}, examBest: 0, practice: {}, rubric: {} };
+    var base = { completed: {}, quiz: {}, examBest: 0, practice: {}, rubric: {}, manual: {}, quizWrong: {}, quizLast: {}, examWrong: [] };
     try {
       var raw = localStorage.getItem(STORE);
       if (!raw) return base;
@@ -118,6 +134,19 @@
       var st = Object.assign(base, parsed);
       if (!st.practice || typeof st.practice !== "object") st.practice = {};
       if (!st.rubric || typeof st.rubric !== "object") st.rubric = {};
+      if (!st.manual || typeof st.manual !== "object") st.manual = {};
+      if (!st.quizWrong || typeof st.quizWrong !== "object") st.quizWrong = {};
+      if (!st.quizLast || typeof st.quizLast !== "object") st.quizLast = {};
+      if (!Array.isArray(st.examWrong)) st.examWrong = [];
+      // Записи квизов старого формата (без ids/orders) не восстановить: убираем их,
+      // а отметку модуля сохраняем как ручную.
+      Object.keys(st.quiz).forEach(function (id) {
+        var rec = st.quiz[id];
+        if (!rec || !Array.isArray(rec.ids) || !Array.isArray(rec.orders) || rec.ids.length !== rec.orders.length || rec.ids.length !== (rec.answers || []).length) {
+          delete st.quiz[id];
+          if (st.completed[id]) st.manual[id] = true;
+        }
+      });
       return st;
     } catch (e) { return base; }
   }
@@ -148,6 +177,45 @@
   function nextModule() {
     return MODULES.filter(function (m) { return !state.completed[m.id]; })[0] || MODULES[0];
   }
+  function isQuizPassed(id) {
+    var rec = state.quiz[id];
+    if (!rec || !rec.checked || !Array.isArray(rec.ids)) return false;
+    var total = rec.ids.length;
+    return total > 0 && rec.score >= Math.ceil(total * 0.7);
+  }
+  function syncCompletion(id) {
+    if (isQuizPassed(id) || state.manual[id]) state.completed[id] = true;
+    else delete state.completed[id];
+  }
+  function moduleStatusText(id) {
+    if (isQuizPassed(id)) return "Засчитано квизом ✓";
+    if (state.manual[id]) return "Отмечено вручную";
+    return "В процессе";
+  }
+  function moduleManualLabel(id) {
+    return state.manual[id] ? "Снять ручную отметку" : "Отметить пройденным без проверки";
+  }
+  function refreshModuleStatus(m) {
+    var quizOk = isQuizPassed(m.id);
+    var chip = qs("#modStatusChip");
+    if (chip) {
+      chip.textContent = moduleStatusText(m.id);
+      chip.classList.toggle("em", isQuizPassed(m.id) || !!state.manual[m.id]);
+    }
+    var btn = qs('[data-complete="' + m.id + '"]');
+    if (btn) {
+      btn.textContent = moduleManualLabel(m.id);
+      btn.disabled = quizOk;
+      if (quizOk) btn.title = "Модуль уже засчитан квизом — ручная отметка не нужна";
+      else btn.removeAttribute("title");
+    }
+  }
+  function pluralRu(n, one, few, many) {
+    var n10 = n % 10, n100 = n % 100;
+    if (n10 === 1 && n100 !== 11) return one;
+    if (n10 >= 2 && n10 <= 4 && (n100 < 12 || n100 > 14)) return few;
+    return many;
+  }
 
   /* ---------------- Chrome / navigation ---------------- */
   function updateChrome(route) {
@@ -155,7 +223,7 @@
     var navCount = qs("#navModuleCount");
     if (navCount) navCount.textContent = MODULES.length + " модулей";
     var examCount = qs("#examNavCount");
-    if (examCount) examCount.textContent = "· " + EXAM.length;
+    if (examCount) examCount.textContent = "· " + EXAM_SIZE;
     qs("#sidePct").textContent = p + "%";
     qs("#sideBar").style.width = p + "%";
     qs("#sideProgressNote").textContent = completeCount() + " из " + MODULES.length + " модулей · " + (p === 100 ? "курс пройден" : "продолжайте");
@@ -295,7 +363,7 @@
         '<div class="hero-stats">' +
           '<div class="hero-stat"><div class="l">Прогресс</div><div class="v">' + p + '%</div><div class="m">' + done + ' из ' + MODULES.length + ' модулей</div></div>' +
           '<div class="hero-stat"><div class="l">Лаборатории</div><div class="v">' + LAB_COUNT + '</div><div class="m">калькуляторы и симуляторы</div></div>' +
-          '<div class="hero-stat"><div class="l">Экзамен</div><div class="v">' + EXAM.length + '</div><div class="m">вопросов с разбором</div></div>' +
+          '<div class="hero-stat"><div class="l">Экзамен</div><div class="v">' + EXAM_SIZE + '</div><div class="m">вопросов с разбором из банка ' + EXAM.length + '</div></div>' +
           '<div class="hero-stat"><div class="l">Время</div><div class="v">~' + TOTAL_HOURS + ' ч</div><div class="m">включая практику</div></div>' +
         '</div>' +
       '</section>' +
@@ -361,7 +429,7 @@
         '<div><div class="eyebrow">Перенос прогресса</div><h2>Сохранить или перенести</h2></div>' +
         '<p>Прогресс хранится только в этом браузере. Скачайте файл, чтобы перенести его на другое устройство или не потерять при очистке браузера.</p>' +
       '</div>' +
-      '<div class="pt-stats">Пройдено <b>' + done + ' из ' + MODULES.length + '</b> модулей · квизов <b>' + quizzes + '</b> · экзамен <b>' + (state.examBest || 0) + '/' + EXAM.length + '</b></div>' +
+      '<div class="pt-stats">Пройдено <b>' + done + ' из ' + MODULES.length + '</b> модулей · квизов <b>' + quizzes + '</b> · экзамен <b>' + (state.examBest || 0) + '/' + EXAM_SIZE + '</b></div>' +
       '<div class="pt-actions">' +
         '<button type="button" class="btn btn-dark btn-sm" id="progExport">Скачать прогресс</button>' +
         '<button type="button" class="btn btn-line btn-sm" id="progImportBtn">Загрузить файл</button>' +
@@ -391,6 +459,17 @@
         if (src.completed[k]) completed[k] = true;
       }
     }
+    function findBankQuestion(mid, qid) {
+      var m = byId[mid];
+      if (!m) return null;
+      if (qid.indexOf("ex-") === 0) {
+        var ex = EXAM_BY_ID[qid];
+        return (ex && ex.module === mid) ? ex : null;
+      }
+      for (var j = 0; j < m.quiz.length; j++) if (m.quiz[j].qid === qid) return m.quiz[j];
+      return null;
+    }
+    var legacyPassed = [];
     var quiz = {};
     if (src.quiz !== undefined) {
       if (!src.quiz || typeof src.quiz !== "object" || Array.isArray(src.quiz)) return { error: "Поле quiz повреждено." };
@@ -400,26 +479,52 @@
         if (!m) return { error: "Неизвестный модуль в quiz: " + id };
         var rec = src.quiz[id];
         if (!rec || typeof rec !== "object" || !Array.isArray(rec.answers)) return { error: "Квиз модуля «" + id + "» повреждён." };
-        if (rec.answers.length !== m.quiz.length) return { error: "Квиз модуля «" + id + "»: неверное число ответов." };
-        var answers = [];
-        for (var i = 0; i < rec.answers.length; i++) {
-          var a = rec.answers[i];
-          if (typeof a !== "number" || Math.floor(a) !== a || a < 0 || a >= m.quiz[i].options.length) {
-            return { error: "Квиз модуля «" + id + "»: некорректный ответ в вопросе " + (i + 1) + "." };
+        if (!Array.isArray(rec.ids) || !Array.isArray(rec.orders)) {
+          // старый формат без банка вопросов: проверяем ответы, запись не переносим
+          if (rec.answers.length === 0 || rec.answers.length > m.quiz.length) return { error: "Квиз модуля «" + id + "»: неверное число ответов." };
+          for (var li = 0; li < rec.answers.length; li++) {
+            var la = rec.answers[li];
+            if (typeof la !== "number" || Math.floor(la) !== la || la < 0 || la >= (m.quiz[li] ? m.quiz[li].options.length : 4)) {
+              return { error: "Квиз модуля «" + id + "»: некорректный ответ в вопросе " + (li + 1) + "." };
+            }
           }
-          answers.push(a);
+          if (typeof rec.score !== "number" || Math.floor(rec.score) !== rec.score || rec.score < 0 || rec.score > rec.answers.length) {
+            return { error: "Квиз модуля «" + id + "»: некорректный счёт." };
+          }
+          if (rec.checked && rec.score >= Math.ceil(rec.answers.length * 0.7)) legacyPassed.push(id);
+          continue;
+        }
+        if (rec.answers.length !== rec.ids.length || rec.orders.length !== rec.ids.length) return { error: "Квиз модуля «" + id + "»: неверное число ответов." };
+        if (rec.ids.length === 0 || rec.ids.length > 10) return { error: "Квиз модуля «" + id + "»: неверное число вопросов." };
+        var answers = [], orders = [], seen = {};
+        for (var qi = 0; qi < rec.ids.length; qi++) {
+          var qid = rec.ids[qi];
+          if (typeof qid !== "string" || seen[qid]) return { error: "Квиз модуля «" + id + "»: некорректный список вопросов." };
+          seen[qid] = true;
+          var bankQ = findBankQuestion(id, qid);
+          if (!bankQ) return { error: "Квиз модуля «" + id + "»: неизвестный вопрос " + qid + "." };
+          var order = rec.orders[qi];
+          if (!Array.isArray(order) || order.length !== bankQ.options.length) return { error: "Квиз модуля «" + id + "»: повреждён порядок вариантов." };
+          var perm = order.slice().sort(function (x, y) { return x - y; });
+          for (var pi = 0; pi < perm.length; pi++) if (perm[pi] !== pi) return { error: "Квиз модуля «" + id + "»: повреждён порядок вариантов." };
+          var ans = rec.answers[qi];
+          if (typeof ans !== "number" || Math.floor(ans) !== ans || ans < 0 || ans >= bankQ.options.length) {
+            return { error: "Квиз модуля «" + id + "»: некорректный ответ в вопросе " + (qi + 1) + "." };
+          }
+          answers.push(ans);
+          orders.push(order.slice());
         }
         var score = rec.score;
-        if (typeof score !== "number" || Math.floor(score) !== score || score < 0 || score > m.quiz.length) {
+        if (typeof score !== "number" || Math.floor(score) !== score || score < 0 || score > rec.ids.length) {
           return { error: "Квиз модуля «" + id + "»: некорректный счёт." };
         }
-        quiz[id] = { answers: answers, score: score, checked: !!rec.checked };
+        quiz[id] = { ids: rec.ids.slice(), orders: orders, answers: answers, score: score, checked: !!rec.checked };
       }
     }
     var examBest = 0;
     if (src.examBest !== undefined) {
-      if (typeof src.examBest !== "number" || Math.floor(src.examBest) !== src.examBest || src.examBest < 0 || src.examBest > EXAM.length) {
-        return { error: "Поле examBest вне диапазона 0–" + EXAM.length + "." };
+      if (typeof src.examBest !== "number" || Math.floor(src.examBest) !== src.examBest || src.examBest < 0 || src.examBest > EXAM_SIZE) {
+        return { error: "Поле examBest вне диапазона 0–" + EXAM_SIZE + "." };
       }
       examBest = src.examBest;
     }
@@ -448,7 +553,53 @@
         if (src.rubric[rk]) rubric[rk] = true;
       }
     }
-    return { data: { completed: completed, quiz: quiz, examBest: examBest, practice: practice, rubric: rubric } };
+    var manual = {};
+    if (src.manual !== undefined) {
+      if (!src.manual || typeof src.manual !== "object" || Array.isArray(src.manual)) return { error: "Поле manual повреждено." };
+      for (var mk in src.manual) {
+        if (!Object.prototype.hasOwnProperty.call(src.manual, mk)) continue;
+        if (!byId[mk]) return { error: "Неизвестный модуль в manual: " + mk };
+        if (typeof src.manual[mk] !== "boolean") return { error: "Поле manual." + mk + " должно быть true или false." };
+        if (src.manual[mk]) manual[mk] = true;
+      }
+    }
+    legacyPassed.forEach(function (id) { if (!manual[id]) manual[id] = true; });
+    var quizWrong = {};
+    if (src.quizWrong !== undefined) {
+      if (!src.quizWrong || typeof src.quizWrong !== "object" || Array.isArray(src.quizWrong)) return { error: "Поле quizWrong повреждено." };
+      for (var wm in src.quizWrong) {
+        if (!Object.prototype.hasOwnProperty.call(src.quizWrong, wm)) continue;
+        if (!byId[wm]) return { error: "Неизвестный модуль в quizWrong: " + wm };
+        var list = src.quizWrong[wm];
+        if (!Array.isArray(list)) return { error: "Поле quizWrong." + wm + " должно быть списком." };
+        var clean = [];
+        for (var wi = 0; wi < list.length; wi++) {
+          var wid = list[wi];
+          if (typeof wid !== "string" || !findBankQuestion(wm, wid)) return { error: "quizWrong." + wm + ": неизвестный вопрос " + wid + "." };
+          clean.push(wid);
+        }
+        if (clean.length) quizWrong[wm] = clean;
+      }
+    }
+    var quizLast = {};
+    if (src.quizLast !== undefined) {
+      if (!src.quizLast || typeof src.quizLast !== "object" || Array.isArray(src.quizLast)) return { error: "Поле quizLast повреждено." };
+      for (var lm in src.quizLast) {
+        if (!Object.prototype.hasOwnProperty.call(src.quizLast, lm)) continue;
+        if (!byId[lm] || !Array.isArray(src.quizLast[lm])) continue;
+        quizLast[lm] = src.quizLast[lm].filter(function (x) { return typeof x === "string" && findBankQuestion(lm, x); });
+      }
+    }
+    var examWrong = [];
+    if (src.examWrong !== undefined) {
+      if (!Array.isArray(src.examWrong)) return { error: "Поле examWrong должно быть списком." };
+      for (var ei = 0; ei < src.examWrong.length; ei++) {
+        var eid = src.examWrong[ei];
+        if (typeof eid !== "string" || !EXAM_BY_ID[eid]) return { error: "examWrong: неизвестный вопрос " + eid + "." };
+        if (examWrong.indexOf(eid) < 0) examWrong.push(eid);
+      }
+    }
+    return { data: { completed: completed, quiz: quiz, examBest: examBest, practice: practice, rubric: rubric, manual: manual, quizWrong: quizWrong, quizLast: quizLast, examWrong: examWrong } };
   }
 
   function exportProgress() {
@@ -462,7 +613,11 @@
         quiz: state.quiz || {},
         examBest: state.examBest || 0,
         practice: state.practice || {},
-        rubric: state.rubric || {}
+        rubric: state.rubric || {},
+        manual: state.manual || {},
+        quizWrong: state.quizWrong || {},
+        quizLast: state.quizLast || {},
+        examWrong: state.examWrong || []
       }
     };
     var d = new Date();
@@ -511,7 +666,7 @@
         pendingImport = res.data;
         setProgressPanel(
           '<div class="pt-confirm-in"><span>Заменить текущий прогресс (' + completeCount() + ' из ' + MODULES.length + ' модулей) на данные из файла (' +
-            countDoneIn(pendingImport) + ' из ' + MODULES.length + ' модулей, экзамен ' + pendingImport.examBest + '/' + EXAM.length + ')?</span>' +
+            countDoneIn(pendingImport) + ' из ' + MODULES.length + ' модулей, экзамен ' + pendingImport.examBest + '/' + EXAM_SIZE + ')?</span>' +
           '<button type="button" class="btn btn-dark btn-sm" id="progConfirmYes">Да, загрузить</button>' +
           '<button type="button" class="btn btn-line btn-sm" id="progConfirmNo">Отмена</button></div>'
         );
@@ -522,6 +677,11 @@
           state.examBest = pendingImport.examBest;
           state.practice = pendingImport.practice || {};
           state.rubric = pendingImport.rubric || {};
+          state.manual = pendingImport.manual || {};
+          state.quizWrong = pendingImport.quizWrong || {};
+          state.quizLast = pendingImport.quizLast || {};
+          state.examWrong = pendingImport.examWrong || [];
+          Object.keys(byId).forEach(function (id) { syncCompletion(id); });
           pendingImport = null;
           save();
           render();
@@ -536,7 +696,7 @@
     var btnReset = qs("#progReset", view);
     if (btnReset) btnReset.addEventListener("click", function () {
       setProgressPanel(
-        '<div class="pt-confirm-in"><span>Сбросить прогресс? Модули, квизы, результат экзамена, черновик capstone и рубрика обнулятся. Скачанный файл, если он есть, останется.</span>' +
+        '<div class="pt-confirm-in"><span>Сбросить прогресс? Модули, квизы, ручные отметки, результат экзамена, черновик capstone и рубрика обнулятся. Скачанный файл, если он есть, останется.</span>' +
         '<button type="button" class="btn btn-sm btn-danger" id="progConfirmYes">Да, сбросить</button>' +
         '<button type="button" class="btn btn-line btn-sm" id="progConfirmNo">Отмена</button></div>'
       );
@@ -547,6 +707,10 @@
         state.examBest = 0;
         state.practice = {};
         state.rubric = {};
+        state.manual = {};
+        state.quizWrong = {};
+        state.quizLast = {};
+        state.examWrong = [];
         save();
         render();
         toast("Прогресс сброшен");
@@ -632,11 +796,11 @@
           (m.reviewedAt ? '<span class="chip">Проверено ' + fmtReviewed(m.reviewedAt) + '</span>' : '') +
           '<span class="chip">' + m.track.roman + ' · ' + esc(m.track.title) + '</span>' +
           '<span class="chip">' + m.tags.map(esc).join(" · ") + '</span>' +
-          '<span class="chip ' + (state.completed[m.id] ? "em" : "") + '" id="modStatusChip">' + (state.completed[m.id] ? "Пройдено ✓" : "В процессе") + '</span>' +
+          '<span class="chip ' + ((isQuizPassed(m.id) || state.manual[m.id]) ? "em" : "") + '" id="modStatusChip">' + moduleStatusText(m.id) + '</span>' +
         '</div>' +
       '</section>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:-10px 0 26px">' +
-        '<button class="btn btn-dark btn-sm" data-complete="' + m.id + '">' + (state.completed[m.id] ? "Снять отметку" : "Отметить пройденным") + '</button>' +
+        '<button class="btn btn-dark btn-sm" data-complete="' + m.id + '"' + (isQuizPassed(m.id) ? ' disabled title="Модуль уже засчитан квизом — ручная отметка не нужна"' : '') + '>' + moduleManualLabel(m.id) + '</button>' +
         '<button class="btn btn-line btn-sm" data-print>Печать / PDF</button>' +
       '</div>' +
       '<div class="mod-layout' + (hasToc ? " with-toc" : "") + (reviewBar ? " has-review" : "") + '">' +
@@ -652,7 +816,7 @@
       '</div>' +
       '<div class="modnav">' +
         (prev ? '<a href="#/module/' + prev.id + '" data-link><div class="dir">← Предыдущий</div><div class="tt">' + prev.num + ' · ' + esc(prev.short) + '</div></a>' : '<a href="#/overview" data-link><div class="dir">← Назад</div><div class="tt">Обзор курса</div></a>') +
-        (next ? '<a class="next" href="#/module/' + next.id + '" data-link><div class="dir">Следующий →</div><div class="tt">' + next.num + ' · ' + esc(next.short) + '</div></a>' : '<a class="next" href="#/exam" data-link><div class="dir">Финал →</div><div class="tt">Экзамен · ' + EXAM.length + ' вопросов</div></a>') +
+        (next ? '<a class="next" href="#/module/' + next.id + '" data-link><div class="dir">Следующий →</div><div class="tt">' + next.num + ' · ' + esc(next.short) + '</div></a>' : '<a class="next" href="#/exam" data-link><div class="dir">Финал →</div><div class="tt">Экзамен · ' + EXAM_SIZE + ' вопросов</div></a>') +
       '</div>';
 
     qsa("[data-toc-link]", view).forEach(function (a) {
@@ -731,36 +895,90 @@
   }
 
   function toggleComplete(id) {
-    state.completed[id] = !state.completed[id];
+    if (isQuizPassed(id)) {
+      toast("Модуль уже засчитан квизом");
+      return;
+    }
+    if (state.manual[id]) delete state.manual[id]; else state.manual[id] = true;
+    syncCompletion(id);
     save();
     updateProgressUI();
-    var chip = qs("#modStatusChip");
-    if (chip) {
-      chip.textContent = state.completed[id] ? "Пройдено ✓" : "В процессе";
-      chip.classList.toggle("em", !!state.completed[id]);
-    }
-    var btn = qs('[data-complete="' + id + '"]');
-    if (btn) btn.textContent = state.completed[id] ? "Снять отметку" : "Отметить пройденным";
-    toast(state.completed[id] ? "Модуль отмечен как пройденный" : "Отметка снята");
+    refreshModuleStatus(byId[id]);
+    toast(state.manual[id] ? "Модуль отмечен вручную, без проверки" : "Ручная отметка снята");
   }
 
   /* ---------------- Quiz ---------------- */
+  function findQuizQuestion(m, qid) {
+    if (qid.indexOf("ex-") === 0) {
+      var ex = EXAM_BY_ID[qid];
+      return (ex && ex.module === m.id) ? ex : null;
+    }
+    for (var i = 0; i < m.quiz.length; i++) if (m.quiz[i].qid === qid) return m.quiz[i];
+    return null;
+  }
+  function moduleWeakIds(m) {
+    var out = [];
+    (state.quizWrong[m.id] || []).forEach(function (id) { if (findQuizQuestion(m, id) && out.indexOf(id) < 0) out.push(id); });
+    (state.examWrong || []).forEach(function (id) {
+      var q = EXAM_BY_ID[id];
+      if (q && q.module === m.id && out.indexOf(id) < 0) out.push(id);
+    });
+    return out;
+  }
+  function pickQuizPaper(m) {
+    var weakIds = moduleWeakIds(m);
+    var lastIds = (state.quizLast && state.quizLast[m.id]) || [];
+    var selectedIds = weakIds.slice(0, QUIZ_SIZE);
+    var poolIds = m.quiz.map(function (q) { return q.qid; }).filter(function (id) { return selectedIds.indexOf(id) < 0; });
+    var fresh = shuffleInPlace(poolIds.filter(function (id) { return lastIds.indexOf(id) < 0; }));
+    var seenBefore = shuffleInPlace(poolIds.filter(function (id) { return lastIds.indexOf(id) >= 0; }));
+    var fill = fresh.concat(seenBefore);
+    while (selectedIds.length < QUIZ_SIZE && fill.length) selectedIds.push(fill.shift());
+    shuffleInPlace(selectedIds);
+    return selectedIds.map(function (id) { return randomPaperQuestion(findQuizQuestion(m, id)); });
+  }
+  function paperFromRecord(m, rec) {
+    if (!rec || !Array.isArray(rec.ids) || !Array.isArray(rec.orders)) return null;
+    var out = [];
+    for (var i = 0; i < rec.ids.length; i++) {
+      var orig = findQuizQuestion(m, rec.ids[i]);
+      if (!orig || !Array.isArray(rec.orders[i]) || rec.orders[i].length !== orig.options.length) return null;
+      var order = rec.orders[i];
+      out.push(Object.assign({}, orig, {
+        options: order.map(function (k) { return orig.options[k]; }),
+        answer: order.indexOf(orig.answer),
+        orders: order.slice()
+      }));
+    }
+    return out;
+  }
+
   function renderQuiz(host, m) {
     if (!host) return;
     var saved = state.quiz[m.id];
     var checked = !!(saved && saved.checked);
-    var answers = saved && saved.answers ? saved.answers.slice() : new Array(m.quiz.length).fill(-1);
-    var score = saved && typeof saved.score === "number" ? saved.score : 0;
+    var paper = checked ? paperFromRecord(m, saved) : null;
+    if (checked && !paper) { delete state.quiz[m.id]; checked = false; }
+    if (!paper) paper = pickQuizPaper(m);
+    var total = paper.length;
+    var answers = (checked && saved.answers) ? saved.answers.slice() : new Array(total).fill(-1);
+    var score = (checked && typeof saved.score === "number") ? saved.score : 0;
+    var weakIdsAll = moduleWeakIds(m);
+    var weakCount = paper.filter(function (q) { return weakIdsAll.indexOf(q.qid) >= 0; }).length;
+    var weakExam = paper.filter(function (q) { return (q.qid || "").indexOf("ex-") === 0; }).length;
+    var passNeed = Math.ceil(total * 0.7);
 
     host.innerHTML =
       '<div class="quiz-head">' +
-        '<div><div class="k">Самопроверка</div><h3>' + m.quiz.length + ' вопроса по модулю</h3></div>' +
-        '<div class="quiz-score" id="quizScore"><b>' + (checked ? score + "/" + m.quiz.length : "—") + '</b>' + (checked ? "верно" : "результат") + '</div>' +
+        '<div><div class="k">Самопроверка</div><h3>' + total + ' ' + pluralRu(total, "вопрос", "вопроса", "вопросов") + ' из банка ' + m.quiz.length + '</h3></div>' +
+        '<div class="quiz-score" id="quizScore"><b>' + (checked ? score + "/" + total : "—") + '</b>' + (checked ? "верно" : "результат") + '</div>' +
       '</div>' +
-      '<div id="quizQuestions">' + m.quiz.map(function (q, qi) {
+      (weakCount ? '<p class="quiz-note">В подборке ' + weakCount + ' ' + pluralRu(weakCount, "вопрос", "вопроса", "вопросов") + ' из прошлых ошибок' + (weakExam ? " и экзамена" : "") + '.</p>' : '') +
+      '<div id="quizQuestions">' + paper.map(function (q, qi) {
         var chosen = answers[qi];
+        var fromExam = (q.qid || "").indexOf("ex-") === 0;
         return '<div class="q" data-q="' + qi + '">' +
-          '<div class="qt"><span>' + ("0" + (qi + 1)).slice(-2) + '</span>' + q.q + '</div>' +
+          '<div class="qt"><span>' + ("0" + (qi + 1)).slice(-2) + '</span>' + esc(q.q) + (fromExam ? ' <em class="qsrc">из экзамена</em>' : '') + '</div>' +
           '<div class="opts">' + q.options.map(function (o, oi) {
             var cls = "opt";
             if (checked) {
@@ -774,8 +992,8 @@
       }).join("") + '</div>' +
       '<div class="quiz-actions">' +
         '<button class="btn btn-dark btn-sm" data-check' + (checked ? " disabled" : "") + '>Проверить</button>' +
-        '<button class="btn btn-line btn-sm" data-reset>Сбросить</button>' +
-        '<div class="quiz-result" id="quizResult">' + (checked ? '<b>' + Math.round((score / m.quiz.length) * 100) + '%</b>' + (score >= Math.ceil(m.quiz.length * 0.7) ? "модуль засчитан" : "попробуйте ещё раз") : '<b>—</b>ответьте на все вопросы') + '</div>' +
+        '<button class="btn btn-line btn-sm" data-reset>' + (checked ? "Пройти заново" : "Другие вопросы") + '</button>' +
+        '<div class="quiz-result" id="quizResult">' + (checked ? '<b>' + Math.round((score / total) * 100) + '%</b>' + (score >= passNeed ? "модуль засчитан квизом" : "попробуйте ещё раз") : '<b>—</b>ответьте на все вопросы') + '</div>' +
       '</div>';
 
     qsa(".opt", host).forEach(function (b) {
@@ -788,22 +1006,23 @@
     });
 
     qs("[data-check]", host).addEventListener("click", function () {
-      if (answers.some(function (a) { return a < 0; })) {
-        toast("Ответьте на все вопросы");
-        return;
-      }
+      if (answers.some(function (x) { return x < 0; })) { toast("Ответьте на все вопросы"); return; }
       var sc = 0;
-      answers.forEach(function (a, i) { if (a === m.quiz[i].answer) sc++; });
-      state.quiz[m.id] = { answers: answers, score: sc, checked: true };
-      if (sc >= Math.ceil(m.quiz.length * 0.7)) state.completed[m.id] = true;
+      answers.forEach(function (ans, i) { if (ans === paper[i].answer) sc++; });
+      var ids = paper.map(function (q) { return q.qid; });
+      var orders = paper.map(function (q) { return q.orders; });
+      state.quiz[m.id] = { ids: ids, orders: orders, answers: answers.slice(), score: sc, checked: true };
+      state.quizWrong = state.quizWrong || {};
+      var wrong = paper.filter(function (q, i) { return answers[i] !== q.answer; }).map(function (q) { return q.qid; });
+      if (wrong.length) state.quizWrong[m.id] = wrong; else delete state.quizWrong[m.id];
+      state.quizLast = state.quizLast || {};
+      state.quizLast[m.id] = ids.slice();
+      syncCompletion(m.id);
       save();
       updateProgressUI();
-      var btn = qs('[data-complete="' + m.id + '"]');
-      if (btn) btn.textContent = state.completed[m.id] ? "Снять отметку" : "Отметить пройденным";
-      var chip = qs("#modStatusChip");
-      if (chip) { chip.textContent = state.completed[m.id] ? "Пройдено ✓" : "В процессе"; chip.classList.toggle("em", !!state.completed[m.id]); }
+      refreshModuleStatus(m);
       renderQuiz(host, m);
-      toast(sc >= Math.ceil(m.quiz.length * 0.7) ? "Модуль засчитан" : "Проверьте разбор и попробуйте снова");
+      toast(sc >= passNeed ? "Модуль засчитан квизом" : "Проверьте разбор и попробуйте снова");
     });
 
     qs("[data-reset]", host).addEventListener("click", function () {
@@ -1046,6 +1265,16 @@
   }
 
   /* ---------------- Exam ---------------- */
+  function pickExamPaper() {
+    var weak = (state.examWrong || []).map(function (id) { return EXAM_BY_ID[id]; }).filter(Boolean);
+    var selected = [];
+    weak.forEach(function (q) { if (selected.length < EXAM_SIZE && selected.indexOf(q) < 0) selected.push(q); });
+    var rest = shuffleInPlace(EXAM.filter(function (q) { return selected.indexOf(q) < 0; }));
+    while (selected.length < EXAM_SIZE && rest.length) selected.push(rest.shift());
+    shuffleInPlace(selected);
+    return selected.map(randomPaperQuestion);
+  }
+
   function renderExam(view) {
     if (exam.submitted) return renderExamResult(view);
     if (!exam.active) return renderExamIntro(view);
@@ -1053,32 +1282,35 @@
   }
 
   function renderExamIntro(view) {
+    var weakN = Math.min((state.examWrong || []).length, EXAM_SIZE);
     view.innerHTML =
-      '<section class="mod-hero"><div class="ghost" aria-hidden="true">E</div><div class="eyebrow">Финал · ' + EXAM.length + ' вопросов</div><h1>Экзамен по курсу</h1><p class="mod-lead">Проверка не памяти, а решений: знаменатели, holdout, uplift, экономика скидки и архитектура. Один вопрос — один выбор. В конце разбор.</p></section>' +
+      '<section class="mod-hero"><div class="ghost" aria-hidden="true">E</div><div class="eyebrow">Финал · ' + EXAM_SIZE + ' вопросов из банка ' + EXAM.length + '</div><h1>Экзамен по курсу</h1><p class="mod-lead">Проверка не памяти, а решений: знаменатели, holdout, uplift, экономика скидки и архитектура. Один вопрос — один выбор. В конце разбор.</p></section>' +
       '<div class="exam-shell">' +
         '<div class="exam-card">' +
           '<div class="eyebrow" style="margin-bottom:14px">Правила</div>' +
           '<div class="grid-2">' +
-            '<div class="panel"><div class="k">Формат</div><h4>' + EXAM.length + ' вопросов</h4><p>Один правильный ответ. Без таймера. Можно вернуться к предыдущему вопросу.</p></div>' +
-            '<div class="panel"><div class="k">Результат</div><h4>Порог — 70%</h4><p>' + Math.ceil(EXAM.length * 0.7) + ' из ' + EXAM.length + '. После отправки — разбор каждого вопроса и сохранение лучшего результата.</p></div>' +
+            '<div class="panel"><div class="k">Формат</div><h4>' + EXAM_SIZE + ' вопросов</h4><p>Случайная выборка из банка ' + EXAM.length + ' вопросов, варианты перемешиваются. Один правильный ответ. Без таймера. Можно вернуться к предыдущему вопросу.</p></div>' +
+            '<div class="panel"><div class="k">Результат</div><h4>Порог — 70%</h4><p>' + Math.ceil(EXAM_SIZE * 0.7) + ' из ' + EXAM_SIZE + '. После отправки — разбор каждого вопроса и сохранение лучшего результата.</p></div>' +
           '</div>' +
-          (state.examBest ? '<p style="margin-top:14px;font-size:12px;color:var(--muted)">Лучший результат: <b style="color:var(--em)">' + state.examBest + '/' + EXAM.length + '</b></p>' : '') +
-          '<div class="exam-nav"><button class="btn btn-dark" id="examStart">Начать экзамен →</button><span class="count">~' + Math.ceil(EXAM.length * 0.8) + ' минут</span></div>' +
+          (weakN ? '<p style="margin-top:14px;font-size:12px;color:var(--ink-2)">В следующей попытке будут вопросы прошлых ошибок: <b>' + weakN + '</b>.</p>' : '') +
+          (state.examBest ? '<p style="margin-top:14px;font-size:12px;color:var(--muted)">Лучший результат: <b style="color:var(--em)">' + state.examBest + '/' + EXAM_SIZE + '</b></p>' : '') +
+          '<div class="exam-nav"><button class="btn btn-dark" id="examStart">Начать экзамен →</button><span class="count">~' + Math.ceil(EXAM_SIZE * 0.8) + ' минут</span></div>' +
         '</div>' +
       '</div>';
     qs("#examStart").addEventListener("click", function () {
-      exam = { active: true, index: 0, answers: {}, submitted: false, score: 0 };
+      exam = { active: true, index: 0, answers: {}, submitted: false, score: 0, paper: pickExamPaper() };
       renderExam(qs("#view"));
     });
   }
 
   function renderExamQuestion(view) {
-    var q = EXAM[exam.index];
+    var total = exam.paper.length;
+    var q = exam.paper[exam.index];
     var chosen = exam.answers[exam.index];
     view.innerHTML =
       '<div class="exam-shell">' +
-        '<div class="exam-top"><div><div class="eyebrow">Экзамен · вопрос ' + (exam.index + 1) + ' из ' + EXAM.length + '</div></div><div class="exam-dots">' +
-          EXAM.map(function (_, i) { return '<i class="' + (i === exam.index ? "cur" : exam.answers[i] !== undefined ? "done" : "") + '"></i>'; }).join("") +
+        '<div class="exam-top"><div><div class="eyebrow">Экзамен · вопрос ' + (exam.index + 1) + ' из ' + total + '</div></div><div class="exam-dots">' +
+          exam.paper.map(function (_, i) { return '<i class="' + (i === exam.index ? "cur" : exam.answers[i] !== undefined ? "done" : "") + '"></i>'; }).join("") +
         '</div></div>' +
         '<div class="exam-card" id="examCard">' +
           '<div class="qt" style="font-size:18px;font-weight:600;line-height:1.4;margin-bottom:14px">' + esc(q.q) + '</div>' +
@@ -1087,8 +1319,8 @@
           }).join("") + '</div>' +
           '<div class="exam-nav">' +
             '<button class="btn btn-line btn-sm" id="examPrev"' + (exam.index === 0 ? " disabled" : "") + '>← Назад</button>' +
-            (exam.index === EXAM.length - 1 ? '<button class="btn btn-primary" id="examSubmit">Завершить</button>' : '<button class="btn btn-dark btn-sm" id="examNext">Далее →</button>') +
-            '<span class="count">' + Object.keys(exam.answers).length + '/' + EXAM.length + ' отвечено</span>' +
+            (exam.index === total - 1 ? '<button class="btn btn-primary" id="examSubmit">Завершить</button>' : '<button class="btn btn-dark btn-sm" id="examNext">Далее →</button>') +
+            '<span class="count">' + Object.keys(exam.answers).length + '/' + total + ' отвечено</span>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -1100,7 +1332,7 @@
         var dots = qsa(".exam-dots i", view);
         if (dots[exam.index]) dots[exam.index].classList.add("done");
         var count = qs(".exam-nav .count", view);
-        if (count) count.textContent = Object.keys(exam.answers).length + "/" + EXAM.length + " отвечено";
+        if (count) count.textContent = Object.keys(exam.answers).length + "/" + total + " отвечено";
       });
     });
     var prev = qs("#examPrev");
@@ -1108,17 +1340,22 @@
     var next = qs("#examNext");
     if (next) next.addEventListener("click", function () {
       if (exam.answers[exam.index] === undefined) { toast("Выберите ответ"); return; }
-      if (exam.index < EXAM.length - 1) { exam.index++; renderExamQuestion(view); }
+      if (exam.index < total - 1) { exam.index++; renderExamQuestion(view); }
     });
     var submit = qs("#examSubmit");
     if (submit) submit.addEventListener("click", function () {
       if (exam.answers[exam.index] === undefined) { toast("Выберите ответ"); return; }
-      if (Object.keys(exam.answers).length < EXAM.length) { toast("Ответьте на все вопросы"); return; }
+      if (Object.keys(exam.answers).length < total) { toast("Ответьте на все вопросы"); return; }
       var sc = 0;
-      EXAM.forEach(function (q, i) { if (exam.answers[i] === q.answer) sc++; });
+      var wrong = [];
+      exam.paper.forEach(function (qq, i) {
+        if (exam.answers[i] === qq.answer) sc++;
+        else wrong.push(qq.qid);
+      });
       exam.score = sc;
       exam.submitted = true;
       state.examBest = Math.max(state.examBest || 0, sc);
+      state.examWrong = wrong;
       save();
       renderExamResult(view);
     });
@@ -1150,10 +1387,11 @@
   }
 
   function renderExamResult(view) {
-    var p = Math.round((exam.score / EXAM.length) * 100);
+    var total = exam.paper.length;
+    var p = Math.round((exam.score / total) * 100);
     var msg = p >= 90 ? "Уровень lead: вы держите систему целиком." : p >= 70 ? "Уровень senior: база есть, точечные пробелы видны в разборе." : "Вернитесь к модулям с ошибками — это не провал, а карта.";
     var weak = [], seen = {};
-    EXAM.forEach(function (q, i) {
+    exam.paper.forEach(function (q, i) {
       if (exam.answers[i] === q.answer) return;
       var t = examTopic(q);
       var key = t ? t.href : "q" + i;
@@ -1178,13 +1416,13 @@
     view.innerHTML =
       '<div class="exam-shell">' +
         '<div class="exam-card">' +
-          '<div class="exam-result"><div class="score">' + exam.score + '<small>/' + EXAM.length + '</small></div><h2>' + p + '%</h2><p>' + msg + '</p></div>' +
+          '<div class="exam-result"><div class="score">' + exam.score + '<small>/' + total + '</small></div><h2>' + p + '%</h2><p>' + msg + '</p></div>' +
           weakHtml +
           '<div class="exam-nav" style="justify-content:center">' +
             '<button class="btn btn-dark" id="examAgain">Пройти заново</button>' +
             '<a class="btn btn-line" href="#/overview" data-link>К обзору</a>' +
           '</div>' +
-          '<div class="exam-review">' + EXAM.map(function (q, i) {
+          '<div class="exam-review">' + exam.paper.map(function (q, i) {
             var ok = exam.answers[i] === q.answer;
             var t = (!ok && q.module) ? examTopic(q) : null;
             return '<div class="r"><b class="' + (ok ? "ok" : "no") + '">' + (i + 1) + '. ' + (ok ? "Верно" : "Ошибка") + ' — ' + esc(q.q) + '</b>' +
@@ -1206,7 +1444,7 @@
       });
     }
     qs("#examAgain").addEventListener("click", function () {
-      exam = { active: true, index: 0, answers: {}, submitted: false, score: 0 };
+      exam = { active: true, index: 0, answers: {}, submitted: false, score: 0, paper: pickExamPaper() };
       reviewFlow = null;
       renderExamQuestion(qs("#view"));
     });
