@@ -115,6 +115,44 @@
     q.qid = q.id;
     EXAM_BY_ID[q.id] = q;
   });
+  // EN content layer: questions get the same qids as the Russian original by index.
+  var CONTENT_EN = (window.COURSE_CONTENT_EN && window.COURSE_CONTENT_EN.modules) || {};
+  Object.keys(CONTENT_EN).forEach(function (id) {
+    var en = CONTENT_EN[id], base = byId[id];
+    if (!en || !base) return;
+    if (Array.isArray(en.quiz)) {
+      en.quiz.forEach(function (q, i) {
+        q.qid = base.quiz[i] ? base.quiz[i].qid : id + "-" + (i + 1);
+        q.module = id;
+      });
+    }
+  });
+  function moduleView(m) {
+    if (state.lang !== "en" || !CONTENT_EN[m.id] || !CONTENT_EN[m.id].content) {
+      return { m: m, translated: false };
+    }
+    var en = CONTENT_EN[m.id];
+    var loc = Object.assign({}, m, {
+      num: m.num,
+      track: m.track,
+      translatedEn: true
+    });
+    ["short", "title", "lead", "level", "duration", "tags", "takeaways", "quiz"].forEach(function (k) {
+      if (en[k] !== undefined) loc[k] = en[k];
+    });
+    var content = en.content;
+    var caseHtml = en.caseHtml !== undefined ? en.caseHtml : m.caseHtml;
+    if (caseHtml) {
+      var idx = content.indexOf('<h2 id="checklist">');
+      if (idx >= 0) content = content.slice(0, idx) + caseHtml + "\n\n" + content.slice(idx);
+      else content += "\n" + caseHtml;
+    }
+    loc.content = content;
+    return { m: loc, translated: true };
+  }
+  function enNote(text) {
+    return '<div class="i18n-note" role="note"><b>EN</b><span>' + esc(text) + '</span></div>';
+  }
 
   var state = load();
   var exam = { active: false, index: 0, answers: {}, submitted: false, score: 0, paper: [] };
@@ -126,7 +164,7 @@
   var reviewFlow = null;
 
   function load() {
-    var base = { completed: {}, quiz: {}, examBest: 0, practice: {}, rubric: {}, manual: {}, quizWrong: {}, quizLast: {}, examWrong: [], certName: "", review: { cards: {} } };
+    var base = { completed: {}, quiz: {}, examBest: 0, practice: {}, rubric: {}, manual: {}, quizWrong: {}, quizLast: {}, examWrong: [], certName: "", review: { cards: {} }, lang: "ru" };
     try {
       var raw = localStorage.getItem(STORE);
       if (!raw) return base;
@@ -140,6 +178,7 @@
       if (!Array.isArray(st.examWrong)) st.examWrong = [];
       if (typeof st.certName !== "string") st.certName = "";
       if (!st.review || typeof st.review !== "object" || !st.review.cards || typeof st.review.cards !== "object" || Array.isArray(st.review.cards)) st.review = { cards: {} };
+      if (st.lang !== "en" && st.lang !== "ru") st.lang = "ru";
       // Записи квизов старого формата (без ids/orders) не восстановить: убираем их,
       // а отметку модуля сохраняем как ручную.
       Object.keys(st.quiz).forEach(function (id) {
@@ -162,10 +201,17 @@
   }
   function qs(sel, root) { return (root || document).querySelector(sel); }
   function qsa(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function tr(msg) {
+    if (state && state.lang === "en" && window.translateRaw) return window.translateRaw("en", msg);
+    return msg;
+  }
+  function localize(root) {
+    if (window.applyI18n) window.applyI18n(state.lang, root || document.body);
+  }
   function toast(msg) {
     var t = qs("#toast");
     if (!t) return;
-    t.textContent = msg;
+    t.textContent = tr(msg);
     t.classList.add("on");
     clearTimeout(t._timer);
     t._timer = setTimeout(function () { t.classList.remove("on"); }, 2200);
@@ -221,11 +267,19 @@
 
   /* ---------------- Chrome / navigation ---------------- */
   function updateChrome(route) {
+    document.documentElement.lang = state.lang === "en" ? "en" : "ru";
     var p = pct();
     var navCount = qs("#navModuleCount");
     if (navCount) navCount.textContent = MODULES.length + " модулей";
     var examCount = qs("#examNavCount");
     if (examCount) examCount.textContent = "· " + EXAM_SIZE;
+    var langBtn = qs("#langBtn");
+    if (langBtn) {
+      var isEn = state.lang === "en";
+      langBtn.textContent = isEn ? "RU" : "EN";
+      langBtn.setAttribute("aria-label", isEn ? "Switch to Russian" : "Switch to English");
+      langBtn.setAttribute("title", isEn ? "Switch to Russian" : "Switch to English");
+    }
     var certBadge = qs("#certNavBadge");
     if (certBadge) certBadge.textContent = certEligibility().eligible ? "· готов" : "";
     var revCount = qs("#reviewNavCount");
@@ -365,6 +419,7 @@
     if (route.name === "module") startTocSpy();
     document.getElementById("app").classList.remove("nav-open");
     qs("#menuBtn").setAttribute("aria-expanded", "false");
+    if (window.applyI18n) window.applyI18n(state.lang, document.body);
   }
 
   /* ---------------- Overview ---------------- */
@@ -794,12 +849,13 @@
   }
 
   function anchorsOf(m) {
-    if (!HEADING_CACHE[m.id]) {
+    var key = m.id + ":" + (state.lang || "ru");
+    if (!HEADING_CACHE[key]) {
       var map = {};
       moduleHeadings(m).forEach(function (h) { map[h.id] = h.text; });
-      HEADING_CACHE[m.id] = map;
+      HEADING_CACHE[key] = map;
     }
-    return HEADING_CACHE[m.id];
+    return HEADING_CACHE[key];
   }
 
   function tocLinks(m, hs) {
@@ -884,6 +940,7 @@
       var v = sel.value;
       qs("#rpGo", wrap).setAttribute("href", reportIssueUrl(m, v));
       qs("#rpSecLabel", wrap).textContent = v && map[v] ? map[v] : "Весь модуль";
+      if (window.applyI18n) window.applyI18n(state.lang, wrap);
     }
     sel.addEventListener("change", syncHref);
     qs("#rpClose", wrap).addEventListener("click", closeReportModal);
@@ -894,15 +951,24 @@
     });
     wrap.addEventListener("click", function (e) { if (e.target === wrap) closeReportModal(); });
     wrap.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.preventDefault(); closeReportModal(); } });
+    if (window.applyI18n) window.applyI18n(state.lang, wrap);
     if (sel && sel.focus) sel.focus();
   }
 
-  function renderModule(view, m) {
-    var idx = MODULES.indexOf(m);
+  function renderModule(view, baseModule) {
+    var mv = moduleView(baseModule);
+    var m = mv.m;
+    var idx = MODULES.indexOf(baseModule);
     var prev = MODULES[idx - 1];
     var next = MODULES[idx + 1];
     var hs = moduleHeadings(m);
     var hasToc = hs.length >= 2;
+    var langNote = "";
+    if (state.lang === "en") {
+      langNote = mv.translated
+        ? enNote("Module text and quiz are translated. Interactive labs, charts and some widget labels remain in Russian for now.")
+        : enNote("This module is not translated yet — module text, quiz and case are shown in Russian. The interface is in English.");
+    }
     var links = hasToc ? tocLinks(m, hs) : "";
     var reviewBar = "";
     if (reviewFlow && reviewFlow.items && reviewFlow.items.length) {
@@ -946,6 +1012,7 @@
           '<span class="chip ' + ((isQuizPassed(m.id) || state.manual[m.id]) ? "em" : "") + '" id="modStatusChip">' + moduleStatusText(m.id) + '</span>' +
         '</div>' +
       '</section>' +
+      langNote +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;margin:-10px 0 26px">' +
         '<button class="btn btn-dark btn-sm" data-complete="' + m.id + '"' + (isQuizPassed(m.id) ? ' disabled title="Модуль уже засчитан квизом — ручная отметка не нужна"' : '') + '>' + moduleManualLabel(m.id) + '</button>' +
         '<button class="btn btn-line btn-sm" data-print>Печать / PDF</button>' +
@@ -1151,6 +1218,7 @@
         '<button class="btn btn-line btn-sm" data-reset>' + (checked ? "Пройти заново" : "Другие вопросы") + '</button>' +
         '<div class="quiz-result" id="quizResult">' + (checked ? '<b>' + Math.round((score / total) * 100) + '%</b>' + (score >= passNeed ? "модуль засчитан квизом" : "попробуйте ещё раз") : '<b>—</b>ответьте на все вопросы') + '</div>' +
       '</div>';
+    localize(host);
 
     qsa(".opt", host).forEach(function (b) {
       b.addEventListener("click", function () {
@@ -1236,6 +1304,7 @@
 
     view.innerHTML =
       '<section class="mod-hero"><div class="ghost" aria-hidden="true">P</div><div class="eyebrow">Практикум · capstone</div><h1>Соберите lifecycle-программу</h1><p class="mod-lead">Выберите бизнес-модель, цель и ограничение — получите черновик программы с сегментами, сценарием, каналами, метриками, holdout и рисками. Это не генератор «идеального плана», а тренажёр решений.</p></section>' +
+      (state.lang === "en" ? enNote("The program builder's generated content and rubric wording are still in Russian; interface labels are translated.") : "") +
       '<div class="grid-3">' +
         '<div class="field"><label for="pr-model">Бизнес-модель</label><select id="pr-model">' + Object.keys(PRACTICE.models).map(function (k) { return '<option value="' + k + '">' + PRACTICE.models[k].name + '</option>'; }).join("") + '</select></div>' +
         '<div class="field"><label for="pr-goal">Главная цель</label><select id="pr-goal">' + Object.keys(PRACTICE.goals).map(function (k) { return '<option value="' + k + '">' + PRACTICE.goals[k].name + '</option>'; }).join("") + '</select></div>' +
@@ -1441,6 +1510,7 @@
     var weakN = Math.min((state.examWrong || []).length, EXAM_SIZE);
     view.innerHTML =
       '<section class="mod-hero"><div class="ghost" aria-hidden="true">E</div><div class="eyebrow">Финал · ' + EXAM_SIZE + ' вопросов из банка ' + EXAM.length + '</div><h1>Экзамен по курсу</h1><p class="mod-lead">Проверка не памяти, а решений: знаменатели, holdout, uplift, экономика скидки и архитектура. Один вопрос — один выбор. В конце разбор.</p></section>' +
+      (state.lang === "en" ? enNote("Exam questions and explanations are in Russian for now; interface labels are translated.") : "") +
       '<div class="exam-shell">' +
         '<div class="exam-card">' +
           '<div class="eyebrow" style="margin-bottom:14px">Правила</div>' +
@@ -1465,6 +1535,7 @@
     var chosen = exam.answers[exam.index];
     view.innerHTML =
       '<div class="exam-shell">' +
+        (state.lang === "en" ? enNote("Exam questions are in Russian for now; interface labels are translated.") : "") +
         '<div class="exam-top"><div><div class="eyebrow">Экзамен · вопрос ' + (exam.index + 1) + ' из ' + total + '</div></div><div class="exam-dots">' +
           exam.paper.map(function (_, i) { return '<i class="' + (i === exam.index ? "cur" : exam.answers[i] !== undefined ? "done" : "") + '"></i>'; }).join("") +
         '</div></div>' +
@@ -1515,6 +1586,7 @@
       save();
       renderExamResult(view);
     });
+    localize(view);
   }
 
   function examTopic(q) {
@@ -1571,6 +1643,7 @@
     }
     view.innerHTML =
       '<div class="exam-shell">' +
+        (state.lang === "en" ? enNote("Exam questions and explanations are in Russian for now; interface labels are translated.") : "") +
         '<div class="exam-card">' +
           '<div class="exam-result"><div class="score">' + exam.score + '<small>/' + total + '</small></div><h2>' + p + '%</h2><p>' + msg + '</p></div>' +
           weakHtml +
@@ -1605,6 +1678,7 @@
       reviewFlow = null;
       renderExamQuestion(qs("#view"));
     });
+    localize(view);
   }
 
   /* ---------------- Certificate ---------------- */
@@ -1743,7 +1817,7 @@
       var v = nameInput.value.slice(0, 120);
       state.certName = v;
       save();
-      nameOut.textContent = v.trim() || "Слушатель курса";
+      nameOut.textContent = v.trim() || (state.lang === "en" ? "Course participant" : "Слушатель курса");
     });
     qs("#certPrint", view).addEventListener("click", function () { window.print(); });
   }
@@ -1868,6 +1942,7 @@
     }
     view.innerHTML =
       '<section class="mod-hero"><div class="ghost" aria-hidden="true">R</div><div class="eyebrow">Практика · интервальное повторение</div><h1>Карточки повторения</h1><p class="mod-lead">Термины глоссария и вопросы, в которых вы ошибались в квизах и на экзамене. Три коробки: «знаю» переводит карточку дальше — 1 → 3 → 7 дней, «не знаю» возвращает в первую.</p></section>' +
+      (state.lang === "en" ? enNote("Review card content (glossary definitions and quiz questions) is in Russian for now; interface labels are translated.") : "") +
       '<div class="rev-today">' +
         '<div class="rev-today-copy">' +
           '<div class="k">Повторить сегодня</div>' +
@@ -1905,6 +1980,7 @@
     var isQ = card.kind === "question";
     view.innerHTML =
       '<div class="rev-session">' +
+        (state.lang === "en" ? enNote("Card content is in Russian for now; interface labels are translated.") : "") +
         '<div class="rev-bar">' +
           '<span class="rev-pos">Карточка <b>' + (reviewSession.index + 1) + '</b> из ' + total + '</span>' +
           '<div class="rev-prog"><i style="width:' + Math.round((reviewSession.index / total) * 100) + '%"></i></div>' +
@@ -1941,6 +2017,7 @@
     var total = s.ids.length;
     view.innerHTML =
       '<section class="mod-hero"><div class="ghost" aria-hidden="true">R</div><div class="eyebrow">Повторение · итог сессии</div><h1>Сессия завершена</h1><p class="mod-lead">Ответы сохранены: карточки разошлись по коробкам и вернутся в свои сроки.</p></section>' +
+      (state.lang === "en" ? enNote("Interface labels are translated; card content stays in Russian for now.") : "") +
       '<div class="rev-summary">' +
         '<div class="rev-sum-cell"><b>' + total + '</b><span>' + pluralRu(total, "карточка пройдена", "карточки пройдено", "карточек пройдено") + '</span></div>' +
         '<div class="rev-sum-cell"><b>' + s.known + '</b><span>знаю</span></div>' +
@@ -1962,6 +2039,7 @@
     var cats = ["Все"].concat(Array.from(new Set(GLOSSARY.map(function (g) { return g.cat; }))));
     view.innerHTML =
       '<section class="mod-hero"><div class="ghost" aria-hidden="true">G</div><div class="eyebrow">Ресурсы · глоссарий</div><h1>Термины без двусмысленности</h1><p class="mod-lead">Определения, которые можно ставить в контракт метрики. Поиск по термину и фильтр по категории.</p></section>' +
+      (state.lang === "en" ? enNote("Glossary definitions are still in Russian; interface labels are translated.") : "") +
       '<div class="gloss-controls"><input id="glossSearch" type="search" placeholder="Найти термин: NCR, uplift, holdout…" autocomplete="off"><div class="chips" id="glossCats">' + cats.map(function (c, i) { return '<button class="' + (i === 0 ? "on" : "") + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>'; }).join("") + '</div></div>' +
       '<div class="gloss-grid" id="glossGrid"></div><div class="gloss-empty" id="glossEmpty" style="display:none">Ничего не найдено. Попробуйте другой запрос.</div>';
 
@@ -1998,6 +2076,7 @@
   function renderTemplates(view) {
     view.innerHTML =
       '<section class="mod-hero"><div class="ghost" aria-hidden="true">T</div><div class="eyebrow">Ресурсы · шаблоны</div><h1>Шаблоны, которые фиксируют решения</h1><p class="mod-lead">Шесть артефактов: контракт метрики, бриф эксперимента, QA, model card, аудит deliverability и бриф lifecycle-программы. Копируйте и адаптируйте.</p></section>' +
+      (state.lang === "en" ? enNote("Template bodies are still in Russian; interface labels are translated.") : "") +
       '<div id="tmplList">' + TEMPLATES.map(function (t, i) {
         return '<details class="tmpl"' + (i === 0 ? " open" : "") + '><summary><span class="tm-n">0' + (i + 1) + '</span><span class="tm-t">' + esc(t.title) + '</span><span class="tm-h">' + esc(t.hint) + '</span></summary>' +
           '<div class="tm-body"><button class="copy-btn" data-copy="' + i + '">Копировать</button><pre><code>' + esc(t.body) + '</code></pre></div></details>';
@@ -2199,6 +2278,14 @@
       qs("#menuBtn").setAttribute("aria-expanded", "false");
     });
     qs("#printBtn").addEventListener("click", function () { window.print(); });
+    var langBtnInit = qs("#langBtn");
+    if (langBtnInit) {
+      langBtnInit.addEventListener("click", function () {
+        state.lang = state.lang === "en" ? "ru" : "en";
+        save();
+        render();
+      });
+    }
 
     var skip = qs(".skip-link");
     if (skip) {
