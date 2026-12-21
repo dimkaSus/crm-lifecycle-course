@@ -144,10 +144,23 @@ for (const vp of viewports) {
     h1: document.querySelector(".mod-hero h1").textContent,
     note: (document.querySelector(".i18n-note") || {}).textContent || "",
     content: document.querySelector("#moduleProse").textContent,
+    quiz: document.querySelector("[data-quiz=goals] .qt") ? document.querySelector("[data-quiz=goals] .qt").textContent : "",
   }));
-  check(/CRM goals and objectives/.test(enGoals.h1), "EN: название непереведённого goals переведено (мета из content.en.js)");
-  check(/not translated yet/.test(enGoals.note), "EN: отсутствие перевода модуля goals явно помечено");
-  check(/[А-Яа-яЁё]/.test(enGoals.content), "EN: непереведённый модуль показывает русский оригинал без падения");
+  check(/CRM goals and objectives/.test(enGoals.h1), "EN: модуль goals — английский заголовок из content.en.js");
+  check(/Three mandates and one constraint/.test(enGoals.content), "EN: контент модуля goals подключён из файла языка");
+  check(/not translated yet/.test(enGoals.note) === false && /Interactive labs/.test(enGoals.note), "EN: у переведённого goals пометка о лабораториях");
+  check(/[A-Za-z]{4,}/.test(enGoals.quiz) && !/[А-Яа-яЁё]/.test(enGoals.quiz), "EN: вопросы квиза goals на английском");
+
+  await page.evaluate(() => { location.hash = "#/module/stack"; });
+  await page.waitForTimeout(350);
+  const enStack = await page.evaluate(() => ({
+    h1: document.querySelector(".mod-hero h1").textContent,
+    note: (document.querySelector(".i18n-note") || {}).textContent || "",
+    content: document.querySelector("#moduleProse").textContent,
+  }));
+  check(/Technical setup and data stack/.test(enStack.h1), "EN: название непереведённого stack переведено (мета из content.en.js)");
+  check(/not translated yet/.test(enStack.note), "EN: отсутствие перевода модуля stack явно помечено");
+  check(/[А-Яа-яЁё]/.test(enStack.content), "EN: непереведённый модуль показывает русский оригинал без падения");
   check(errors.length === 0, "EN: JS-ошибок 0");
 
   await page.click("#langBtn");
