@@ -750,6 +750,94 @@
     }).join("");
   }
 
+  var REPORT_REPO = "https://github.com/dimkaSus/crm-lifecycle-course/issues/new";
+
+  function detectModuleSection(m) {
+    var route = parseRoute();
+    var map = anchorsOf(m);
+    if (route.name === "module" && route.id === m.id && route.anchor && map[route.anchor]) return route.anchor;
+    var hs = moduleHeadings(m);
+    if (!hs.length) return "";
+    var line = Math.max(90, (window.innerHeight || 800) * 0.35);
+    var best = "";
+    hs.forEach(function (h) {
+      var el = document.getElementById(h.id);
+      if (el && el.getBoundingClientRect().top <= line) best = h.id;
+    });
+    return best || hs[0].id;
+  }
+
+  function reportIssueUrl(m, sectionId) {
+    var map = anchorsOf(m);
+    var section = sectionId && map[sectionId] ? map[sectionId] : "Весь модуль";
+    var title = "[Контент] " + m.num + " · " + m.short + " — " + section;
+    if (title.length > 200) title = title.slice(0, 199) + "…";
+    return REPORT_REPO + "?template=content-fix.yml" +
+      "&title=" + encodeURIComponent(title) +
+      "&module=" + encodeURIComponent(m.num + " · " + m.title) +
+      "&section=" + encodeURIComponent(section) +
+      "&page=" + encodeURIComponent(location.href);
+  }
+
+  function closeReportModal() {
+    var cur = document.getElementById("reportModal");
+    if (!cur) return;
+    document.body.style.overflow = "";
+    cur.remove();
+    var btn = document.getElementById("reportIssue");
+    if (btn && btn.focus) btn.focus();
+  }
+
+  function openReportModal(m) {
+    closeReportModal();
+    var hs = moduleHeadings(m);
+    var map = anchorsOf(m);
+    var def = detectModuleSection(m);
+    if (def && !map[def]) def = hs.length ? hs[0].id : "";
+    var wrap = document.createElement("div");
+    wrap.className = "rp-backdrop";
+    wrap.id = "reportModal";
+    wrap.innerHTML =
+      '<div class="rp-dialog" role="dialog" aria-modal="true" aria-labelledby="rpTitle">' +
+        '<div class="rp-head"><div><div class="k">Обратная связь</div><h3 id="rpTitle">Сообщить об ошибке</h3></div>' +
+          '<button class="rp-x" type="button" id="rpClose" aria-label="Закрыть окно">×</button></div>' +
+        '<p class="rp-lead">Откроется форма на GitHub: модуль, раздел и адрес страницы подставятся автоматически, а поля «Что не так» и «Ожидалось» вы заполните в самой форме. Для отправки нужен аккаунт GitHub.</p>' +
+        '<div class="field"><label for="rpSection">Раздел</label><select id="rpSection">' +
+          (hs.length ? hs.map(function (h) {
+            return '<option value="' + esc(h.id) + '"' + (h.id === def ? " selected" : "") + '>' + esc(h.text) + '</option>';
+          }).join("") : "") +
+          '<option value=""' + (!def ? " selected" : "") + '>Весь модуль</option>' +
+        '</select></div>' +
+        '<div class="rp-preview">' +
+          '<div><span>Модуль</span><b>' + m.num + ' · ' + esc(m.short) + '</b></div>' +
+          '<div><span>Раздел</span><b id="rpSecLabel">' + esc(def && map[def] ? map[def] : "Весь модуль") + '</b></div>' +
+          '<div><span>Страница</span><b>' + esc(location.href.replace(/^https?:\/\//, "")) + '</b></div>' +
+        '</div>' +
+        '<div class="rp-actions">' +
+          '<a class="btn btn-dark btn-sm" id="rpGo" target="_blank" rel="noopener noreferrer" href="' + esc(reportIssueUrl(m, def)) + '">Открыть форму на GitHub →</a>' +
+          '<button class="btn btn-line btn-sm" type="button" id="rpCancel">Отмена</button>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(wrap);
+    document.body.style.overflow = "hidden";
+    var sel = qs("#rpSection", wrap);
+    function syncHref() {
+      var v = sel.value;
+      qs("#rpGo", wrap).setAttribute("href", reportIssueUrl(m, v));
+      qs("#rpSecLabel", wrap).textContent = v && map[v] ? map[v] : "Весь модуль";
+    }
+    sel.addEventListener("change", syncHref);
+    qs("#rpClose", wrap).addEventListener("click", closeReportModal);
+    qs("#rpCancel", wrap).addEventListener("click", closeReportModal);
+    qs("#rpGo", wrap).addEventListener("click", function () {
+      // окно закроем после открытия вкладки, чтобы не оставалось поверх страницы
+      setTimeout(closeReportModal, 300);
+    });
+    wrap.addEventListener("click", function (e) { if (e.target === wrap) closeReportModal(); });
+    wrap.addEventListener("keydown", function (e) { if (e.key === "Escape") { e.preventDefault(); closeReportModal(); } });
+    if (sel && sel.focus) sel.focus();
+  }
+
   function renderModule(view, m) {
     var idx = MODULES.indexOf(m);
     var prev = MODULES[idx - 1];
@@ -817,6 +905,13 @@
       '<div class="modnav">' +
         (prev ? '<a href="#/module/' + prev.id + '" data-link><div class="dir">← Предыдущий</div><div class="tt">' + prev.num + ' · ' + esc(prev.short) + '</div></a>' : '<a href="#/overview" data-link><div class="dir">← Назад</div><div class="tt">Обзор курса</div></a>') +
         (next ? '<a class="next" href="#/module/' + next.id + '" data-link><div class="dir">Следующий →</div><div class="tt">' + next.num + ' · ' + esc(next.short) + '</div></a>' : '<a class="next" href="#/exam" data-link><div class="dir">Финал →</div><div class="tt">Экзамен · ' + EXAM_SIZE + ' вопросов</div></a>') +
+      '</div>' +
+      '<div class="foot mod-foot">' +
+        '<span>Нашли опечатку, неверный ответ в квизе или сломанную лабораторию? Сообщите — исправим.</span>' +
+        '<span class="mod-foot-actions">' +
+          '<button class="btn btn-line btn-sm" type="button" id="reportIssue">Сообщить об ошибке</button>' +
+          '<span class="mod-foot-links"><a href="#/glossary" data-link>Глоссарий</a> · <a href="#/templates" data-link>Шаблоны</a></span>' +
+        '</span>' +
       '</div>';
 
     qsa("[data-toc-link]", view).forEach(function (a) {
@@ -843,6 +938,8 @@
     qsa("[data-print]", view).forEach(function (b) {
       b.addEventListener("click", function () { window.print(); });
     });
+    var reportBtn = qs("#reportIssue", view);
+    if (reportBtn) reportBtn.addEventListener("click", function () { openReportModal(m); });
     renderQuiz(qs('[data-quiz="' + m.id + '"]', view), m);
 
     // anchor links inside content work with scroll-margin CSS

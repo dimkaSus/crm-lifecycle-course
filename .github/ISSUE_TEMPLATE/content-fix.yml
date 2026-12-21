@@ -1,0 +1,57 @@
+name: Ошибка в контенте
+description: Опечатка, неверный ответ в квизе или экзамене, ошибка в лаборатории или вёрстке
+title: "[Контент] "
+labels: ["content"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Спасибо, что помогаете сделать курс точнее. Модуль, раздел и адрес страницы обычно подставляются из кнопки «Сообщить об ошибке» в футере модуля.
+  - type: input
+    id: module
+    attributes:
+      label: Модуль
+      placeholder: "05 · Сегментация"
+    validations:
+      required: true
+  - type: input
+    id: section
+    attributes:
+      label: Раздел
+      placeholder: "Партнёрские и поведенческие сегменты"
+  - type: input
+    id: page
+    attributes:
+      label: URL страницы
+      placeholder: "https://dimkasus.github.io/crm-lifecycle-course/#/module/segments"
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Что за ошибка
+      options:
+        - Опечатка или ошибка в тексте
+        - Неверный ответ в квизе или экзамене
+        - Ошибка в лаборатории или расчёте
+        - Вёрстка, график или мобильный вид
+        - Другое
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: Что не так
+      description: Что именно неверно. Для квиза или экзамена укажите формулировку вопроса и выбранный ответ.
+      placeholder: "В вопросе 3 сказано…, но по формуле получается…"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Ожидалось
+      description: Как должно быть по вашему мнению; если есть — со ссылкой на источник.
+      placeholder: "Ожидал(а), что…"
+  - type: input
+    id: env
+    attributes:
+      label: Браузер и устройство
+      placeholder: "Chrome 131, macOS; Safari, iPhone"
