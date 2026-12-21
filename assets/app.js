@@ -153,6 +153,27 @@
   function enNote(text) {
     return '<div class="i18n-note" role="note"><b>EN</b><span>' + esc(text) + '</span></div>';
   }
+  var EN_GLOSSARY = (window.COURSE_CONTENT_EN && window.COURSE_CONTENT_EN.glossary) || [];
+  var EN_EXAM = (window.COURSE_CONTENT_EN && window.COURSE_CONTENT_EN.exam) || {};
+  function localizedGlossary() {
+    if (state.lang === "en" && EN_GLOSSARY.length === GLOSSARY.length) {
+      return GLOSSARY.map(function (g, i) {
+        var e = EN_GLOSSARY[i] || {};
+        return { term: e.term || g.term, cat: e.cat || g.cat, def: e.def || g.def };
+      });
+    }
+    return GLOSSARY;
+  }
+  function localizedExamQ(q) {
+    if (state.lang === "en" && q && EN_EXAM[q.id]) {
+      var e = EN_EXAM[q.id];
+      return {
+        id: q.id, qid: q.qid, module: q.module, anchor: q.anchor, answer: q.answer,
+        q: e.q || q.q, options: e.options || q.options, explanation: e.explanation || q.explanation
+      };
+    }
+    return q;
+  }
 
   var state = load();
   var exam = { active: false, index: 0, answers: {}, submitted: false, score: 0, paper: [] };
@@ -420,6 +441,7 @@
     document.getElementById("app").classList.remove("nav-open");
     qs("#menuBtn").setAttribute("aria-expanded", "false");
     if (window.applyI18n) window.applyI18n(state.lang, document.body);
+    if (SEARCH_LANG !== state.lang) buildSearchIndex();
   }
 
   /* ---------------- Overview ---------------- */
@@ -1510,7 +1532,6 @@
     var weakN = Math.min((state.examWrong || []).length, EXAM_SIZE);
     view.innerHTML =
       '<section class="mod-hero"><div class="ghost" aria-hidden="true">E</div><div class="eyebrow">Финал · ' + EXAM_SIZE + ' вопросов из банка ' + EXAM.length + '</div><h1>Экзамен по курсу</h1><p class="mod-lead">Проверка не памяти, а решений: знаменатели, holdout, uplift, экономика скидки и архитектура. Один вопрос — один выбор. В конце разбор.</p></section>' +
-      (state.lang === "en" ? enNote("Exam questions and explanations are in Russian for now; interface labels are translated.") : "") +
       '<div class="exam-shell">' +
         '<div class="exam-card">' +
           '<div class="eyebrow" style="margin-bottom:14px">Правила</div>' +
@@ -1531,11 +1552,10 @@
 
   function renderExamQuestion(view) {
     var total = exam.paper.length;
-    var q = exam.paper[exam.index];
+    var q = localizedExamQ(exam.paper[exam.index]);
     var chosen = exam.answers[exam.index];
     view.innerHTML =
       '<div class="exam-shell">' +
-        (state.lang === "en" ? enNote("Exam questions are in Russian for now; interface labels are translated.") : "") +
         '<div class="exam-top"><div><div class="eyebrow">Экзамен · вопрос ' + (exam.index + 1) + ' из ' + total + '</div></div><div class="exam-dots">' +
           exam.paper.map(function (_, i) { return '<i class="' + (i === exam.index ? "cur" : exam.answers[i] !== undefined ? "done" : "") + '"></i>'; }).join("") +
         '</div></div>' +
@@ -1590,8 +1610,9 @@
   }
 
   function examTopic(q) {
-    var m = q.module && byId[q.module];
-    if (!m) return null;
+    var base = q.module && byId[q.module];
+    if (!base) return null;
+    var m = moduleView(base).m;
     var anchors = anchorsOf(m);
     var section = q.anchor && anchors[q.anchor] ? anchors[q.anchor] : "";
     return {
@@ -1608,7 +1629,7 @@
         console.warn("[exam] вопрос " + (i + 1) + ": модуль не найден — " + q.module);
         return;
       }
-      if (q.anchor && !anchorsOf(byId[q.module])[q.anchor]) {
+      if (q.anchor && !anchorsOf(moduleView(byId[q.module]).m)[q.anchor]) {
         console.warn("[exam] вопрос " + (i + 1) + ": якорь не найден — " + q.module + "/" + q.anchor);
       }
     });
@@ -1616,10 +1637,11 @@
 
   function renderExamResult(view) {
     var total = exam.paper.length;
+    var paper = exam.paper.map(localizedExamQ);
     var p = Math.round((exam.score / total) * 100);
     var msg = p >= 90 ? "Уровень lead: вы держите систему целиком." : p >= 70 ? "Уровень senior: база есть, точечные пробелы видны в разборе." : "Вернитесь к модулям с ошибками — это не провал, а карта.";
     var weak = [], seen = {};
-    exam.paper.forEach(function (q, i) {
+    paper.forEach(function (q, i) {
       if (exam.answers[i] === q.answer) return;
       var t = examTopic(q);
       var key = t ? t.href : "q" + i;
@@ -1643,7 +1665,6 @@
     }
     view.innerHTML =
       '<div class="exam-shell">' +
-        (state.lang === "en" ? enNote("Exam questions and explanations are in Russian for now; interface labels are translated.") : "") +
         '<div class="exam-card">' +
           '<div class="exam-result"><div class="score">' + exam.score + '<small>/' + total + '</small></div><h2>' + p + '%</h2><p>' + msg + '</p></div>' +
           weakHtml +
@@ -1652,7 +1673,7 @@
             (certEligibility().eligible ? '<a class="btn btn-primary" href="#/certificate" data-link>Открыть сертификат →</a>' : '') +
             '<a class="btn btn-line" href="#/overview" data-link>К обзору</a>' +
           '</div>' +
-          '<div class="exam-review">' + exam.paper.map(function (q, i) {
+          '<div class="exam-review">' + paper.map(function (q, i) {
             var ok = exam.answers[i] === q.answer;
             var t = (!ok && q.module) ? examTopic(q) : null;
             return '<div class="r"><b class="' + (ok ? "ok" : "no") + '">' + (i + 1) + '. ' + (ok ? "Верно" : "Ошибка") + ' — ' + esc(q.q) + '</b>' +
@@ -1842,10 +1863,16 @@
     return new Date(+p[0], +p[1] - 1, +p[2], 12);
   }
   function reviewQuestionByQid(qid) {
-    if (qid.indexOf("ex-") === 0) return EXAM_BY_ID[qid] || null;
+    if (qid.indexOf("ex-") === 0) { var ex = EXAM_BY_ID[qid]; return ex ? localizedExamQ(ex) : null; }
     for (var i = 0; i < MODULES.length; i++) {
       var qs = MODULES[i].quiz;
-      for (var j = 0; j < qs.length; j++) if (qs[j].qid === qid) return qs[j];
+      for (var j = 0; j < qs.length; j++) if (qs[j].qid === qid) {
+        if (state.lang === "en") {
+          var mv = moduleView(MODULES[i]);
+          if (mv.translated && mv.m.quiz && mv.m.quiz[j]) return mv.m.quiz[j];
+        }
+        return qs[j];
+      }
     }
     return null;
   }
@@ -1855,7 +1882,7 @@
   }
   function reviewDeck() {
     var cards = [];
-    GLOSSARY.forEach(function (g, i) {
+    localizedGlossary().forEach(function (g, i) {
       cards.push({ id: "g:" + (i + 1), kind: "term", cat: g.cat || "", front: g.term, back: g.def });
     });
     var wrongIds = [];
@@ -1867,11 +1894,13 @@
       var q = reviewQuestionByQid(qid);
       if (!q) return;
       var mod = q.module && byId[q.module];
+      var isEn = state.lang === "en";
+      var mshort = mod ? (isEn ? (moduleView(mod).m.short || mod.short) : mod.short) : "";
       cards.push({
         id: "q:" + qid,
         kind: "question",
-        cat: mod ? "Ошибка · " + mod.short : "Ошибка",
-        sub: mod ? "Модуль " + mod.num + " · " + mod.short + " · вопрос из ошибок" : "Вопрос из ошибок",
+        cat: mod ? ((isEn ? "Mistake · " : "Ошибка · ") + mshort) : (isEn ? "Mistake" : "Ошибка"),
+        sub: mod ? (isEn ? ("Module " + mod.num + " · " + mshort + " · question from mistakes") : ("Модуль " + mod.num + " · " + mod.short + " · вопрос из ошибок")) : (isEn ? "Question from mistakes" : "Вопрос из ошибок"),
         front: q.q,
         back: q.options[q.answer] + (q.explanation ? " — " + q.explanation : "")
       });
@@ -1942,7 +1971,6 @@
     }
     view.innerHTML =
       '<section class="mod-hero"><div class="ghost" aria-hidden="true">R</div><div class="eyebrow">Практика · интервальное повторение</div><h1>Карточки повторения</h1><p class="mod-lead">Термины глоссария и вопросы, в которых вы ошибались в квизах и на экзамене. Три коробки: «знаю» переводит карточку дальше — 1 → 3 → 7 дней, «не знаю» возвращает в первую.</p></section>' +
-      (state.lang === "en" ? enNote("Review card content (glossary definitions and quiz questions) is in Russian for now; interface labels are translated.") : "") +
       '<div class="rev-today">' +
         '<div class="rev-today-copy">' +
           '<div class="k">Повторить сегодня</div>' +
@@ -1980,14 +2008,13 @@
     var isQ = card.kind === "question";
     view.innerHTML =
       '<div class="rev-session">' +
-        (state.lang === "en" ? enNote("Card content is in Russian for now; interface labels are translated.") : "") +
         '<div class="rev-bar">' +
           '<span class="rev-pos">Карточка <b>' + (reviewSession.index + 1) + '</b> из ' + total + '</span>' +
           '<div class="rev-prog"><i style="width:' + Math.round((reviewSession.index / total) * 100) + '%"></i></div>' +
           '<button type="button" class="btn btn-line btn-sm" id="revQuit">Выйти</button>' +
         '</div>' +
         '<div class="rev-card">' +
-          '<div class="rev-kind">' + esc(isQ ? (card.sub || "Вопрос из ошибок") : ("Термин · " + (card.cat || "глоссарий"))) + '</div>' +
+          '<div class="rev-kind">' + esc(isQ ? (card.sub || (state.lang === "en" ? "Question from mistakes" : "Вопрос из ошибок")) : (state.lang === "en" ? ("Term · " + (card.cat || "glossary")) : ("Термин · " + (card.cat || "глоссарий")))) + '</div>' +
           '<div class="rev-front' + (isQ ? " q" : "") + '">' + esc(card.front) + '</div>' +
           (reviewSession.revealed
             ? '<div class="rev-back"><div class="rev-back-k">Ответ</div><div class="rev-answer' + (isQ ? " q" : "") + '">' + esc(card.back) + '</div></div>'
@@ -2017,7 +2044,6 @@
     var total = s.ids.length;
     view.innerHTML =
       '<section class="mod-hero"><div class="ghost" aria-hidden="true">R</div><div class="eyebrow">Повторение · итог сессии</div><h1>Сессия завершена</h1><p class="mod-lead">Ответы сохранены: карточки разошлись по коробкам и вернутся в свои сроки.</p></section>' +
-      (state.lang === "en" ? enNote("Interface labels are translated; card content stays in Russian for now.") : "") +
       '<div class="rev-summary">' +
         '<div class="rev-sum-cell"><b>' + total + '</b><span>' + pluralRu(total, "карточка пройдена", "карточки пройдено", "карточек пройдено") + '</span></div>' +
         '<div class="rev-sum-cell"><b>' + s.known + '</b><span>знаю</span></div>' +
@@ -2036,17 +2062,17 @@
 
   /* ---------------- Glossary ---------------- */
   function renderGlossary(view) {
-    var cats = ["Все"].concat(Array.from(new Set(GLOSSARY.map(function (g) { return g.cat; }))));
+    var glist = localizedGlossary();
+    var cats = ["Все"].concat(Array.from(new Set(glist.map(function (g) { return g.cat; }))));
     view.innerHTML =
       '<section class="mod-hero"><div class="ghost" aria-hidden="true">G</div><div class="eyebrow">Ресурсы · глоссарий</div><h1>Термины без двусмысленности</h1><p class="mod-lead">Определения, которые можно ставить в контракт метрики. Поиск по термину и фильтр по категории.</p></section>' +
-      (state.lang === "en" ? enNote("Glossary definitions are still in Russian; interface labels are translated.") : "") +
       '<div class="gloss-controls"><input id="glossSearch" type="search" placeholder="Найти термин: NCR, uplift, holdout…" autocomplete="off"><div class="chips" id="glossCats">' + cats.map(function (c, i) { return '<button class="' + (i === 0 ? "on" : "") + '" data-cat="' + esc(c) + '">' + esc(c) + '</button>'; }).join("") + '</div></div>' +
       '<div class="gloss-grid" id="glossGrid"></div><div class="gloss-empty" id="glossEmpty" style="display:none">Ничего не найдено. Попробуйте другой запрос.</div>';
 
     var activeCat = "Все";
     function draw() {
       var q = qs("#glossSearch").value.trim().toLowerCase();
-      var items = GLOSSARY.filter(function (g) {
+      var items = glist.filter(function (g) {
         var catOk = activeCat === "Все" || g.cat === activeCat;
         var qOk = !q || g.term.toLowerCase().indexOf(q) >= 0 || g.def.toLowerCase().indexOf(q) >= 0;
         return catOk && qOk;
@@ -2121,8 +2147,11 @@
     return out.replace(/\s+/g, " ").trim();
   }
 
+  var SEARCH_LANG = "";
   function buildSearchIndex() {
-    SEARCH = MODULES.map(function (m) {
+    SEARCH_LANG = state.lang;
+    SEARCH = MODULES.map(function (baseM) {
+      var m = moduleView(baseM).m;
       var tmp = document.createElement("div");
       tmp.innerHTML = m.content;
       var raw = [];
@@ -2180,7 +2209,7 @@
         if (hasAll(s.hay, toks)) out.secs.push({ m: m, s: s, headHit: hasAll(s.headFolded, toks) });
       });
     });
-    GLOSSARY.forEach(function (g) {
+    localizedGlossary().forEach(function (g) {
       if (hasAll(fold((g.term || "") + " " + (g.def || "")), toks)) out.gloss.push(g);
     });
     out.secs.sort(function (a, b) { return (b.headHit ? 1 : 0) - (a.headHit ? 1 : 0); });
@@ -2213,6 +2242,7 @@
     var maxMods = 6, maxSecs = 12, maxGloss = 4;
     if (!r.mods.length && !r.secs.length && !r.gloss.length) {
       box.innerHTML = '<p class="sres-empty">Ничего не найдено по запросу «' + esc(q) + '». Попробуйте «holdout», «NCR», «WhatsApp» или «скидка».</p>';
+      localize(box);
       return;
     }
     var html = "";
@@ -2239,6 +2269,7 @@
       }).join("");
     }
     box.innerHTML = html;
+    localize(box);
   }
 
   /* ---------------- Global events ---------------- */

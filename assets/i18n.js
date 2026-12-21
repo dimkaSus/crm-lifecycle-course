@@ -12,6 +12,7 @@
   "Поиск по всему курсу: SRM, churn…": "Search the whole course: SRM, churn…",
   "Курс": "Course",
   "Модули": "Modules",
+    "Разделы": "Sections",
   "Навигация курса": "Course navigation",
   "Открыть меню": "Open menu",
   "Пройдено модулей": "Modules completed",
@@ -292,6 +293,11 @@
   "Пройдено": "Completed"
 },
       patterns: [
+    [new RegExp("^Модули · (\\d+)$"), "Modules · $1"],
+    [new RegExp("^Разделы · (\\d+)$"), "Sections · $1"],
+    [new RegExp("^Глоссарий · (\\d+)$"), "Glossary · $1"],
+    [new RegExp("^Ещё (\\d+) — уточните запрос$"), "$1 more — refine your query"],
+    [new RegExp("^Ничего не найдено по запросу «(.+)»\\. Попробуйте «holdout», «NCR», «WhatsApp» или «скидка»\\.$"), "Nothing found for “$1”. Try “holdout”, “NCR”, “WhatsApp” or “discount”."],
     [new RegExp("^: (\\d+) модулей, (\\d+) интерактивных лабораторий, практикум и финальная аттестация по банку из (\\d+) вопросов\\.$"), ": $1 modules, $2 hands-on labs, the program builder and a final assessment drawn from a bank of $3 questions."],
     [new RegExp("^(карточка|карточки|карточек) к повторению$"), "due for review"],
     [new RegExp("^из (\\d+)$"), "of $1"],

@@ -47,6 +47,23 @@ for (const [id, en] of Object.entries(contentEn)) {
   const idsEn = new Set([...h2ids(en.content), ...h2ids(en.caseHtml)]);
   for (const x of idsRu) if (!idsEn.has(x)) enProblems.push(`${id}: в EN потерян якорь #${x}`);
 }
+// --- EN glossary and exam bank: coverage and structure ---
+const enGlossary = (sandbox.window.COURSE_CONTENT_EN && sandbox.window.COURSE_CONTENT_EN.glossary) || [];
+const enExam = (sandbox.window.COURSE_CONTENT_EN && sandbox.window.COURSE_CONTENT_EN.exam) || {};
+if (enGlossary.length !== glossary.length) enProblems.push(`глоссарий EN: ${enGlossary.length} записей против ${glossary.length} в RU`);
+enGlossary.forEach((g, i) => {
+  if (!g || !g.term || !g.cat || !g.def || String(g.def).length < 20) enProblems.push(`глоссарий EN: запись ${i + 1} неполная`);
+});
+const examIds = new Set(examBank.map((q) => q.id));
+for (const id of examIds) if (!enExam[id]) enProblems.push(`экзамен EN: нет перевода вопроса ${id}`);
+for (const id of Object.keys(enExam)) if (!examIds.has(id)) enProblems.push(`экзамен EN: лишний вопрос ${id}`);
+examBank.forEach((q) => {
+  const e = enExam[q.id];
+  if (!e) return;
+  if (!e.q || e.q.length < 10) enProblems.push(`экзамен EN ${q.id}: пустая формулировка`);
+  if (!Array.isArray(e.options) || e.options.length !== q.options.length) enProblems.push(`экзамен EN ${q.id}: другое число вариантов`);
+  if (!e.explanation || e.explanation.length < 20) enProblems.push(`экзамен EN ${q.id}: нет разбора`);
+});
 if (enProblems.length) {
   console.error("Проблемы EN-слоя контента:");
   for (const e of enProblems) console.error(" - " + e);
@@ -79,6 +96,8 @@ const actual = {
   terms: glossary.length,
   templates: templates.length,
   enTranslated: enCount,
+  enGlossary: enGlossary.length,
+  enExam: Object.keys(enExam).length,
 };
 console.log("Код:", JSON.stringify(actual));
 
