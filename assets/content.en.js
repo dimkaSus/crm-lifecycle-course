@@ -422,7 +422,106 @@ window.COURSE_CONTENT_EN = {
     "segments": {
       "short": "Segments",
       "title": "Audience base and segmentation",
-      "lead": "A segment is not a list of IDs but a versioned business rule with an owner, latency and cost of error. We cover base health, RFM, lifecycle, predictive segments and governance."
+      "lead": "A segment is not a list of IDs but a versioned business rule with an owner, latency and cost of error. We cover base health, RFM, lifecycle, predictive segments and governance.",
+      "takeaways": [
+        "First count the addressable base: consent, reachability, validity, suppression. 'The whole base' is almost always a fiction.",
+        "RFM is a useful heuristic but not a causal model; combine it with lifecycle, margin and predictive signals.",
+        "A segment without an owner, version and refresh policy degrades within a few weeks.",
+        "Check segment size for sufficient power before an experiment, not after.",
+        "Contact pressure is a shared attention budget, not the sum of each channel's optimisations."
+      ],
+      "content": "<p class=\"lead\">The base is not \"contacts\". It is an asset with quality, consents, history and cost to serve. Segmentation turns the asset into decisions, but only if the rules are reproducible and do not conflict across teams.</p>\n\n<h2 id=\"health\">Base health: from total to addressable</h2>\n<p>Start not with \"how many customers we have\" but with a suitability funnel:</p>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Layer</th><th>Definition</th><th>Typical loss</th></tr></thead>\n<tbody>\n<tr><td><b>Total base</b></td><td>All profiles in the system</td><td>Duplicates, tests, deleted</td></tr>\n<tr><td><b>Valid</b></td><td>Valid email/phone/device, not hard bounce</td><td>5–20%</td></tr>\n<tr><td><b>Consented</b></td><td>Consent exists for a specific channel</td><td>10–40% depending on region</td></tr>\n<tr><td><b>Reachable</b></td><td>The channel is technically available (push token, WhatsApp opt-in)</td><td>5–30%</td></tr>\n<tr><td><b>Addressable</b></td><td>Valid + consented + reachable + not suppressed</td><td>Often 40–70% of total</td></tr>\n<tr><td><b>Engaged</b></td><td>Was active/clicked/purchased within a window</td><td>Depends on the business</td></tr>\n</tbody></table></div>\n<p>For campaign planning use <b>addressable</b>, for market sizing use total, for an experiment use eligible with enough power. Mixing these bases is a source of inflated expectations.</p>\n\n<h2 id=\"quality\">Data quality: six dimensions</h2>\n<div class=\"grid-3\">\n<div class=\"panel\"><div class=\"k\">Completeness</div><h4>Completeness</h4><p>Share of mandatory fields filled; separately for critical attributes (consent, timezone, plan).</p></div>\n<div class=\"panel\"><div class=\"k\">Validity</div><h4>Validity</h4><p>Format of email/phone, allowed values, ranges, currencies.</p></div>\n<div class=\"panel\"><div class=\"k\">Uniqueness</div><h4>Uniqueness</h4><p>Duplicates by identity; one customer — one profile (or an explainable exception).</p></div>\n<div class=\"panel\"><div class=\"k\">Timeliness</div><h4>Timeliness</h4><p>Lag from event to profile; a segment is not older than the promised window.</p></div>\n<div class=\"panel\"><div class=\"k\">Consistency</div><h4>Consistency</h4><p>The same definitions in BI, CRM and channels; no two \"active\" definitions.</p></div>\n<div class=\"panel\"><div class=\"k\">Lineage</div><h4>Lineage</h4><p>Where the field comes from, who writes it, which transformations, which version.</p></div>\n</div>\n<p>A good test: take 100 random customers and manually check 10 attributes in the source and in CRM. A discrepancy &gt; 2–3% is a pipeline problem, not a \"data quirk\".</p>\n\n<h2 id=\"types\">Segmentation types</h2>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Type</th><th>Example</th><th>Strength</th><th>Limitation</th></tr></thead>\n<tbody>\n<tr><td><b>Demographic / firmographic</b></td><td>Region, age, industry, company size</td><td>Simple, stable, understandable</td><td>Weakly predicts behaviour</td></tr>\n<tr><td><b>Behavioural</b></td><td>Activation, frequency, recency, channel</td><td>Closer to action</td><td>Can be noisy and short-term</td></tr>\n<tr><td><b>Transactional</b></td><td>Average order value, category, periodicity</td><td>Directly tied to economics</td><td>Does not see motivation</td></tr>\n<tr><td><b>Lifecycle</b></td><td>New, habit, at-risk, churned</td><td>Routing communications</td><td>Needs clear transition rules</td></tr>\n<tr><td><b>Value / RFM</b></td><td>Champions, at-risk high value</td><td>Quick prioritisation by money</td><td>Heuristic, not causal</td></tr>\n<tr><td><b>Predictive</b></td><td>Churn score, propensity, uplift</td><td>Uses many signals</td><td>Calibration, drift, leakage</td></tr>\n<tr><td><b>Contextual</b></td><td>In session now, geo, device</td><td>Relevance in the moment</td><td>Hard to scale and measure</td></tr>\n</tbody></table></div>\n<p>Strong practice is to <b>combine</b>: lifecycle sets the stage, RFM/value sets priority, a predictive score sets timing and probability, context sets channel and creative. Weak practice is building 40 segments that overlap and conflict.</p>\n\n<h2 id=\"rfm\">RFM: how to use it and where it breaks</h2>\n<p>RFM assigns scores for Recency, Frequency, Monetary. Usually 1–5 by quintiles within the base. Then segments: Champions, Loyal, Potential, New, At-risk, Can't Lose, Hibernating, Lost.</p>\n<ul>\n<li><b>Recency</b> is usually the strongest predictor of repeat purchase, but not always causal.</li>\n<li><b>Frequency</b> depends on the business model: renewals for a subscription, orders for e-commerce.</li>\n<li><b>Monetary</b> is better counted on contribution margin, not revenue; otherwise you retain loss-making \"big\" customers.</li>\n<li><b>Quintiles</b> are sensitive to base size and seasonality; recompute regularly and pin the version.</li>\n<li><b>Crossings</b>: a customer can be R5 F1 M5 — \"new but big\"; one axis does not describe them.</li>\n</ul>\n<div class=\"callout trap\"><div class=\"cl\">Trap</div><p>RFM does not answer \"what will change if we intervene\". It describes the past. A causal decision needs uplift/experiment, not just a high RFM score.</p></div>\n\n<h2 id=\"predictive\">Predictive segments</h2>\n<p>Three different scores that are often confused:</p>\n<ul>\n<li><b>Churn score</b> — probability of leaving within horizon H. Define the label, observation window and censoring.</li>\n<li><b>Propensity</b> — probability of performing the target action (purchase, upgrade, reply).</li>\n<li><b>Uplift</b> — the change in the probability of the action <i>because of</i> the treatment. It is uplift, not propensity, that answers \"whom to send to\".</li>\n</ul>\n<p>Choose the threshold by economics: contact cost, margin, fatigue risk. A high churn score does not always mean \"save\": some customers will leave regardless, and a contact only speeds up the decision. You need a <b>\"risk × uplift\" matrix</b>, where uplift is the change in probability, not the probability itself.</p>\n<div class=\"formula\"><span class=\"fl\">Intervention priority</span>Priority = &Delta;P(save | contact) &times; Value at risk &minus; Incentive cost &minus; Contact cost<br><span class=\"cm\">&Delta;P is incremental uplift, not P(churn) and not propensity.</span></div>\n\n<h2 id=\"governance\">Segment governance</h2>\n<p>Every segment must have a passport:</p>\n<ul>\n<li><b>Name and ID</b> by convention; no \"segment_final_v2\".</li>\n<li><b>Owner</b> and business question.</li>\n<li><b>Definition</b>: rules, window, event time, exclusions.</li>\n<li><b>Refresh</b>: frequency, lag, source.</li>\n<li><b>QA</b>: expected size, control examples, anomalies.</li>\n<li><b>Usage</b>: campaigns, exclusions, holdout.</li>\n<li><b>Version</b> and changelog.</li>\n</ul>\n<p>Without a passport a segment turns within a month into \"that list someone sent us\". Versioning is especially important for predictive segments: the model retrained — the definition changed.</p>\n\n<h2 id=\"activation\">Activation: from segment to touch</h2>\n<p>A segment is useless if it does not reach the channel in time and with consent respected. Check:</p>\n<ul>\n<li><b>Match key</b>: email/phone/device_id; match rate and losses.</li>\n<li><b>Latency</b>: a 24-hour batch or real-time; does it fit the scenario.</li>\n<li><b>Suppression</b>: global and local lists, reason and expiry.</li>\n<li><b>Consent</b>: channel-specific, with proof.</li>\n<li><b>Size</b>: enough for power and payback.</li>\n<li><b>Overlap</b>: does it overlap with other active campaigns.</li>\n</ul>\n\n<h2 id=\"pressure\">Contact strategy and pressure on the base</h2>\n<p>Frequency is not the sum of channel optimisations. Introduce a <b>pressure budget</b>: the maximum touches per week per customer with weights by channel and message type. For example, email = 1, push = 2, WhatsApp = 3, human call = 5. The budget is shared; critical and transactional messages take priority.</p>\n<p>Watch the <b>pressure index</b> (touches per active customer), <b>fatigue rate</b> (growth in unsubscribe/complaint after a touch) and <b>channel affinity</b> (where the customer actually responds). A preference centre must let the customer reduce frequency, not only unsubscribe.</p>\n\n<div data-lab=\"rfm\"></div>\n\n<h2 id=\"case\">Teardown: a segment of 2M, the campaign did not pay back</h2>\n<p>Causes in order of checking: (1) invalid and unconfirmed contacts got into the segment; (2) a high share of recently contacted customers, cannibalisation; (3) low intent, the offer does not match the stage; (4) the measurement window is too short; (5) incentive cost ate the margin. The cure is not \"even more sends\" but addressable base, exclusion logic, stage-offer fit and holdout.</p>\n\n<h2 id=\"checklist\">Module checklist</h2>\n<ul>\n<li>Addressable base is counted separately from total.</li>\n<li>Segments have an owner, version, refresh and QA.</li>\n<li>RFM is combined with lifecycle and margin, not used alone.</li>\n<li>Predictive thresholds are chosen by economics, not by the beauty of AUC.</li>\n<li>Consent and suppression are applied before sending.</li>\n<li>There is a shared pressure budget and a preference centre.</li>\n</ul>\n",
+      "caseHtml": "<h2 id=\"minicase\">Case: \"sent to the whole base\", and 104 thousand got it</h2>\n<p>The CRM has 250,000 contacts. After reconciliation: 148,000 have email consent, 121,000 have a valid address, 17,000 are in suppression (complaints and hard bounces). The campaign was planned for the whole base and actually sent to the addressable segment. Clicks 3,100, purchases 486. The report calculated conversion from 250,000 contacts.</p>\n<div class=\"case-q\"><b>Question.</b> Calculate the addressable base, CTR and conversion per eligible. What error does the \"whole base\" denominator produce?</div>\n<details class=\"case-answer\"><summary><span class=\"case-open-txt\">Show solution</span><span class=\"case-close-txt\">Hide solution</span></summary><div class=\"case-body\">\n<p>Addressable = valid and consented, minus suppressed: 121,000 − 17,000 = 104,000 (41.6% of 250,000). The other 146,000 contacts cannot receive the email at all: no consent, invalid address or suppression.</p>\n<p>CTR = 3,100 / 104,000 = 2.98%. Conversion per eligible = 486 / 104,000 = 0.47%. Dividing by 250,000 gives 0.19% — 2.4 times lower. Such a report understates the campaign result and at the same time overstates the base potential: it looks like \"we can grow 2.4 times just by mailing those we did not mail\".</p>\n<p><b>Conclusion.</b> The denominator is chosen by the question: campaign effectiveness — from eligible, growth potential — from the addressable base, not from total. Set up a segment passport with the numbers total, consented, reachable, suppressed and addressable — then the conversation about \"the whole base\" ends in a minute.</p>\n</div></details>\n<p class=\"case-src\">Synthetic example: the numbers are illustrative and are not benchmarks.</p>",
+      "quiz": [
+        {
+          "q": "Why can the addressable base be half of total?",
+          "options": [
+            "Part of the base has no valid contacts, consent, reachability or is suppressed",
+            "Because half of the customers are always deleted",
+            "Because of a BI error",
+            "Because push is available only on iOS"
+          ],
+          "answer": 0,
+          "explanation": "Addressable is the intersection of valid, consented, reachable and not suppressed. Planning reach from total inflates expectations."
+        },
+        {
+          "q": "How does uplift differ from propensity?",
+          "options": [
+            "Uplift measures the change in probability due to the treatment; propensity is the probability of the action itself",
+            "Uplift applies only to email",
+            "Propensity is always causal",
+            "They are the same thing"
+          ],
+          "answer": 0,
+          "explanation": "High propensity may mean the customer would buy without you. Uplift shows whom the contact actually changes the outcome for."
+        },
+        {
+          "q": "What is wrong with an RFM segment \"Champions\" built on revenue?",
+          "options": [
+            "Revenue is not margin; you may retain loss-making customers",
+            "Champions are always loss-making",
+            "RFM cannot be computed in SQL",
+            "You must use frequency only"
+          ],
+          "answer": 0,
+          "explanation": "Monetary is better counted on contribution margin. Otherwise priority goes to customers who bring revenue but not profit."
+        },
+        {
+          "q": "Why does a segment need a passport with a version and an owner?",
+          "options": [
+            "So that the definition is reproducible and does not degrade when data changes",
+            "So the segment looks prettier in the UI",
+            "To increase the segment size",
+            "To skip QA"
+          ],
+          "answer": 0,
+          "explanation": "Without a version and an owner a segment becomes \"that list\" that nobody can explain or reproduce."
+        },
+        {
+          "q": "What is the addressable base equal to?",
+          "options": [
+            "Valid ∩ consented ∩ reachable minus suppression",
+            "The whole base minus unsubscribes",
+            "The number of contacts with an email",
+            "The number of customers who purchased in a year"
+          ],
+          "answer": 0,
+          "explanation": "Addressable is the intersection of valid, consented and reachable contacts minus suppressed ones; it is the maximum real reach."
+        },
+        {
+          "q": "What is needed to compute an uplift segment honestly?",
+          "options": [
+            "An experiment with a control group or a causal model trained on one",
+            "Only an RFM table",
+            "Only propensity scoring",
+            "A customer survey"
+          ],
+          "answer": 0,
+          "explanation": "Uplift is a causal effect: you need a treatment vs control comparison. Propensity ranks risk but does not measure the change in the outcome."
+        },
+        {
+          "q": "What usually happens to a segment without a refresh policy?",
+          "options": [
+            "It degrades: churned, unsubscribed and changed-behaviour customers accumulate in it",
+            "It becomes more precise over time",
+            "Nothing, if the segment is saved in CRM",
+            "It is cleaned automatically by consent"
+          ],
+          "answer": 0,
+          "explanation": "Without an owner, a version and a refresh cadence a segment goes stale within weeks: mailings go to those who have already left or unsubscribed."
+        },
+        {
+          "q": "An RFM segment \"Champions\" is built on revenue. What is the risk?",
+          "options": [
+            "One-off large purchases without loyalty get in, and the retention offer misfires",
+            "It is always too small",
+            "RFM does not work for repeat purchases",
+            "It contains no high-frequency customers"
+          ],
+          "answer": 0,
+          "explanation": "High monetary does not equal loyalty: a one-off corporate order lands in Champions and gets the wrong scenario."
+        }
+      ]
     },
     "channels": {
       "short": "Channels",
