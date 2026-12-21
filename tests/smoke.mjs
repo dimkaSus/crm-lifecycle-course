@@ -131,10 +131,23 @@ for (const vp of viewports) {
     h1: document.querySelector(".mod-hero h1").textContent,
     note: (document.querySelector(".i18n-note") || {}).textContent || "",
     content: document.querySelector("#moduleProse").textContent,
+    quiz: document.querySelector("[data-quiz=metrics] .qt") ? document.querySelector("[data-quiz=metrics] .qt").textContent : "",
   }));
-  check(/Metrics and retention economics/.test(enMet.h1), "EN: название модуля metrics переведено (мета из content.en.js)");
-  check(/not translated yet/.test(enMet.note), "EN: отсутствие перевода модуля metrics явно помечено");
-  check(/[А-Яа-яЁё]/.test(enMet.content), "EN: непереведённый модуль показывает русский оригинал без падения");
+  check(/Metrics and retention economics/.test(enMet.h1), "EN: модуль metrics — английский заголовок из content.en.js");
+  check(/The metric contract: seven mandatory fields/.test(enMet.content), "EN: контент модуля metrics подключён из файла языка");
+  check(/not translated yet/.test(enMet.note) === false && /Interactive labs/.test(enMet.note), "EN: у переведённого metrics пометка о лабораториях, а не о непереведённом модуле");
+  check(/NCR|ARPU|Retention/.test(enMet.quiz) && !/[А-Яа-яЁё]/.test(enMet.quiz), "EN: вопросы квиза metrics на английском");
+
+  await page.evaluate(() => { location.hash = "#/module/goals"; });
+  await page.waitForTimeout(350);
+  const enGoals = await page.evaluate(() => ({
+    h1: document.querySelector(".mod-hero h1").textContent,
+    note: (document.querySelector(".i18n-note") || {}).textContent || "",
+    content: document.querySelector("#moduleProse").textContent,
+  }));
+  check(/CRM goals and objectives/.test(enGoals.h1), "EN: название непереведённого goals переведено (мета из content.en.js)");
+  check(/not translated yet/.test(enGoals.note), "EN: отсутствие перевода модуля goals явно помечено");
+  check(/[А-Яа-яЁё]/.test(enGoals.content), "EN: непереведённый модуль показывает русский оригинал без падения");
   check(errors.length === 0, "EN: JS-ошибок 0");
 
   await page.click("#langBtn");
