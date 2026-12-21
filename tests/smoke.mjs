@@ -316,6 +316,61 @@ for (const vp of viewports) {
   check(/[A-Za-z]{4,}/.test(enLead.quiz) && !/[А-Яа-яЁё]/.test(enLead.quiz), "EN: вопросы квиза leadership на английском");
   check(enLead.labs >= 1, "EN: лаборатория leadership смонтирована");
 
+  await page.evaluate(() => { location.hash = "#/glossary"; });
+  await page.waitForTimeout(350);
+  const enGloss = await page.evaluate(() => {
+    const grid = document.querySelector("#glossGrid");
+    const items = [...document.querySelectorAll(".gloss-item")];
+    const chips = [...document.querySelectorAll("#glossCats button")].map((b) => b.textContent);
+    document.querySelector("#glossSearch").value = "holdout";
+    document.querySelector("#glossSearch").dispatchEvent(new Event("input"));
+    const filtered = [...document.querySelectorAll(".gloss-item")].map((x) => x.textContent);
+    return {
+      count: items.length,
+      cyr: /[А-Яа-яЁё]/.test(grid.textContent),
+      chips: chips.slice(0, 5),
+      note: !!document.querySelector(".i18n-note"),
+      filtered: filtered.length,
+      hit: filtered.some((t) => /Holdout/i.test(t)),
+    };
+  });
+  check(enGloss.count === 80, "EN: глоссарий — 80 терминов");
+  check(enGloss.cyr === false && !enGloss.note, "EN: глоссарий переведён, плашки о русском контенте нет");
+  check(enGloss.chips.includes("All") && enGloss.chips.includes("Metrics"), "EN: категории глоссария переведены");
+  check(enGloss.filtered >= 1 && enGloss.filtered <= 5 && enGloss.hit, "EN: поиск по глоссарию находит английский термин");
+
+  await page.evaluate(() => { location.hash = "#/exam"; });
+  await page.waitForTimeout(350);
+  const enExamIntro = await page.evaluate(() => ({
+    h1: document.querySelector("h1").textContent,
+    lead: document.querySelector(".mod-lead").textContent,
+    note: !!document.querySelector(".i18n-note"),
+  }));
+  check(/Exam/i.test(enExamIntro.h1) && /holdout/i.test(enExamIntro.lead) && !enExamIntro.note, "EN: экзамен — интро переведено, плашки нет");
+  await page.click("#examStart");
+  await page.waitForTimeout(250);
+  const enExamQ1 = await page.evaluate(() => ({
+    stem: document.querySelector(".qt") ? document.querySelector(".qt").textContent : "",
+    opts: [...document.querySelectorAll(".exam-opt")].map((b) => b.textContent).join(" "),
+  }));
+  check(/[A-Za-z]{4,}/.test(enExamQ1.stem) && !/[А-Яа-яЁё]/.test(enExamQ1.stem + " " + enExamQ1.opts), "EN: вопрос и варианты экзамена на английском");
+  for (let i = 0; i < 28; i++) {
+    await page.click(".exam-opt");
+    if (i < 27) await page.click("#examNext"); else await page.click("#examSubmit");
+    await page.waitForTimeout(20);
+  }
+  await page.waitForTimeout(300);
+  const enExamRes = await page.evaluate(() => {
+    const review = document.querySelector(".exam-review");
+    return {
+      rows: review ? review.querySelectorAll(".r").length : 0,
+      cyr: review ? /[А-Яа-яЁё]/.test(review.textContent) : true,
+      msg: (document.querySelector(".exam-result p") || {}).textContent || "",
+    };
+  });
+  check(enExamRes.rows === 28 && enExamRes.cyr === false, "EN: разбор экзамена — 28 строк на английском");
+  check(/Level|Go back to the modules/i.test(enExamRes.msg), "EN: сообщение результата переведено");
+
   // Fallback for future modules: drop the content of one module in the live object and re-render it.
   await page.evaluate(() => { location.hash = "#/overview"; });
   await page.waitForTimeout(250);

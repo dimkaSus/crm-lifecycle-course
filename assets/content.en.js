@@ -1,6 +1,5 @@
-/* English content layer for the course.
-   Keys mirror COURSE_MODULES ids. Modules without `content` here fall back to Russian
-   and are marked in the UI as not translated yet. */
+/* English content layer for the course: modules, glossary and exam bank.
+   Modules without `content` here fall back to Russian and are marked as not translated yet. */
 window.COURSE_CONTENT_EN = {
   "modules": {
     "metrics": {
@@ -1458,6 +1457,850 @@ window.COURSE_CONTENT_EN = {
           "explanation": "A rubric makes the defence reproducible: criteria are known in advance, and a failure on any of them is visible without argument."
         }
       ]
+    }
+  },
+  "glossary": [
+    {
+      "term": "Retention",
+      "cat": "Metrics",
+      "def": "Share of customers still active/paying after a given time. Always clarify: logo or revenue, gross or net, cohort or period."
+    },
+    {
+      "term": "NCR",
+      "cat": "Metrics",
+      "def": "Homonym: Net Churn Rate — (churn − returned) / base; Net Customer Retention — (base − churn + returned) / base. In some companies' reporting it means net churn rate. Fix the sign and the base."
+    },
+    {
+      "term": "NRR",
+      "cat": "Metrics",
+      "def": "Net Revenue Retention: (starting MRR − churn − contraction + expansion) / starting MRR. Shows how much revenue was retained and grew inside the base."
+    },
+    {
+      "term": "GRR",
+      "cat": "Metrics",
+      "def": "Gross Revenue Retention: revenue retention without expansion. Ceiling — 100%; sensitive to downgrade and churn."
+    },
+    {
+      "term": "ARPU",
+      "cat": "Metrics",
+      "def": "Average Revenue Per User: revenue / average base. Requires definitions of revenue, base, currency and exclusions."
+    },
+    {
+      "term": "ARPPU",
+      "cat": "Metrics",
+      "def": "Average Revenue Per Paying User: revenue / paying users only. Usually higher than ARPU; compare only with ARPPU."
+    },
+    {
+      "term": "Churn",
+      "cat": "Metrics",
+      "def": "Share of customers who stopped paying/using within a window. The definition depends on the product: cancellation, no renewal, no activity."
+    },
+    {
+      "term": "Return rate",
+      "cat": "Metrics",
+      "def": "Homonym: reactivation after churn, money refund or product return. Formula and denominator depend on context."
+    },
+    {
+      "term": "LTV",
+      "cat": "Metrics",
+      "def": "Discounted contribution margin over the customer's lifetime. Not revenue and not ARPU/churn when churn is not constant."
+    },
+    {
+      "term": "CAC",
+      "cat": "Metrics",
+      "def": "Customer acquisition cost: all acquisition spend / number of new customers. Compared with LTV and payback."
+    },
+    {
+      "term": "Payback",
+      "cat": "Metrics",
+      "def": "Time to recover CAC from contribution margin. Faster is better, all else equal — but not at the cost of base quality."
+    },
+    {
+      "term": "Contribution margin",
+      "cat": "Metrics",
+      "def": "Revenue minus variable costs (including incentives, payments, support). The basis for LTV, payback and discount decisions."
+    },
+    {
+      "term": "Incremental lift",
+      "cat": "Analytics",
+      "def": "Difference in outcome between treatment and control divided by control. Shows the causal effect, not attribution."
+    },
+    {
+      "term": "Holdout",
+      "cat": "Analytics",
+      "def": "Group excluded from exposure to measure the incremental effect. Can be local (a campaign) or global (all CRM touches)."
+    },
+    {
+      "term": "Global holdout",
+      "cat": "Analytics",
+      "def": "A random share of the base receiving no CRM communications for a period. Measures the combined effect of CRM; an expensive strategic tool."
+    },
+    {
+      "term": "Local holdout",
+      "cat": "Analytics",
+      "def": "Part of eligible excluded from a specific program. Measures the program's contribution in the presence of other communications."
+    },
+    {
+      "term": "A/B test",
+      "cat": "Analytics",
+      "def": "Randomised comparison of variants. Requires unit randomisation, primary metric, MDE, power, guardrails and a stopping rule."
+    },
+    {
+      "term": "MDE",
+      "cat": "Analytics",
+      "def": "Minimum Detectable Effect — the smallest effect a test can reliably detect at given alpha, power and sample size."
+    },
+    {
+      "term": "Power",
+      "cat": "Analytics",
+      "def": "Probability of detecting a real effect of a given size. Usually 80%; lower means a high risk of a false negative."
+    },
+    {
+      "term": "p-value",
+      "cat": "Analytics",
+      "def": "Probability of seeing such or a more extreme result under the true null hypothesis. Not the probability that the hypothesis is true."
+    },
+    {
+      "term": "Confidence interval",
+      "cat": "Analytics",
+      "def": "Range in which the true effect lies with a given probability. For decisions it matters more than a point estimate."
+    },
+    {
+      "term": "SRM",
+      "cat": "Analytics",
+      "def": "Sample Ratio Mismatch: the actual split across variants does not match the expected one. A signal of a randomisation/logging bug."
+    },
+    {
+      "term": "CUPED",
+      "cat": "Analytics",
+      "def": "Variance reduction using a pre-period covariate. Reduces the required sample if the covariate is correct and unaffected by the experiment."
+    },
+    {
+      "term": "Cohort",
+      "cat": "Analytics",
+      "def": "A group with a shared start event (first purchase, registration). Lets you separate age from calendar period."
+    },
+    {
+      "term": "Attribution",
+      "cat": "Analytics",
+      "def": "Distributing credit across touches. Not the same as incrementality; last click is an operational counter, not causal proof."
+    },
+    {
+      "term": "RFM",
+      "cat": "Segmentation",
+      "def": "Recency, Frequency, Monetary — a heuristic segmentation by past behaviour. Not a causal model; combine with lifecycle and margin."
+    },
+    {
+      "term": "Lifecycle stage",
+      "cat": "Segmentation",
+      "def": "A behavioural state of the customer (new, activated, habit, at-risk, churned). Defined by rules, not an arbitrary timer."
+    },
+    {
+      "term": "Segment",
+      "cat": "Segmentation",
+      "def": "A versioned selection rule with an owner, refresh policy, QA and purpose. Not just a list of IDs."
+    },
+    {
+      "term": "Uplift",
+      "cat": "ML",
+      "def": "Heterogeneous causal effect of an intervention: how much contact changes the outcome probability for a given customer. The basis for targeting."
+    },
+    {
+      "term": "Propensity",
+      "cat": "ML",
+      "def": "Probability of the target action without causal interpretation. High propensity may mean the customer would act without contact."
+    },
+    {
+      "term": "Churn score",
+      "cat": "ML",
+      "def": "Estimated probability of leaving within horizon H. Requires a label definition, window, censoring and leakage checks."
+    },
+    {
+      "term": "NBA",
+      "cat": "ML",
+      "def": "Next Best Action — choosing the action: educate, nudge, retain, upgrade, win back or do not disturb."
+    },
+    {
+      "term": "NBO",
+      "cat": "ML",
+      "def": "Next Best Offer — choosing the offer/plan/creative within the chosen action. A separate decision layer."
+    },
+    {
+      "term": "Qini",
+      "cat": "ML",
+      "def": "Quality curve of an uplift model: shows cumulative incremental effect under ranking. An alternative to AUC for uplift."
+    },
+    {
+      "term": "Calibration",
+      "cat": "ML",
+      "def": "Agreement between predicted probabilities and observed frequencies. Matters when scores drive economic decisions, not just ranking."
+    },
+    {
+      "term": "Data drift",
+      "cat": "ML",
+      "def": "Change in feature distribution or relation to the target over time. Requires monitoring (PSI), retraining and source checks."
+    },
+    {
+      "term": "Leakage",
+      "cat": "ML",
+      "def": "Using features unavailable at decision time or information from the future. Gives unrealistically high metrics."
+    },
+    {
+      "term": "Model card",
+      "cat": "ML",
+      "def": "Model document: purpose, population, label, features, metrics, limitations, bias, owner, version, date."
+    },
+    {
+      "term": "Feature store",
+      "cat": "ML",
+      "def": "Layer for storing and serving features for training and scoring with freshness, version and leakage control."
+    },
+    {
+      "term": "Bandit",
+      "cat": "ML",
+      "def": "Exploration/exploitation algorithm for choosing variants. Requires guardrails, non-stationarity control and risk limits."
+    },
+    {
+      "term": "Sleeping dogs",
+      "cat": "ML",
+      "def": "Customers with negative uplift: contact lowers the probability of the desired action. Better left undisturbed."
+    },
+    {
+      "term": "Identity resolution",
+      "cat": "Data",
+      "def": "Linking identifiers (cookie, email, phone, user_id) into one profile. Requires merge/unmerge rules and audit."
+    },
+    {
+      "term": "CDP",
+      "cat": "Data",
+      "def": "Customer Data Platform: collecting, unifying and activating profiles. Does not replace a warehouse and does not fix data quality by itself."
+    },
+    {
+      "term": "ESP",
+      "cat": "Data",
+      "def": "Email Service Provider: sending, deliverability, templates, analytics. Often part of a broader CRM stack."
+    },
+    {
+      "term": "Event taxonomy",
+      "cat": "Data",
+      "def": "Agreed schema of event names, fields, versions and owners. Without it segments and attribution degrade."
+    },
+    {
+      "term": "Consent",
+      "cat": "Legal",
+      "def": "Consent to processing/communication, specific to channel and purpose. Must be enforced technically before sending."
+    },
+    {
+      "term": "Suppression",
+      "cat": "Legal",
+      "def": "Exclusion list (unsubscribes, complaints, erasure, legal). Must be global and auditable."
+    },
+    {
+      "term": "Deliverability",
+      "cat": "Channels",
+      "def": "Ability to reach the inbox: authentication, reputation, hygiene, complaints, content. Not just an 'ESP setting'."
+    },
+    {
+      "term": "SPF / DKIM / DMARC",
+      "cat": "Channels",
+      "def": "Email authentication mechanisms. DMARC ties SPF/DKIM to the domain and sets policy; mandatory for bulk senders."
+    },
+    {
+      "term": "Frequency cap",
+      "cat": "Channels",
+      "def": "Limit on touches per customer per period. Must be shared across channels, not local."
+    },
+    {
+      "term": "Pressure budget",
+      "cat": "Channels",
+      "def": "Shared attention budget of the customer with weights by channel and message type. Helps avoid imbalance and fatigue."
+    },
+    {
+      "term": "Deep link",
+      "cat": "Channels",
+      "def": "A link opening a specific app screen. Critical for push/WhatsApp/in-app; needs a web fallback."
+    },
+    {
+      "term": "Template message",
+      "cat": "Channels",
+      "def": "Pre-approved WhatsApp message for initiating contact. Outside the 24-hour window only a template is allowed."
+    },
+    {
+      "term": "Dark mode",
+      "cat": "Design",
+      "def": "Dark theme of the client/OS. Inverts colours; requires checking logo, backgrounds, contrast and transparent images."
+    },
+    {
+      "term": "Accessibility",
+      "cat": "Design",
+      "def": "Accessibility for people with different abilities: contrast, alt, semantics, keyboard, reduced motion."
+    },
+    {
+      "term": "Preheader",
+      "cat": "Design",
+      "def": "Short text after the subject in the inbox. Continues the promise, does not duplicate the subject."
+    },
+    {
+      "term": "Design system",
+      "cat": "Design",
+      "def": "Tokens, components, templates and governance for scalable communication production."
+    },
+    {
+      "term": "Value equation",
+      "cat": "Offers",
+      "def": "Perceived value = (desired outcome × belief in success) / (time × effort × risk). A discount is only one lever."
+    },
+    {
+      "term": "Discount break-even",
+      "cat": "Offers",
+      "def": "Minimum conversion growth that offsets the margin loss: margin / (margin − discount) − 1."
+    },
+    {
+      "term": "Cannibalization",
+      "cat": "Offers",
+      "def": "When a campaign takes a purchase that would have happened without it. Measured by holdout/incrementality."
+    },
+    {
+      "term": "Loss aversion",
+      "cat": "Behaviour",
+      "def": "Loss feels subjectively stronger than an equivalent gain. In CRM works only with a real, not invented, loss."
+    },
+    {
+      "term": "Default effect",
+      "cat": "Behaviour",
+      "def": "People tend to keep the preset option. An ethical default benefits the customer and is easily reversible."
+    },
+    {
+      "term": "Choice architecture",
+      "cat": "Behaviour",
+      "def": "Organising the choice: order, defaults, framing, number of options. Helps make a decision, not pushes toward a bad one."
+    },
+    {
+      "term": "Friction",
+      "cat": "Behaviour",
+      "def": "Any effort on the path to action: steps, fields, waiting, uncertainty. Remove it on the path to value, but do not turn cancellation into a quest."
+    },
+    {
+      "term": "Dark pattern",
+      "cat": "Behaviour",
+      "def": "An interface that pushes the customer toward a decision against their interest: hidden terms, false urgency, complicated cancellation."
+    },
+    {
+      "term": "CRO",
+      "cat": "CRO",
+      "def": "Conversion Rate Optimization — a system of diagnosis and experiments to grow conversion, not just button tests."
+    },
+    {
+      "term": "Message match",
+      "cat": "CRO",
+      "def": "Consistency between the promise in the ad/email and the first screen of the landing. A gap reduces trust and conversion."
+    },
+    {
+      "term": "Above the fold",
+      "cat": "CRO",
+      "def": "The first screen area without scrolling: what it is, for whom, what result and what to click."
+    },
+    {
+      "term": "ICE",
+      "cat": "CRO",
+      "def": "Impact × Confidence / Effort — a quick way to prioritise hypotheses. Confidence needs calibration, otherwise the ranking misleads."
+    },
+    {
+      "term": "Packaging",
+      "cat": "Monetisation",
+      "def": "Splitting the product into plans, limits and features. Affects customer choice and ARPU more than the price itself."
+    },
+    {
+      "term": "Trial",
+      "cat": "Monetisation",
+      "def": "Time-limited access. The main question is whether the customer reaches the aha moment, not the length of the term."
+    },
+    {
+      "term": "Reverse trial",
+      "cat": "Monetisation",
+      "def": "Premium value first, then rollback to the base plan. Risk — rollback feels like a loss."
+    },
+    {
+      "term": "Annual plan",
+      "cat": "Monetisation",
+      "def": "Paying for a year upfront, usually with a discount. Trade-off: cash upfront, retention and lost contribution margin."
+    },
+    {
+      "term": "NRR bridge",
+      "cat": "Monetisation",
+      "def": "Decomposing NRR: starting MRR + expansion − contraction − churn = ending MRR. Shows where base revenue grows or falls."
+    },
+    {
+      "term": "Grandfathering",
+      "cat": "Monetisation",
+      "def": "Keeping the old price/terms for existing customers during a price increase. Reduces churn but complicates economics."
+    },
+    {
+      "term": "Operating model",
+      "cat": "Leadership",
+      "def": "How the work is organised: central, embedded or hub-and-spoke, with roles, rhythms and decision rights."
+    },
+    {
+      "term": "RACI",
+      "cat": "Leadership",
+      "def": "Responsible, Accountable, Consulted, Informed — accountability matrix for data, calendar, experiment, incident."
+    },
+    {
+      "term": "Capability map",
+      "cat": "Leadership",
+      "def": "Team skills map: strategy, data, tech, creative, experimentation, AI, leadership. Shows blind spots."
+    },
+    {
+      "term": "Governance",
+      "cat": "Leadership",
+      "def": "Rules for consent, frequency, brand, experiments and AI. A way to scale decisions without catastrophes."
+    },
+    {
+      "term": "Capstone",
+      "cat": "Leadership",
+      "def": "A defensible 90-day lifecycle economics management plan: problem, segment, mechanics, economics, measurement, ethics, execution."
+    }
+  ],
+  "exam": {
+    "ex-01": {
+      "q": "A report says \"NCR 6.0%\". Which clarification is critical?",
+      "options": [
+        "Net churn or net retention, and which base",
+        "Report currency",
+        "Number of channels",
+        "Email length"
+      ],
+      "explanation": "One acronym can mean a 6% loss or 94% retention. Without a definition the number cannot be interpreted."
+    },
+    "ex-02": {
+      "q": "ARPU grew, revenue fell. What is more likely?",
+      "options": [
+        "Base contraction masked by a rising ratio",
+        "A data error",
+        "LTV growth",
+        "CAC decline"
+      ],
+      "explanation": "ARPU is a ratio; when the denominator shrinks it can rise. Look at absolute revenue and churn."
+    },
+    "ex-03": {
+      "q": "How does NRR differ from logo retention?",
+      "options": [
+        "NRR accounts for revenue expansion/contraction, logo — the number of customers",
+        "They are the same",
+        "NRR is calculated only for email",
+        "Logo retention includes returns"
+      ],
+      "explanation": "Logo retention is about customers, NRR is about revenue inside the base. One without the other gives an incomplete picture."
+    },
+    "ex-04": {
+      "q": "Why are funnel conversions counted from eligible?",
+      "options": [
+        "So the denominator reflects those who could have been sent to and does not overstate the effect",
+        "Because it is simpler",
+        "To increase open rate",
+        "Because delivered is always 100%"
+      ],
+      "explanation": "Eligible is the correct base for comparing channels and campaigns. Otherwise you measure only those already engaged."
+    },
+    "ex-05": {
+      "q": "What is fairer for LTV?",
+      "options": [
+        "Discounted contribution margin over the cohort",
+        "First-month revenue × 12",
+        "ARPU / CAC",
+        "Total revenue / all signups"
+      ],
+      "explanation": "LTV must account for margin, real retention and discounting."
+    },
+    "ex-06": {
+      "q": "How does a lifecycle stage differ from a timer?",
+      "options": [
+        "It is defined by behaviour and economics, not by the number of days",
+        "A timer is more accurate",
+        "A stage is not needed",
+        "A stage always equals day 7"
+      ],
+      "explanation": "The same time since signup means different states for different customers. A stage is a state."
+    },
+    "ex-07": {
+      "q": "What must be in the goal of a CRM program?",
+      "options": [
+        "Segment, behaviour, effect, horizon, guardrail",
+        "Channel and creative",
+        "Number of emails",
+        "A list of ideas"
+      ],
+      "explanation": "The goal must be testable and tied to economics, not activity."
+    },
+    "ex-08": {
+      "q": "Why does identity merge require unmerge?",
+      "options": [
+        "A wrong merge mixes PII and communications; a rollback is needed",
+        "For beauty",
+        "To speed up sending",
+        "Because the ESP requires it"
+      ],
+      "explanation": "A false positive merge is a privacy and wrong-touch risk. Audit and the ability to split are needed."
+    },
+    "ex-09": {
+      "q": "Which of the following is NOT email authentication?",
+      "options": [
+        "An A/B test of the subject line",
+        "SPF",
+        "DKIM",
+        "DMARC"
+      ],
+      "explanation": "SPF/DKIM/DMARC are technical authentication mechanisms. The subject line is not one of them."
+    },
+    "ex-10": {
+      "q": "How should consent be enforced?",
+      "options": [
+        "Technically before sending, by channel and purpose",
+        "Only in a legal document",
+        "After sending",
+        "Only for email"
+      ],
+      "explanation": "Consent is an enforcement rule, not a declaration. It must block sending."
+    },
+    "ex-11": {
+      "q": "Which randomisation unit is usually correct for a CRM campaign?",
+      "options": [
+        "Customer",
+        "Email",
+        "Open",
+        "Click"
+      ],
+      "explanation": "Customer-level randomisation prevents one person being in both variants. Clicks/opens are post-treatment outcomes."
+    },
+    "ex-12": {
+      "q": "How does a global holdout differ from a local one?",
+      "options": [
+        "Global excludes from all CRM touches, local from a specific program",
+        "Global is cheaper",
+        "Local needs no randomisation",
+        "Global is used only for push"
+      ],
+      "explanation": "Different questions: the combined effect of CRM vs the program's contribution."
+    },
+    "ex-13": {
+      "q": "How do you read a cohort table to separate age from period?",
+      "options": [
+        "Horizontally — age, vertically — period, diagonally — calendar",
+        "Only by the last row",
+        "Only by the average",
+        "By the sum of all cells"
+      ],
+      "explanation": "Three directions give different effects: the retention curve, period and seasonality."
+    },
+    "ex-14": {
+      "q": "SRM in an experiment is:",
+      "options": [
+        "A mismatch of variant split vs expected",
+        "A retention metric",
+        "A type of attribution",
+        "A way to speed up sending"
+      ],
+      "explanation": "Sample Ratio Mismatch is a signal of a bug. The result of such a test cannot be read as valid."
+    },
+    "ex-15": {
+      "q": "The main limitation of RFM:",
+      "options": [
+        "It is a heuristic on the past, not a causal model",
+        "Too hard to compute",
+        "Requires ML",
+        "Works only for B2B"
+      ],
+      "explanation": "RFM describes past behaviour and does not answer what will change with an intervention."
+    },
+    "ex-16": {
+      "q": "Why is propensity insufficient for targeting?",
+      "options": [
+        "It does not show whether contact changes the outcome",
+        "It is always overstated",
+        "It cannot be computed in SQL",
+        "It applies only to churn"
+      ],
+      "explanation": "High propensity may mean a 'sure thing'. Targeting needs uplift."
+    },
+    "ex-17": {
+      "q": "NBA and NBO are:",
+      "options": [
+        "An action and an offer within the action",
+        "Two channels",
+        "Two types of email",
+        "The same thing"
+      ],
+      "explanation": "First the action is chosen, then the offer. These are different decision layers."
+    },
+    "ex-18": {
+      "q": "What most often causes an unrealistically high AUC of a churn model?",
+      "options": [
+        "Leakage — features from the future",
+        "Too few features",
+        "Time-based validation",
+        "Calibration"
+      ],
+      "explanation": "Leakage gives the model information unavailable at decision time."
+    },
+    "ex-19": {
+      "q": "At a 50% margin and a 20% discount, the minimum conversion growth to preserve contribution:",
+      "options": [
+        "67%",
+        "20%",
+        "10%",
+        "0%"
+      ],
+      "explanation": "0.50 / (0.50 − 0.20) − 1 = 0.50/0.30 − 1 = 66.7%."
+    },
+    "ex-20": {
+      "q": "What becomes a key advantage of a CRM lead in the AI era?",
+      "options": [
+        "Judgement, causal measurement, economics and governance",
+        "Speed of text generation",
+        "Number of templates",
+        "Number of channels"
+      ],
+      "explanation": "AI makes production cheaper but raises the value of judgement, data and accountability for results."
+    },
+    "ex-21": {
+      "q": "By B=MAP a customer is motivated and able to act, but nothing happens. What is missing?",
+      "options": [
+        "A timely prompt",
+        "Another discount",
+        "A longer email",
+        "A new channel"
+      ],
+      "explanation": "Behaviour requires Motivation, Ability and Prompt. If the first two are there, check the trigger and the moment."
+    },
+    "ex-22": {
+      "q": "Which technique is a dark pattern?",
+      "options": [
+        "Hidden auto-renewal with no reminder",
+        "A transparent annual plan with the option to cancel",
+        "A real deadline with an explanation",
+        "A verifiable review next to the CTA"
+      ],
+      "explanation": "Hidden renewal and complicated cancellation are classic dark patterns that destroy trust."
+    },
+    "ex-23": {
+      "q": "Why does \"one idea per asset\" raise conversion?",
+      "options": [
+        "It reduces message competition and makes the next step obvious",
+        "It reduces file size",
+        "It removes the need to test",
+        "It guarantees open rate growth"
+      ],
+      "explanation": "One task and one primary CTA reduce cognitive load and the chance of refusal."
+    },
+    "ex-24": {
+      "q": "What does high Impact with low Confidence in ICE mean?",
+      "options": [
+        "It is a big bet, not a quick win; the hypothesis needs testing",
+        "It is guaranteed growth",
+        "It is the cheapest test",
+        "It is a calculation error"
+      ],
+      "explanation": "Impact without confidence is risk. Such ideas need a pilot, not scaling."
+    },
+    "ex-25": {
+      "q": "What must be considered when launching an annual plan with a discount?",
+      "options": [
+        "Cash upfront, retention and lost contribution margin",
+        "Only the discount size",
+        "Only the number of downloads",
+        "Only NPS"
+      ],
+      "explanation": "Annual is a trade-off. The discount may cost more than the retention gain."
+    },
+    "ex-26": {
+      "q": "What is expansion in NRR?",
+      "options": [
+        "Revenue growth from upgrades, seats, usage and add-ons inside the base",
+        "New customers only",
+        "Only a price increase",
+        "Return of churned customers"
+      ],
+      "explanation": "Expansion is growth of existing customers. It does not replace acquisition and retention."
+    },
+    "ex-27": {
+      "q": "When is hub-and-spoke usually better than a centralised model?",
+      "options": [
+        "When there are several markets/products and a balance of standards and speed is needed",
+        "When the team is one person",
+        "When there is no data",
+        "When governance is not needed"
+      ],
+      "explanation": "The hub sets data, policy and measurement; spokes keep context and speed."
+    },
+    "ex-28": {
+      "q": "What must be in a capstone first of all?",
+      "options": [
+        "Problem, segment, mechanics, economics, measurement, ethics and a 90-day plan",
+        "Beautiful creative",
+        "A list of all channels",
+        "Only a revenue forecast"
+      ],
+      "explanation": "A capstone is a defensible management plan, not a presentation of one campaign."
+    },
+    "ex-29": {
+      "q": "Base 20,000 customers; 1,500 churned in a month, 300 returned. What is the net churn rate?",
+      "options": [
+        "7.5%",
+        "6.0%",
+        "1.5%",
+        "9.0%"
+      ],
+      "explanation": "NCR = (churn − returned) / base at the start of the period = (1,500 − 300) / 20,000 = 6.0%. Without netting returns it would be 7.5%."
+    },
+    "ex-30": {
+      "q": "CAC ₽36,000, monthly contribution margin per customer ₽1,200. What is the payback?",
+      "options": [
+        "18 months",
+        "24 months",
+        "30 months",
+        "36 months"
+      ],
+      "explanation": "Payback = CAC / monthly contribution = 36,000 / 1,200 = 30 months. If the customer lives shorter, acquisition is loss-making."
+    },
+    "ex-31": {
+      "q": "What does the CRM charter fix before the first campaign?",
+      "options": [
+        "Mandate, P&L accountability, decision rights, scope and success metrics",
+        "The mailing calendar for the quarter",
+        "A list of banned words in emails",
+        "An onboarding email template"
+      ],
+      "explanation": "The charter is an explicit contract with the business. Without it prioritisation turns into politics and success into an attribution argument."
+    },
+    "ex-32": {
+      "q": "What does the DMARC policy p=none mean?",
+      "options": [
+        "A policy without enforcement: emails are not rejected, reports are collected",
+        "A complete ban of emails from the domain",
+        "Mandatory email encryption",
+        "Automatic DKIM signing"
+      ],
+      "explanation": "p=none is monitoring mode: emails with authentication errors are delivered, but reports reveal the problem before moving to quarantine/reject."
+    },
+    "ex-33": {
+      "q": "Why must suppression be checked at runtime before sending?",
+      "options": [
+        "Otherwise a report and a one-off export do not protect from sending to suppressed addresses",
+        "To speed up the SQL query",
+        "To avoid storing consent",
+        "To reduce the base size"
+      ],
+      "explanation": "Suppression, consent and frequency are enforcement rules at send time. A segment export goes stale in a day, and suppression changes continuously."
+    },
+    "ex-34": {
+      "q": "Baseline conversion 3%, relative MDE 10%. What expected treatment conversion is used in the calculation?",
+      "options": [
+        "3.3%",
+        "3.03%",
+        "9%",
+        "4.0%"
+      ],
+      "explanation": "Relative MDE: p2 = p1 × (1 + 10%) = 3% × 1.1 = 3.3%. The absolute lift is 0.3 p.p."
+    },
+    "ex-35": {
+      "q": "A segment has not been refreshed for three months. What risk will the campaign face?",
+      "options": [
+        "Stale statuses: churned, unsubscribed and behaviour-changed customers will get the mailing",
+        "The segment became too small for an experiment",
+        "CRM access was lost",
+        "Attribution will break"
+      ],
+      "explanation": "Without an owner, a version and a refresh policy a segment degrades in weeks: consent and behaviour change faster than a report is built."
+    },
+    "ex-36": {
+      "q": "What does quality rating mean in WhatsApp?",
+      "options": [
+        "The platform's assessment of conversation quality; a low rating leads to limits and higher cost",
+        "A rating of mobile internet speed",
+        "The number of template opens",
+        "A brand rating in a catalogue"
+      ],
+      "explanation": "Quality rating reflects recipient reactions to templates. With a low rating the platform restricts: blocks, limits and higher price."
+    },
+    "ex-37": {
+      "q": "A message must be sent outside the 24-hour window and only as an approved template. Which channel is this?",
+      "options": [
+        "WhatsApp",
+        "Email",
+        "Push",
+        "In-app"
+      ],
+      "explanation": "In WhatsApp, outside the window after the customer's reply, only pre-approved templates are allowed; email, push and in-app have no such template gate."
+    },
+    "ex-38": {
+      "q": "By B=MAP motivation is there and the prompt is present, but the action does not happen. What to check first?",
+      "options": [
+        "Ability: how simple the step was",
+        "The discount size",
+        "The communication channel",
+        "The button colour"
+      ],
+      "explanation": "Behaviour happens when M, A and P coincide. If motivation and trigger are there, the barrier is almost always the difficulty of the action."
+    },
+    "ex-39": {
+      "q": "After rolling out a CRO test winner the effect disappeared in six weeks. What does this most likely mean?",
+      "options": [
+        "Novelty effect: short-term novelty, not a durable mechanism",
+        "SRM in the test",
+        "An attribution error",
+        "CAC growth"
+      ],
+      "explanation": "Novelty gives a temporary lift. Durability is checked over several weeks and on repeated cohorts."
+    },
+    "ex-40": {
+      "q": "An email weighs 160 KB and the only CTA is at the bottom of a long creative. The main risk?",
+      "options": [
+        "Gmail will clip the email and the CTA will be hidden",
+        "The email will fail DMARC",
+        "The email will not open in Outlook",
+        "Unsubscribe rate will grow"
+      ],
+      "explanation": "Gmail collapses emails longer than ~102 KB. Everything below the threshold, including the button, is hidden until 'View entire message'."
+    },
+    "ex-41": {
+      "q": "Margin 50%, discount 20%. What minimum relative conversion growth preserves contribution?",
+      "options": [
+        "66.7%",
+        "20%",
+        "40%",
+        "33.3%"
+      ],
+      "explanation": "Margin / (Margin − Discount) − 1 = 0.50 / 0.30 − 1 = 66.7%. A smaller conversion growth reduces contribution."
+    },
+    "ex-42": {
+      "q": "NRR 108% means:",
+      "options": [
+        "Revenue of the existing base grew by 8%, including expansion, contraction and churn",
+        "The number of customers grew by 8%",
+        "Revenue grew by 8% due to new customers",
+        "Average order value grew by 8%"
+      ],
+      "explanation": "Net Revenue Retention is computed on the existing base: expansion minus contraction and churn relative to the base at the start of the period. New customers are not included."
+    },
+    "ex-43": {
+      "q": "AUC of a churn model is 0.95. What to check first?",
+      "options": [
+        "Leakage and time-based validation",
+        "Add features",
+        "Reduce the sample",
+        "Disable calibration"
+      ],
+      "explanation": "A too-high AUC on churn almost always means future features or a random split; the model must be checked before use."
+    },
+    "ex-44": {
+      "q": "What do decision rights mean in an operating model?",
+      "options": [
+        "Who decides without approval: discount, channel, frequency, segment",
+        "Who owns the ad budget",
+        "Who is responsible for GDPR",
+        "Who runs the weekly meeting"
+      ],
+      "explanation": "Decision rights distribute decisions between the hub and local teams. Without them any question escalates and speed drops."
     }
   }
 };
