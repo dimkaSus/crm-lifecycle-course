@@ -1358,7 +1358,106 @@ window.COURSE_CONTENT_EN = {
     "leadership": {
       "short": "Leadership & Capstone",
       "title": "CRM Leadership & Capstone",
-      "lead": "A CRM leader is responsible not for mailings but for the system: base P&L, operating model, team, data, experiments and trust. The capstone assembles everything into a defensible plan."
+      "lead": "A CRM leader is responsible not for mailings but for the system: base P&L, operating model, team, data, experiments and trust. The capstone assembles everything into a defensible plan.",
+      "takeaways": [
+        "The leader's mandate is the economics of the base and the decision system, not the number of campaigns.",
+        "The operating model determines speed more than tools: central, embedded or hub-and-spoke.",
+        "The program portfolio is prioritised by incremental value, capacity and risk, not by the loudness of requests.",
+        "A leader manages not only metrics but governance: consent, frequency, brand, experiments, AI.",
+        "The capstone is defended against a rubric: problem, segment, mechanics, economics, measurement, ethics."
+      ],
+      "content": "<p class=\"lead\">At the senior level a CRM lead stops being \"the person who launches campaigns\" and becomes the owner of a system: how data turns into decisions, how the team executes, how the business sees the contribution and how mistakes do not scale.</p>\n\n<h2 id=\"mandate\">Leader vs manager</h2>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Manager</th><th>Leader</th></tr></thead>\n<tbody>\n<tr><td>Runs campaigns</td><td>Accountable for the portfolio and the economics of the base</td></tr>\n<tr><td>Optimises a channel</td><td>Manages channel conflict and frequency</td></tr>\n<tr><td>Builds a report</td><td>Builds a measurement system and trust in numbers</td></tr>\n<tr><td>Reacts to requests</td><td>Shapes the roadmap and priorities</td></tr>\n<tr><td>Hires doers</td><td>Builds a skills matrix and career tracks</td></tr>\n</tbody></table></div>\n<p>The mandate must be explicit: what are you accountable for — retention, revenue, contribution margin, NRR? Without it any prioritisation turns into politics.</p>\n<div class=\"goal-map\">\n  <div class=\"gm-top\"><div class=\"k\">Owned outcome</div><b>Contribution margin of the base</b><span>not \"number of campaigns\" and not open rate</span></div>\n  <div class=\"gm-branches\">\n    <div class=\"gm-branch\"><div class=\"gm-node\"><b>Revenue</b><small>base × ARPU</small></div><div class=\"gm-leaves\"><span>New</span><span>Retained</span><span>Expansion</span><span>Returned</span></div></div>\n    <div class=\"gm-branch\"><div class=\"gm-node\"><b>Cost-to-serve</b><small>support / channels / tools</small></div><div class=\"gm-leaves\"><span>Contacts</span><span>Vendors</span><span>Incentives</span></div></div>\n    <div class=\"gm-branch\"><div class=\"gm-node\"><b>Risk &amp; trust</b><small>refund / complaint / churn</small></div><div class=\"gm-leaves\"><span>Consent</span><span>Frequency</span><span>Brand</span></div></div>\n  </div>\n</div>\n\n<h2 id=\"operating\">Operating model</h2>\n<div class=\"grid-3\">\n<div class=\"panel\"><div class=\"k\">Central</div><h4>Central team</h4><p>Standards, reuse, frequency control. Minus — queueing and distance from the product.</p></div>\n<div class=\"panel\"><div class=\"k\">Embedded</div><h4>In product teams</h4><p>Context and speed. Minus — duplication, conflicting communications, uneven level.</p></div>\n<div class=\"panel\"><div class=\"k\">Hub-and-spoke</div><h4>Hub + spokes</h4><p>Balance: the hub sets data, tools, policy, measurement; spokes launch.</p></div>\n</div>\n<p>Regardless of the model, fix the RACI: data, calendar, experiment, incident, budget, vendor. Without it, when something breaks everyone looks for a culprit.</p>\n\n<h2 id=\"portfolio\">Strategy and portfolio</h2>\n<p>Three horizons:</p>\n<ul>\n<li><b>H1</b> — improving current programs: fast effect, low risk.</li>\n<li><b>H2</b> — new scenarios, channels, segments: medium term, power needed.</li>\n<li><b>H3</b> — infrastructure, data, AI, operating model: long effect, high leverage.</li>\n</ul>\n<div class=\"formula\"><span class=\"fl\">Portfolio priority</span>Priority = Incremental value &times; Confidence / (Cost + Risk)<br><span class=\"cm\">with constraints on capacity, data and policy</span></div>\n<p>Do not launch more than the team can measure well. 10 campaigns without a holdout are worse than 3 programs with a causal effect.</p>\n<div class=\"op-model\">\n  <div class=\"op-card\"><div class=\"k\">H1 · Run</div><h4>~70% capacity</h4><div class=\"bridge-track\" style=\"height:8px;margin:7px 0\"><i style=\"width:70%\"></i></div><p>Current programs, frequency, QA, quick improvements. Low risk, short cycle.</p></div>\n  <div class=\"op-card\"><div class=\"k\">H2 · Build</div><h4>~20% capacity</h4><div class=\"bridge-track\" style=\"height:8px;margin:7px 0\"><i style=\"width:20%;background:var(--em-2)\"></i></div><p>New scenarios, channels, segments. Need power and protection from BAU.</p></div>\n  <div class=\"op-card\"><div class=\"k\">H3 · Transform</div><h4>~10% capacity</h4><div class=\"bridge-track\" style=\"height:8px;margin:7px 0\"><i style=\"width:10%;background:var(--amber)\"></i></div><p>Identity, data contracts, uplift, AI, operating model. Long payback, high leverage.</p></div>\n</div>\n\n<h2 id=\"team\">Team and rhythms</h2>\n<p>Skills matrix: strategy, data, tech, creative, experimentation, AI, leadership. Not everyone must be an expert in everything, but the team must not have blind spots.</p>\n<ul>\n<li><b>Weekly</b> — operational review, anomalies, incidents.</li>\n<li><b>Monthly</b> — portfolio, experiments, guardrails.</li>\n<li><b>Quarterly</b> — strategy, roadmap, budget, skills.</li>\n<li><b>Postmortem</b> — without blame, with a systemic fix recorded.</li>\n</ul>\n<p>Career track: analyst → senior analyst → lead; CRM manager → lifecycle strategist → lead; architect; experimentation lead. People grow through ownership, not through the number of tasks.</p>\n<h3>Hiring plan</h3>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Role</th><th>When to hire</th><th>Signal</th><th>Risk</th></tr></thead>\n<tbody>\n<tr><td>CRM analyst</td><td>When reports are manual</td><td>Metrics disagree, no trust</td><td>Analyst without influence on decisions</td></tr>\n<tr><td>Lifecycle strategist</td><td>When there are campaigns but no system</td><td>Lots of tactics, no scenarios</td><td>Duplication with product marketing</td></tr>\n<tr><td>Experimentation lead</td><td>When tests became regular</td><td>SRM, false wins</td><td>Test bureaucracy</td></tr>\n<tr><td>MarTech architect</td><td>When the stack is fragmented</td><td>Identity, latency, cost</td><td>Architect without a mandate</td></tr>\n<tr><td>AI Ops</td><td>When there are agents/LLMs</td><td>Incidents, no evals</td><td>Automation without guardrails</td></tr>\n</tbody></table></div>\n\n<h2 id=\"stakeholders\">Stakeholders and the business case</h2>\n<p>You need allies in product, finance, data, support and legal. Speak their language:</p>\n<ul>\n<li><b>Finance</b> — contribution, payback, forecast, sensitivity.</li>\n<li><b>Product</b> — activation, retention, usage, churn reasons.</li>\n<li><b>Data</b> — quality, identity, latency, contracts.</li>\n<li><b>Support</b> — contact drivers, refund, trust.</li>\n<li><b>Legal</b> — consent, dark patterns, retention, AI.</li>\n</ul>\n<p>A business case is not \"we need a tool\" but \"what outcome, what alternative, what does it cost, how we measure it, what happens if we do nothing\".</p>\n<div class=\"matrix2\">\n  <div class=\"m2q q1\"><div class=\"k\">High influence · high interest</div><b>Partners</b><p>Product, finance, data. Involve early in decisions, agree metrics and decision rights.</p></div>\n  <div class=\"m2q q2\"><div class=\"k\">High influence · low interest</div><b>Keep satisfied</b><p>Legal, security, exec. Short updates, no surprises, early risks.</p></div>\n  <div class=\"m2q q3\"><div class=\"k\">Low influence · high interest</div><b>Inform</b><p>Support, sales, local teams. They need an FAQ, a calendar and clear rules.</p></div>\n  <div class=\"m2q q4\"><div class=\"k\">Low influence · low interest</div><b>Monitor</b><p>Neighbouring teams and vendors. Do not spend political capital unnecessarily.</p></div>\n</div>\n\n<h2 id=\"budget\">Budget and vendors</h2>\n<p>Build vs buy is decided by TCO: licences, integration, people, support, lock-in, speed of change. A cheap tool with an expensive integration may cost more. The contract must include data processing, SLA, export, termination, roadmap.</p>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>TCO item</th><th>Buy / SaaS</th><th>Build / composable</th></tr></thead>\n<tbody>\n<tr><td>Licence</td><td>Subscription, overage, seats</td><td>Infrastructure, storage, compute</td></tr>\n<tr><td>Integration</td><td>Connectors, limited customisation</td><td>Engineering, API, support</td></tr>\n<tr><td>People</td><td>Administration, training</td><td>Data/ML/platform team</td></tr>\n<tr><td>Risk</td><td>Vendor lock-in, SLA, privacy</td><td>Own tech debt, bus factor</td></tr>\n<tr><td>Exit</td><td>Export, termination, migration</td><td>Data control, but cost of transition</td></tr>\n</tbody></table></div>\n\n<h2 id=\"governance\">Governance</h2>\n<ul>\n<li><b>Consent</b> — by channel and purpose, with proof and suppression.</li>\n<li><b>Frequency</b> — shared pressure budget, priority for critical messages.</li>\n<li><b>Brand</b> — tone, claims, legal, accessibility.</li>\n<li><b>Experiments</b> — policy, holdout, SRM, publication of results.</li>\n<li><b>AI</b> — evals, human-in-the-loop, audit log, prohibited scenarios.</li>\n</ul>\n<p>Governance is not bureaucracy but a way to scale decisions without catastrophes.</p>\n\n<h2 id=\"capstone\">Capstone: what is defended</h2>\n<p>A capstone is not a \"campaign presentation\" but a 90-day lifecycle economics management plan. Structure:</p>\n<ol>\n<li><b>Context and problem</b>: business model, base, metrics, constraints.</li>\n<li><b>Diagnosis</b>: where value is lost, what barriers, what the data says.</li>\n<li><b>Strategy</b>: segments, stages, offers, channels, sequence.</li>\n<li><b>Economics</b>: incremental value, cost, margin, payback, sensitivity.</li>\n<li><b>Measurement</b>: primary, guardrails, holdout, MDE, stop rules.</li>\n<li><b>Ethics and governance</b>: consent, frequency, dark patterns, AI.</li>\n<li><b>Execution plan</b>: 30/60/90, roles, risks, scaling decision.</li>\n</ol>\n<div class=\"callout practice\"><div class=\"cl\">Rubric</div><p>Score by 7 criteria: problem, segment, mechanics, economics, measurement, ethics, execution. A strong capstone withstands the question \"what will you do if the effect is not confirmed?\"</p><p style=\"margin-top:8px\">Draft your program in the <a href=\"#/practice\" data-link>Practice</a> and check it against this rubric.</p></div>\n<div class=\"table-wrap\"><table>\n<thead><tr><th>Criterion</th><th>Weight</th><th>Strong evidence</th><th>Red flag</th></tr></thead>\n<tbody>\n<tr><td>Problem and context</td><td>10%</td><td>Size of loss, metrics, constraints</td><td>\"Need more campaigns\"</td></tr>\n<tr><td>Segment and barrier</td><td>15%</td><td>Addressable base, cause, data</td><td>Segment = the whole base</td></tr>\n<tr><td>Mechanics and offer</td><td>15%</td><td>Stage-offer fit, alternatives</td><td>Discount as the only lever</td></tr>\n<tr><td>Economics</td><td>20%</td><td>Incremental value, margin, payback</td><td>Only revenue without cost</td></tr>\n<tr><td>Measurement</td><td>20%</td><td>Primary, guardrails, holdout, MDE</td><td>\"We'll compare with last month\"</td></tr>\n<tr><td>Ethics and governance</td><td>10%</td><td>Consent, frequency, dark patterns, AI</td><td>Pressure at any cost</td></tr>\n<tr><td>Execution</td><td>10%</td><td>30/60/90, roles, risks, stop rules</td><td>Plan without an owner</td></tr>\n</tbody></table></div>\n\n<div data-lab=\"leadership\"></div>\n\n<h2 id=\"case\">Teardown: a CRM lead without P&amp;L</h2>\n<p>The lead was told to \"own retention\" but got no budget, no data access and no right to change the product. The team launched campaigns but could not influence the reason for churn. The cure is to renegotiate the mandate: which metrics, which resources, which decision rights, what is out of scope. Without it, leadership turns into accountability without authority.</p>\n\n<h2 id=\"plan90\">90-day plan</h2>\n<div class=\"timeline\" style=\"grid-template-columns:repeat(3,1fr)\">\n  <div class=\"tl-step\"><div class=\"k\">0–30</div><b>Audit</b><p>Metrics, data, channels, top-5 losses, stakeholder map, quick win with holdout.</p></div>\n  <div class=\"tl-step\"><div class=\"k\">31–60</div><b>System</b><p>Portfolio, experiment policy, dashboard, RACI, hiring/skills gap.</p></div>\n  <div class=\"tl-step\"><div class=\"k\">61–90</div><b>Scale</b><p>Scale what is proven, governance, budget, capstone/playbook.</p></div>\n</div>\n<ol>\n<li><b>0–30</b>: audit of metrics, data, channels, top-5 losses; stakeholder map; one quick win with holdout.</li>\n<li><b>31–60</b>: portfolio of 3 initiatives; experiment policy; dashboard; RACI; hiring/skills gap.</li>\n<li><b>61–90</b>: scaling what is proven; governance; budget; capstone/playbook; next quarter plan.</li>\n</ol>\n\n<h2 id=\"checklist\">Module checklist</h2>\n<ul>\n<li>Mandate and P&amp;L accountability are fixed.</li>\n<li>Operating model and RACI are chosen consciously.</li>\n<li>The portfolio is balanced across H1/H2/H3 and capacity.</li>\n<li>There is a skills matrix and a hiring/development plan.</li>\n<li>Governance covers consent, frequency, brand, experiments, AI.</li>\n<li>The capstone contains economics, measurement, ethics and a 90-day plan.</li>\n</ul>\n",
+      "caseHtml": "<h2 id=\"minicase\">Case: three people for seven markets</h2>\n<p>A central CRM team of three served 7 markets. Median time from request to campaign launch was 34 days; local marketers waited weeks for prioritisation. The company moved to hub-and-spoke: the hub kept data, policy and measurement, local teams assembled campaigns themselves. Two quarters later: launch — 11 days, holdout coverage — from 40% to 85%, complaints did not grow, contribution rose by 6% in 4 of 7 markets.</p>\n<div class=\"case-q\"><b>Question.</b> Which three metrics prove the new model works, and what would you keep in the hub?</div>\n<details class=\"case-answer\"><summary><span class=\"case-open-txt\">Show solution</span><span class=\"case-close-txt\">Hide solution</span></summary><div class=\"case-body\">\n<p>Three metrics cover three questions. Speed (leading): time-to-launch fell 3.1 times — 34 → 11 days. Decision quality (lagging): holdout coverage rose from 40% to 85%, meaning the effect can now be measured, not argued about. Guardrail: complaints and consent violations did not grow — scale was not bought at the expense of customer experience.</p>\n<p>Contribution +6% in 4 of 7 markets is a signal, not proof: three markets show no growth, and the first question is data maturity or base size, not \"bad spokes\".</p>\n<p>Things that benefit from standardisation stay in the hub: metric and data contracts, policy (consent, frequency), measurement and holdout, platform tools and audit. Spokes get prioritisation, creative, calendar, knowledge of the local customer and the right to err within guardrails.</p>\n<p><b>Conclusion.</b> Hub-and-spoke works when the hub has a mandate for data, policy and measurement, spokes have the right to decide fast, and the model has speed, incrementality and guardrail metrics that make it visible.</p>\n</div></details>\n<p class=\"case-src\">Synthetic example: the numbers are illustrative and are not benchmarks.</p>",
+      "quiz": [
+        {
+          "q": "What distinguishes a CRM leader from a campaign manager?",
+          "options": [
+            "Accountability for the portfolio, the economics of the base and the measurement system",
+            "The number of emails sent",
+            "Skill at setting up a mailing faster than anyone",
+            "Team size"
+          ],
+          "answer": 0,
+          "explanation": "A leader manages the system and economics, not only the execution of individual campaigns."
+        },
+        {
+          "q": "Why is hub-and-spoke often better than pure central?",
+          "options": [
+            "It balances standards and speed while keeping the context of product teams",
+            "It is always cheaper",
+            "It needs no governance",
+            "It removes the need for analytics"
+          ],
+          "answer": 0,
+          "explanation": "The hub sets data, policy and measurement, spokes give context and speed. Strong governance is needed."
+        },
+        {
+          "q": "What must be in a capstone first of all?",
+          "options": [
+            "Diagnosis, segments, mechanics, economics, measurement, ethics and a 90-day plan",
+            "Beautiful creative",
+            "A list of all possible channels",
+            "Only a revenue forecast"
+          ],
+          "answer": 0,
+          "explanation": "A capstone is a defensible management plan, not a presentation of one campaign."
+        },
+        {
+          "q": "Why does a leader need governance for AI?",
+          "options": [
+            "So automation does not scale errors, leaks and consent violations",
+            "To ban all AI tools",
+            "To increase the number of campaigns",
+            "To replace the team"
+          ],
+          "answer": 0,
+          "explanation": "AI speeds up operations but requires evals, human-in-the-loop, audit and limits."
+        },
+        {
+          "q": "What are decision rights in an operating model?",
+          "options": [
+            "The right to decide without approval: discount, channel, frequency, segment",
+            "GDPR data rights",
+            "Access to the ad budget",
+            "A reporting schedule"
+          ],
+          "answer": 0,
+          "explanation": "Decision rights distribute between the hub and local teams who decides what on their own; without them every question escalates."
+        },
+        {
+          "q": "What belongs to guardrails at the portfolio level?",
+          "options": [
+            "Complaint rate, consent violations, touch frequency, margin",
+            "Only the number of emails sent",
+            "Only NPS",
+            "Only team size"
+          ],
+          "answer": 0,
+          "explanation": "Portfolio guardrails cap the aggregate risk of programs: complaints, consent, pressure on the customer and margin."
+        },
+        {
+          "q": "Why is a quarterly portfolio review needed?",
+          "options": [
+            "To reallocate budget between programs by their incremental contribution",
+            "To list all campaigns of the quarter",
+            "To approve creative",
+            "To count the team's tasks"
+          ],
+          "answer": 0,
+          "explanation": "The quarterly portfolio review is where proven programs are scaled and unproven ones are closed; otherwise budget is allocated by inertia."
+        },
+        {
+          "q": "What does \"a capstone is defended against a rubric\" mean?",
+          "options": [
+            "Evaluation follows pre-set criteria: problem, segment, mechanics, economics, measurement, ethics, plan",
+            "Evaluation depends on the beauty of the presentation",
+            "Evaluation is by vote",
+            "Evaluation does not matter, participation is what counts"
+          ],
+          "answer": 0,
+          "explanation": "A rubric makes the defence reproducible: criteria are known in advance, and a failure on any of them is visible without argument."
+        }
+      ]
     }
   }
 };
