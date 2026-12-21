@@ -1,0 +1,19 @@
+{
+  "name": "crm-lifecycle-course",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Продвинутый интерактивный курс по CRM и lifecycle-маркетингу: проверки и смоук-тесты",
+  "license": "MIT",
+  "scripts": {
+    "check:js": "node scripts/check-js.mjs",
+    "check:html": "html-validate index.html",
+    "check:counters": "node scripts/check-readme-counters.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "test:smoke": "node tests/smoke.mjs",
+    "test": "npm run check:js && npm run check:html && npm run check:counters && npm run test:smoke"
+  },
+  "devDependencies": {
+    "html-validate": "^11.30.0",
+    "playwright": "^1.66.1"
+  }
+}

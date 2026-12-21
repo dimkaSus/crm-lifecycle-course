@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: JS, HTML, счётчики README и Playwright-смоук
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Установка зависимостей
+        run: npm ci
+      - name: Синтаксис assets/*.js (node --check)
+        run: npm run check:js
+      - name: HTML-валидация index.html (html-validate)
+        run: npm run check:html
+      - name: Сверка чисел README с кодом
+        run: npm run check:counters
+      - name: Установка Chromium для Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Playwright-смоук (19 маршрутов, 16 лабораторий, 1440/390, 0 JS-ошибок)
+        run: npm run test:smoke
+
+  links:
+    name: Внешние ссылки
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Проверка внешних ссылок из README и контента
+        run: node scripts/check-links.mjs

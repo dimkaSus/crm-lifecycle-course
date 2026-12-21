@@ -1,5 +1,7 @@
 # CRM & Lifecycle Marketing — продвинутый интерактивный курс
 
+[![CI](https://github.com/dimkaSus/crm-lifecycle-course/actions/workflows/ci.yml/badge.svg)](https://github.com/dimkaSus/crm-lifecycle-course/actions/workflows/ci.yml)
+
 **Открыть онлайн:** [dimkasus.github.io/crm-lifecycle-course](https://dimkasus.github.io/crm-lifecycle-course/) — без установки и аккаунта, прогресс хранится в браузере.
 
 **Локально:** открыть `index.html` (двойной клик). Всё работает офлайн: стили, данные и графики встроены, внешних зависимостей нет. Если браузер ограничивает локальные скрипты — `python3 -m http.server 8000` и открыть `http://127.0.0.1:8000/`.
@@ -111,6 +113,17 @@ crm-lifecycle-course/
 ├── README.md
 ├── LICENSE               # MIT — код
 ├── LICENSE-CONTENT.md    # CC BY-NC 4.0 — учебный контент
+├── package.json          # npm-скрипты проверок и devDependencies (html-validate, playwright)
+├── .htmlvalidate.json    # конфиг html-validate
+├── .github/
+│   ├── workflows/ci.yml  # CI: JS, HTML, счётчики README, смоук, внешние ссылки
+│   └── ISSUE_TEMPLATE/   # форма «Ошибка в контенте»
+├── scripts/
+│   ├── check-js.mjs            # node --check по assets/*.js
+│   ├── check-readme-counters.mjs # сверка чисел README с кодом
+│   └── check-links.mjs         # проверка внешних ссылок
+├── tests/
+│   └── smoke.mjs         # Playwright-смоук: 19 маршрутов × 2 ширины, 16 лабораторий
 ├── docs/
 │   ├── og-cover.png      # OG-обложка 1200×630
 │   └── screenshots/      # скриншоты для README
@@ -126,6 +139,18 @@ crm-lifecycle-course/
     ├── labs.js            # 16 интерактивных лабораторий
     └── app.js             # роутер, треки, квизы, прогресс, экзамен
 ```
+
+## Проверки и CI
+
+GitHub Actions (`.github/workflows/ci.yml`) запускается на push в `main` и на каждом PR:
+
+1. `node --check` по всем `assets/*.js` — `npm run check:js`.
+2. `html-validate` по `index.html` — `npm run check:html`.
+3. Сверка чисел README с кодом — `npm run check:counters`: модули, треки, лаборатории, вопросы квизов и экзамена, порог, глоссарий. Если в README осталось старое число — скрипт падает и показывает, где расхождение.
+4. Playwright-смоук — `npm run test:smoke`: 19 маршрутов, 16 смонтированных лабораторий, 0 JS-ошибок, на 1440×900 и 390×844 нет горизонтального скролла.
+5. Отдельным job — проверка внешних ссылок из README, модулей и шаблонов (`npm run check:links`): падает на 404/410 и сетевых ошибках; 403/429 и бот-защита W3C/WhatsApp считаются предупреждением.
+
+Локально те же проверки: `npm ci`, затем `npm test` (или по одному скрипту). Для смоука Playwright сам скачивает Chromium; если в системе уже есть браузер, можно указать `CHROME_PATH`. При изменении чисел в контенте обновите README и прогоните `npm run check:counters`.
 
 ## Методические допущения
 
@@ -195,6 +220,7 @@ crm-lifecycle-course/
 - Глоссарий/экзамен/шаблоны: `assets/extras.js`.
 - Лаборатории: `assets/labs.js`; графики: `assets/charts.js`.
 - После правок CSS/JS поднимите `?v=` у подключаемых файлов в `index.html`, чтобы браузер не показывал кэш.
+- После изменения числа модулей, лабораторий, вопросов или терминов обновите числа в README и запустите `npm run check:counters` — CI сверит их с кодом.
 
 ## Ограничения
 
