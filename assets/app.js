@@ -126,7 +126,7 @@
   var reviewFlow = null;
 
   function load() {
-    var base = { completed: {}, quiz: {}, examBest: 0, practice: {}, rubric: {}, manual: {}, quizWrong: {}, quizLast: {}, examWrong: [], certName: "" };
+    var base = { completed: {}, quiz: {}, examBest: 0, practice: {}, rubric: {}, manual: {}, quizWrong: {}, quizLast: {}, examWrong: [], certName: "", review: { cards: {} } };
     try {
       var raw = localStorage.getItem(STORE);
       if (!raw) return base;
@@ -139,6 +139,7 @@
       if (!st.quizLast || typeof st.quizLast !== "object") st.quizLast = {};
       if (!Array.isArray(st.examWrong)) st.examWrong = [];
       if (typeof st.certName !== "string") st.certName = "";
+      if (!st.review || typeof st.review !== "object" || !st.review.cards || typeof st.review.cards !== "object" || Array.isArray(st.review.cards)) st.review = { cards: {} };
       // Записи квизов старого формата (без ids/orders) не восстановить: убираем их,
       // а отметку модуля сохраняем как ручную.
       Object.keys(st.quiz).forEach(function (id) {
@@ -227,6 +228,11 @@
     if (examCount) examCount.textContent = "· " + EXAM_SIZE;
     var certBadge = qs("#certNavBadge");
     if (certBadge) certBadge.textContent = certEligibility().eligible ? "· готов" : "";
+    var revCount = qs("#reviewNavCount");
+    if (revCount) {
+      var dueN = reviewDueList(reviewDeck()).queue.length;
+      revCount.textContent = dueN ? "· " + dueN : "";
+    }
     qs("#sidePct").textContent = p + "%";
     qs("#sideBar").style.width = p + "%";
     qs("#sideProgressNote").textContent = completeCount() + " из " + MODULES.length + " модулей · " + (p === 100 ? "курс пройден" : "продолжайте");
@@ -248,6 +254,8 @@
       crumb = "Ресурсы <b>/ Шаблоны</b>"; document.title = "Шаблоны — CRM & Lifecycle";
     } else if (route.name === "certificate") {
       crumb = "Практика <b>/ Сертификат</b>"; document.title = "Сертификат — CRM & Lifecycle";
+    } else if (route.name === "review") {
+      crumb = "Практика <b>/ Повторение</b>"; document.title = "Карточки повторения — CRM & Lifecycle";
     } else {
       document.title = "CRM & Lifecycle Marketing — продвинутый курс";
     }
@@ -272,6 +280,7 @@
         (href === "#/glossary" && route.name === "glossary") ||
         (href === "#/templates" && route.name === "templates") ||
         (href === "#/certificate" && route.name === "certificate") ||
+        (href === "#/review" && route.name === "review") ||
         (href === "#/overview" && route.name === "overview");
       if (!a.closest("#moduleNav")) {
         a.classList.toggle("active", active);
@@ -318,11 +327,13 @@
     if (parts[0] === "glossary") return { name: "glossary" };
     if (parts[0] === "templates") return { name: "templates" };
     if (parts[0] === "certificate") return { name: "certificate" };
+    if (parts[0] === "review") return { name: "review" };
     return { name: "overview" };
   }
 
   function render() {
     var route = parseRoute();
+    if (route.name !== "review") reviewSession = null;
     document.body.classList.remove("cert-mode");
     var certStyleEl = document.getElementById("certPageStyle");
     if (certStyleEl) certStyleEl.remove();
@@ -334,6 +345,7 @@
     else if (route.name === "glossary") renderGlossary(view);
     else if (route.name === "templates") renderTemplates(view);
     else if (route.name === "certificate") renderCertificate(view);
+    else if (route.name === "review") renderReview(view);
     else renderOverview(view);
     updateChrome(route);
     qsa("[data-lab]", view).forEach(function (host) {
@@ -610,12 +622,37 @@
         if (examWrong.indexOf(eid) < 0) examWrong.push(eid);
       }
     }
+    var review = { cards: {} };
+    if (src.review !== undefined) {
+      if (!src.review || typeof src.review !== "object" || Array.isArray(src.review) || !src.review.cards || typeof src.review.cards !== "object" || Array.isArray(src.review.cards)) {
+        return { error: "Поле review повреждено." };
+      }
+      for (var rid in src.review.cards) {
+        if (!Object.prototype.hasOwnProperty.call(src.review.cards, rid)) continue;
+        var rrec = src.review.cards[rid];
+        if (!rrec || typeof rrec !== "object") return { error: "review: карточка " + rid + " повреждена." };
+        var rbox = rrec.box, rdue = rrec.due;
+        if (typeof rbox !== "number" || Math.floor(rbox) !== rbox || rbox < 1 || rbox > 3) return { error: "review: у карточки " + rid + " некорректная коробка." };
+        if (typeof rdue !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(rdue)) return { error: "review: у карточки " + rid + " некорректная дата." };
+        var rdd = new Date(+rdue.slice(0, 4), +rdue.slice(5, 7) - 1, +rdue.slice(8, 10));
+        if (isNaN(rdd.getTime()) || reviewTodayStr(rdd) !== rdue) return { error: "review: у карточки " + rid + " некорректная дата." };
+        if (rid.indexOf("g:") === 0) {
+          var gnum = Number(rid.slice(2));
+          if (Math.floor(gnum) !== gnum || gnum < 1 || gnum > GLOSSARY.length) return { error: "review: неизвестный термин " + rid + "." };
+        } else if (rid.indexOf("q:") === 0) {
+          if (!reviewQuestionByQid(rid.slice(2))) return { error: "review: неизвестный вопрос " + rid + "." };
+        } else {
+          return { error: "review: некорректный id карточки " + rid + "." };
+        }
+        review.cards[rid] = { box: rbox, due: rdue };
+      }
+    }
     var certName = "";
     if (src.certName !== undefined) {
       if (typeof src.certName !== "string") return { error: "Поле certName должно быть строкой." };
       certName = src.certName.slice(0, 120);
     }
-    return { data: { completed: completed, quiz: quiz, examBest: examBest, practice: practice, rubric: rubric, manual: manual, quizWrong: quizWrong, quizLast: quizLast, examWrong: examWrong, certName: certName } };
+    return { data: { completed: completed, quiz: quiz, examBest: examBest, practice: practice, rubric: rubric, manual: manual, quizWrong: quizWrong, quizLast: quizLast, examWrong: examWrong, certName: certName, review: review } };
   }
 
   function exportProgress() {
@@ -634,7 +671,8 @@
         quizWrong: state.quizWrong || {},
         quizLast: state.quizLast || {},
         examWrong: state.examWrong || [],
-        certName: state.certName || ""
+        certName: state.certName || "",
+        review: state.review || { cards: {} }
       }
     };
     var d = new Date();
@@ -699,6 +737,7 @@
           state.quizLast = pendingImport.quizLast || {};
           state.examWrong = pendingImport.examWrong || [];
           state.certName = pendingImport.certName || "";
+          state.review = pendingImport.review || { cards: {} };
           Object.keys(byId).forEach(function (id) { syncCompletion(id); });
           pendingImport = null;
           save();
@@ -714,7 +753,7 @@
     var btnReset = qs("#progReset", view);
     if (btnReset) btnReset.addEventListener("click", function () {
       setProgressPanel(
-        '<div class="pt-confirm-in"><span>Сбросить прогресс? Модули, квизы, ручные отметки, результат экзамена, черновик capstone и рубрика обнулятся. Скачанный файл, если он есть, останется.</span>' +
+        '<div class="pt-confirm-in"><span>Сбросить прогресс? Модули, квизы, ручные отметки, результат экзамена, расписание карточек повторения, черновик capstone и рубрика обнулятся. Скачанный файл, если он есть, останется.</span>' +
         '<button type="button" class="btn btn-sm btn-danger" id="progConfirmYes">Да, сбросить</button>' +
         '<button type="button" class="btn btn-line btn-sm" id="progConfirmNo">Отмена</button></div>'
       );
@@ -729,6 +768,8 @@
         state.quizWrong = {};
         state.quizLast = {};
         state.examWrong = [];
+        state.review = { cards: {} };
+        reviewSession = null;
         save();
         render();
         toast("Прогресс сброшен");
@@ -1705,6 +1746,215 @@
       nameOut.textContent = v.trim() || "Слушатель курса";
     });
     qs("#certPrint", view).addEventListener("click", function () { window.print(); });
+  }
+
+  /* ---------------- Review cards (spaced repetition) ---------------- */
+  var REVIEW_INTERVALS = { 1: 1, 2: 3, 3: 7 };
+  var reviewSession = null;
+
+  function reviewTodayStr(d) {
+    var x = d || new Date();
+    var m = x.getMonth() + 1, day = x.getDate();
+    return x.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day;
+  }
+  function reviewAddDays(days) {
+    var d = new Date();
+    d.setHours(12, 0, 0, 0);
+    d.setDate(d.getDate() + days);
+    return reviewTodayStr(d);
+  }
+  function reviewDateFromIso(iso) {
+    var p = iso.split("-");
+    return new Date(+p[0], +p[1] - 1, +p[2], 12);
+  }
+  function reviewQuestionByQid(qid) {
+    if (qid.indexOf("ex-") === 0) return EXAM_BY_ID[qid] || null;
+    for (var i = 0; i < MODULES.length; i++) {
+      var qs = MODULES[i].quiz;
+      for (var j = 0; j < qs.length; j++) if (qs[j].qid === qid) return qs[j];
+    }
+    return null;
+  }
+  function reviewCardState(id) {
+    var rec = state.review && state.review.cards ? state.review.cards[id] : null;
+    return (rec && rec.box >= 1 && rec.box <= 3 && typeof rec.due === "string") ? rec : null;
+  }
+  function reviewDeck() {
+    var cards = [];
+    GLOSSARY.forEach(function (g, i) {
+      cards.push({ id: "g:" + (i + 1), kind: "term", cat: g.cat || "", front: g.term, back: g.def });
+    });
+    var wrongIds = [];
+    Object.keys(state.quizWrong || {}).forEach(function (mid) {
+      (state.quizWrong[mid] || []).forEach(function (qid) { if (wrongIds.indexOf(qid) < 0) wrongIds.push(qid); });
+    });
+    (state.examWrong || []).forEach(function (qid) { if (wrongIds.indexOf(qid) < 0) wrongIds.push(qid); });
+    wrongIds.forEach(function (qid) {
+      var q = reviewQuestionByQid(qid);
+      if (!q) return;
+      var mod = q.module && byId[q.module];
+      cards.push({
+        id: "q:" + qid,
+        kind: "question",
+        cat: mod ? "Ошибка · " + mod.short : "Ошибка",
+        sub: mod ? "Модуль " + mod.num + " · " + mod.short + " · вопрос из ошибок" : "Вопрос из ошибок",
+        front: q.q,
+        back: q.options[q.answer] + (q.explanation ? " — " + q.explanation : "")
+      });
+    });
+    return cards;
+  }
+  function reviewDueList(deck, today) {
+    var t = today || reviewTodayStr();
+    var due = [], fresh = [];
+    deck.forEach(function (c) {
+      var rec = reviewCardState(c.id);
+      if (!rec) fresh.push(c);
+      else if (rec.due <= t) due.push(c);
+    });
+    due.sort(function (a, b) {
+      var da = reviewCardState(a.id).due, db = reviewCardState(b.id).due;
+      return da < db ? -1 : da > db ? 1 : 0;
+    });
+    return { due: due, fresh: fresh, queue: due.concat(fresh) };
+  }
+  function reviewStats(deck) {
+    var t = reviewTodayStr();
+    var s = { total: deck.length, box1: 0, box2: 0, box3: 0, fresh: 0, dueToday: 0, nextDue: "" };
+    deck.forEach(function (c) {
+      var rec = reviewCardState(c.id);
+      if (!rec) { s.fresh++; return; }
+      s["box" + rec.box]++;
+      if (rec.due <= t) s.dueToday++;
+      else if (!s.nextDue || rec.due < s.nextDue) s.nextDue = rec.due;
+    });
+    return s;
+  }
+  function startReviewSession() {
+    var deck = reviewDeck();
+    var q = reviewDueList(deck).queue;
+    if (!q.length) return;
+    reviewSession = { active: true, ids: q.map(function (c) { return c.id; }), index: 0, revealed: false, known: 0, again: 0 };
+    render();
+  }
+  function answerReviewCard(cardId, known) {
+    var cur = reviewCardState(cardId);
+    var prevBox = cur ? cur.box : 0;
+    var newBox = known ? Math.min(3, prevBox + 1) : 1;
+    if (!state.review || !state.review.cards) state.review = { cards: {} };
+    state.review.cards[cardId] = { box: newBox, due: reviewAddDays(REVIEW_INTERVALS[newBox]) };
+    if (known) reviewSession.known++; else reviewSession.again++;
+    reviewSession.index++;
+    reviewSession.revealed = false;
+    save();
+    render();
+  }
+  function renderReview(view) {
+    var deck = reviewDeck();
+    if (reviewSession && reviewSession.active) {
+      if (reviewSession.index >= reviewSession.ids.length) return renderReviewSummary(view);
+      return renderReviewCard(view, deck);
+    }
+    var stats = reviewStats(deck);
+    var due = reviewDueList(deck).queue;
+    var nQ = deck.filter(function (c) { return c.kind === "question"; }).length;
+    var nT = deck.length - nQ;
+    var nextText;
+    if (!due.length) {
+      nextText = stats.nextDue ? ("Следующее повторение: " + certDateString(reviewDateFromIso(stats.nextDue)) + ".") : "Все карточки в третьей коробке.";
+    } else {
+      var sched = due.length - stats.fresh;
+      nextText = "В очереди: " + sched + " по расписанию и " + stats.fresh + " новых.";
+    }
+    view.innerHTML =
+      '<section class="mod-hero"><div class="ghost" aria-hidden="true">R</div><div class="eyebrow">Практика · интервальное повторение</div><h1>Карточки повторения</h1><p class="mod-lead">Термины глоссария и вопросы, в которых вы ошибались в квизах и на экзамене. Три коробки: «знаю» переводит карточку дальше — 1 → 3 → 7 дней, «не знаю» возвращает в первую.</p></section>' +
+      '<div class="rev-today">' +
+        '<div class="rev-today-copy">' +
+          '<div class="k">Повторить сегодня</div>' +
+          '<div class="rev-due"><b id="revDueCount">' + due.length + '</b><span>' + pluralRu(due.length, "карточка", "карточки", "карточек") + ' к повторению</span></div>' +
+          '<p class="rev-hint">' + nextText + '</p>' +
+        '</div>' +
+        '<div class="rev-today-act">' +
+          '<button type="button" class="btn btn-dark" id="revStart"' + (due.length ? "" : " disabled") + '>' + (due.length ? "Начать повторение →" : "На сегодня всё") + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="rev-boxes">' +
+        [1, 2, 3].map(function (b) {
+          return '<div class="rev-box"><div class="rev-box-top"><span class="rev-box-n">' + b + '</span><b>Коробка ' + b + '</b></div>' +
+            '<div class="rev-box-int">через ' + REVIEW_INTERVALS[b] + ' ' + pluralRu(REVIEW_INTERVALS[b], "день", "дня", "дней") + '</div>' +
+            '<div class="rev-box-count">' + stats["box" + b] + ' ' + pluralRu(stats["box" + b], "карточка", "карточки", "карточек") + '</div></div>';
+        }).join("") +
+        '<div class="rev-box new"><div class="rev-box-top"><span class="rev-box-n">0</span><b>Новые</b></div>' +
+          '<div class="rev-box-int">ещё не видели</div>' +
+          '<div class="rev-box-count">' + stats.fresh + ' ' + pluralRu(stats.fresh, "карточка", "карточки", "карточек") + '</div></div>' +
+      '</div>' +
+      '<p class="rev-note">В колоде ' + deck.length + ' ' + pluralRu(deck.length, "карточка", "карточки", "карточек") + ': ' + nT + ' терминов глоссария и ' + nQ + ' ' + pluralRu(nQ, "вопрос", "вопроса", "вопросов") + ' из ошибок квизов и экзамена. Новые ошибки попадают в колоду автоматически, а исправленные — исчезают из неё.</p>';
+
+    var start = qs("#revStart", view);
+    if (start) start.addEventListener("click", function () { startReviewSession(); });
+  }
+  function renderReviewCard(view, deck) {
+    var card = null;
+    while (!card && reviewSession.index < reviewSession.ids.length) {
+      var cid = reviewSession.ids[reviewSession.index];
+      for (var ci = 0; ci < deck.length; ci++) if (deck[ci].id === cid) { card = deck[ci]; break; }
+      if (!card) reviewSession.index++;
+    }
+    if (!card) return renderReviewSummary(view);
+    var total = reviewSession.ids.length;
+    var isQ = card.kind === "question";
+    view.innerHTML =
+      '<div class="rev-session">' +
+        '<div class="rev-bar">' +
+          '<span class="rev-pos">Карточка <b>' + (reviewSession.index + 1) + '</b> из ' + total + '</span>' +
+          '<div class="rev-prog"><i style="width:' + Math.round((reviewSession.index / total) * 100) + '%"></i></div>' +
+          '<button type="button" class="btn btn-line btn-sm" id="revQuit">Выйти</button>' +
+        '</div>' +
+        '<div class="rev-card">' +
+          '<div class="rev-kind">' + esc(isQ ? (card.sub || "Вопрос из ошибок") : ("Термин · " + (card.cat || "глоссарий"))) + '</div>' +
+          '<div class="rev-front' + (isQ ? " q" : "") + '">' + esc(card.front) + '</div>' +
+          (reviewSession.revealed
+            ? '<div class="rev-back"><div class="rev-back-k">Ответ</div><div class="rev-answer' + (isQ ? " q" : "") + '">' + esc(card.back) + '</div></div>'
+            : '<p class="rev-tap">Вспомните определение или ответ, затем нажмите «Показать ответ».</p>') +
+        '</div>' +
+        '<div class="rev-actions">' +
+          (!reviewSession.revealed
+            ? '<button type="button" class="btn btn-dark" id="revShow">Показать ответ</button>'
+            : '<button type="button" class="btn btn-line" id="revNo">Не знаю</button><button type="button" class="btn btn-dark" id="revYes">Знаю</button>') +
+        '</div>' +
+        '<p class="rev-rule">«Знаю» → следующая коробка (1 → 3 → 7 дней). «Не знаю» → первая коробка, повтор завтра.</p>' +
+      '</div>';
+
+    var show = qs("#revShow", view);
+    if (show) show.addEventListener("click", function () { reviewSession.revealed = true; render(); });
+    var no = qs("#revNo", view);
+    if (no) no.addEventListener("click", function () { answerReviewCard(card.id, false); });
+    var yes = qs("#revYes", view);
+    if (yes) yes.addEventListener("click", function () { answerReviewCard(card.id, true); });
+    qs("#revQuit", view).addEventListener("click", function () { reviewSession = null; render(); });
+  }
+  function renderReviewSummary(view) {
+    var s = reviewSession;
+    var deck = reviewDeck();
+    var stats = reviewStats(deck);
+    var due = reviewDueList(deck).queue;
+    var total = s.ids.length;
+    view.innerHTML =
+      '<section class="mod-hero"><div class="ghost" aria-hidden="true">R</div><div class="eyebrow">Повторение · итог сессии</div><h1>Сессия завершена</h1><p class="mod-lead">Ответы сохранены: карточки разошлись по коробкам и вернутся в свои сроки.</p></section>' +
+      '<div class="rev-summary">' +
+        '<div class="rev-sum-cell"><b>' + total + '</b><span>' + pluralRu(total, "карточка пройдена", "карточки пройдено", "карточек пройдено") + '</span></div>' +
+        '<div class="rev-sum-cell"><b>' + s.known + '</b><span>знаю</span></div>' +
+        '<div class="rev-sum-cell"><b>' + s.again + '</b><span>не знаю</span></div>' +
+        '<div class="rev-sum-cell"><b>' + due.length + '</b><span>осталось на сегодня</span></div>' +
+      '</div>' +
+      '<p class="rev-note">Коробки: 1 — ' + stats.box1 + ' · 2 — ' + stats.box2 + ' · 3 — ' + stats.box3 + ' · новые — ' + stats.fresh + (stats.nextDue ? ' · следующая дата: ' + certDateString(reviewDateFromIso(stats.nextDue)) : '') + '.</p>' +
+      '<div class="rev-actions">' +
+        '<button type="button" class="btn btn-dark" id="revFinish">К повторению</button>' +
+        (due.length ? '<button type="button" class="btn btn-line" id="revMore">Повторить оставшиеся (' + due.length + ')</button>' : '') +
+      '</div>';
+    qs("#revFinish", view).addEventListener("click", function () { reviewSession = null; render(); });
+    var more = qs("#revMore", view);
+    if (more) more.addEventListener("click", function () { startReviewSession(); });
   }
 
   /* ---------------- Glossary ---------------- */
