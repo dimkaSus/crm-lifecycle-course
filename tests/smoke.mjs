@@ -172,10 +172,25 @@ for (const vp of viewports) {
     h1: document.querySelector(".mod-hero h1").textContent,
     note: (document.querySelector(".i18n-note") || {}).textContent || "",
     content: document.querySelector("#moduleProse").textContent,
+    quiz: document.querySelector("[data-quiz=analytics] .qt") ? document.querySelector("[data-quiz=analytics] .qt").textContent : "",
+    labs: [...document.querySelectorAll("[data-lab]")].filter((x) => x.dataset.mounted).length,
   }));
-  check(/[A-Za-z]{4,}/.test(enAnalytics.h1), "EN: название непереведённого analytics переведено (мета из content.en.js)");
-  check(/not translated yet/.test(enAnalytics.note), "EN: отсутствие перевода модуля analytics явно помечено");
-  check(/[А-Яа-яЁё]/.test(enAnalytics.content), "EN: непереведённый модуль показывает русский оригинал без падения");
+  check(/[A-Za-z]{4,}/.test(enAnalytics.h1) && /Analytics/.test(enAnalytics.h1), "EN: модуль analytics — английский заголовок из content.en.js");
+  check(/Three layers of reporting/.test(enAnalytics.content) && /Cohort analysis/.test(enAnalytics.content), "EN: контент модуля analytics подключён из файла языка");
+  check(/not translated yet/.test(enAnalytics.note) === false && /Interactive labs/.test(enAnalytics.note), "EN: у переведённого analytics пометка о лабораториях");
+  check(/[A-Za-z]{4,}/.test(enAnalytics.quiz) && !/[А-Яа-яЁё]/.test(enAnalytics.quiz), "EN: вопросы квиза analytics на английском");
+  check(enAnalytics.labs >= 2, "EN: обе лаборатории analytics (experiments, cohorts) смонтированы");
+
+  await page.evaluate(() => { location.hash = "#/module/segments"; });
+  await page.waitForTimeout(350);
+  const enSegments = await page.evaluate(() => ({
+    h1: document.querySelector(".mod-hero h1").textContent,
+    note: (document.querySelector(".i18n-note") || {}).textContent || "",
+    content: document.querySelector("#moduleProse").textContent,
+  }));
+  check(/[A-Za-z]{4,}/.test(enSegments.h1), "EN: название непереведённого segments переведено (мета из content.en.js)");
+  check(/not translated yet/.test(enSegments.note), "EN: отсутствие перевода модуля segments явно помечено");
+  check(/[А-Яа-яЁё]/.test(enSegments.content), "EN: непереведённый модуль показывает русский оригинал без падения");
   check(errors.length === 0, "EN: JS-ошибок 0");
 
   await page.click("#langBtn");
